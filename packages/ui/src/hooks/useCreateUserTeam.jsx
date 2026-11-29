@@ -16,6 +16,18 @@ export const useCreateUserTeam = () => {
   const { mutate: createTeam } = useCreateUserTeamMutation()
   const { mutate: switchTeam } = useSwitchTeam()
 
+  const onError = error => showErrorToast(te(error))
+
+  // Make the new team active so its members can be invited right away
+  const onTeamCreated = ({ team }) => {
+    showSuccessToast(t('team.add.success'))
+
+    switchTeam(team.id, {
+      onSuccess: () => navigate('/team/general'),
+      onError
+    })
+  }
+
   const openCreateTeamDialog = () => {
     const close = openModal({
       children: (
@@ -24,20 +36,7 @@ export const useCreateUserTeam = () => {
           onSubmit={data => {
             close()
 
-            createTeam(data, {
-              onSuccess: ({ team }) => {
-                showSuccessToast(t('team.add.success'))
-
-                // Make the new team active so its members can be invited right away
-                switchTeam(team.id, {
-                  onSuccess: () => navigate('/team/general'),
-                  onError: error => showErrorToast(te(error))
-                })
-              },
-              onError: error => {
-                showErrorToast(te(error))
-              }
-            })
+            createTeam(data, { onSuccess: onTeamCreated, onError })
           }}
         />
       )
