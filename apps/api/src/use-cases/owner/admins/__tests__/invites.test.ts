@@ -97,6 +97,20 @@ describe('inviteAdmin', () => {
     })
   })
 
+  it('throws NotFound when inviter is missing', async () => {
+    mockUserFindById.mockImplementation(async () => undefined)
+
+    const error = await inviteAdmin(inviteAdminParams, testUuids.OWNER_1).catch(
+      (e: unknown) => e
+    )
+
+    expect(error).toMatchObject({
+      code: ErrorCode.NotFound,
+      message: 'Inviter not found'
+    })
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
   it('creates admin with pending status and returns admin data', async () => {
     const result = await inviteAdmin(inviteAdminParams, testUuids.OWNER_1)
 

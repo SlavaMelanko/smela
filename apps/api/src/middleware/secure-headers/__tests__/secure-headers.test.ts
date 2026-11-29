@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 import { Hono } from 'hono'
 
 import type { AppContext } from '@/context'
 
+import { ModuleMocker } from '@/__tests__'
+
+import { createSecureHeadersConfig } from '../config'
 import { secureHeaders } from '../index'
 
 const makeApp = () => {
@@ -102,5 +105,34 @@ describe('secureHeaders', () => {
       expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
       expect(res.headers.get('X-Frame-Options')).toBe('DENY')
     }
+  })
+})
+
+describe('createSecureHeadersConfig in staging and production', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  beforeEach(async () => {
+    await moduleMocker.mock('@/env', () => ({
+      isDevOrTestEnv: () => false,
+      isStagingOrProdEnv: () => true
+    }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('uses a strict CSP and upgrades insecure requests', () => {
+    const { contentSecurityPolicy } = createSecureHeadersConfig()
+
+    expect(contentSecurityPolicy.scriptSrc).toEqual(["'self'"])
+    expect(contentSecurityPolicy.imgSrc).toEqual(["'self'", 'data:', 'https:'])
+    expect(contentSecurityPolicy).toHaveProperty('upgradeInsecureRequests')
+  })
+
+  it('enables Strict-Transport-Security for one year', () => {
+    expect(createSecureHeadersConfig().strictTransportSecurity).toBe(
+      'max-age=31536000; includeSubDomains; preload'
+    )
   })
 })

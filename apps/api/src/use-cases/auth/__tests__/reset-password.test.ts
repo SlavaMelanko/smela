@@ -254,6 +254,18 @@ describe('resetPassword', () => {
     expect(mockTeamRepo.findUserTeams).toHaveBeenCalledWith(mockUser.id)
   })
 
+  it('throws InternalError when user disappears after the reset', async () => {
+    mockUserRepo.findById.mockImplementation(async () => undefined)
+
+    const error = await resetPassword(
+      { token: mockTokenString, password: mockPassword },
+      mockDeviceInfo
+    ).catch((error: unknown) => error)
+
+    expect(error).toMatchObject({ code: ErrorCode.InternalError })
+    expect(mockRefreshTokenRepo.create).not.toHaveBeenCalled()
+  })
+
   it('throws TokenNotFound without updating anything when token does not exist', async () => {
     mockTokenRepo.findByHash.mockImplementation(async () => undefined)
 

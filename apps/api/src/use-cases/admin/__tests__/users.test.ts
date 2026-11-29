@@ -177,6 +177,20 @@ describe('updateUser', () => {
     }
   )
 
+  it.each([
+    { kind: 'missing', user: undefined },
+    { kind: 'not a user', user: buildUser({ role: Role.Admin }) }
+  ])('throws NotFound when target is $kind', async ({ user }) => {
+    mockUserRepo.findById.mockImplementation(async () => user)
+
+    const error = await updateUser(testUuids.USER_1, {
+      nickname: 'New'
+    }).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockUserRepo.update).not.toHaveBeenCalled()
+  })
+
   it.each([{ status: UserStatus.Active }, { nickname: 'New' }])(
     'keeps sessions for %o',
     async updates => {

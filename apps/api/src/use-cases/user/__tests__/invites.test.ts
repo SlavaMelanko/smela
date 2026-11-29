@@ -146,6 +146,20 @@ describe('inviteMember', () => {
     await moduleMocker.clear()
   })
 
+  it('throws NotFound without changes when inviter is missing', async () => {
+    mockUserRepo.findById.mockImplementation(async () => undefined)
+
+    const error = await inviteMember(mockTeam, inviteParams, USER_2).catch(
+      (e: unknown) => e
+    )
+
+    expect(error).toMatchObject({
+      code: ErrorCode.NotFound,
+      message: 'Inviter not found'
+    })
+    expect(mockTeamRepo.createMembership).not.toHaveBeenCalled()
+  })
+
   describe('new email', () => {
     // The membership doesn't exist before the invite, only after it
     beforeEach(() => {
@@ -433,6 +447,19 @@ describe('resendMemberInvite', () => {
     ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'Inviter not found'
+    })
+  })
+
+  it('throws NotFound when member account is missing', async () => {
+    mockUserRepoFindById.mockImplementation(async (id: string) =>
+      id === USER_2 ? buildInviter() : undefined
+    )
+
+    expect(
+      resendMemberInvite(mockTeam, mockTargetMember, USER_2)
+    ).rejects.toMatchObject({
+      code: ErrorCode.NotFound,
+      message: 'Member not found'
     })
   })
 

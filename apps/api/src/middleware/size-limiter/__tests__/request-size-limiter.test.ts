@@ -251,4 +251,58 @@ describe('request-size-limiter', () => {
     const json = await res.json()
     expect(json.code).toBe('request/too-large')
   })
+
+  describe('streaming validation for large limits', () => {
+    const MB = 1024 * 1024
+
+    beforeEach(() => {
+      app.use('*', fileUploadSizeLimiter)
+      app.post('/test', c => c.json({ success: true }))
+    })
+
+    it('allows a body above the streaming threshold', async () => {
+      const res = await app.request('/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: 'x'.repeat(MB)
+      })
+
+      expect(res.status).toBe(HttpStatus.OK)
+    })
+
+    it('rejects a body above the limit while streaming', async () => {
+      const res = await app.request('/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: 'x'.repeat(6 * MB)
+      })
+
+      expect(res.status).toBe(HttpStatus.REQUEST_TOO_LONG)
+      expect((await res.json()).code).toBe('request/too-large')
+    })
+
+    it('allows a request without a body', async () => {
+      const res = await app.request('/test', { method: 'POST' })
+
+      expect(res.status).toBe(HttpStatus.OK)
+    })
+  })
+
+  it('reports a validation error when the body stream fails', async () => {
+    app.use('*', generalRequestSizeLimiter)
+    app.post('/test', c => c.json({ success: true }))
+
+    const body = new ReadableStream({
+      pull: controller => controller.error(new Error('stream failed'))
+    })
+
+    const res = await app.request('/test', {
+      method: 'POST',
+      body,
+      duplex: 'half'
+    } as RequestInit)
+
+    expect(res.status).toBe(HttpStatus.BAD_REQUEST)
+    expect((await res.json()).code).toBe('validation/error')
+  })
 })

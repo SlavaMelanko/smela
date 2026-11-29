@@ -50,16 +50,22 @@ describe('pending member masking', () => {
   }
   const active = { ...pending, id: USER_2, status: MembershipStatus.Active }
 
+  let mockTeamRepo: any
+  let mockUserRepo: any
+
   beforeEach(async () => {
+    mockTeamRepo = {
+      findMember: mock(async () => pending),
+      findMembers: mock(async () => [pending, active]),
+      updateMembership: mock(async (): Promise<any> => ({}))
+    } satisfies Partial<typeof teamRepo>
+    mockUserRepo = {
+      update: mock(async (): Promise<any> => ({}))
+    } satisfies Partial<typeof userRepo>
+
     await moduleMocker.mock('@/data', () => ({
-      teamRepo: {
-        findMember: mock(async () => pending),
-        findMembers: mock(async () => [pending, active]),
-        updateMembership: mock(async (): Promise<any> => ({}))
-      } satisfies Partial<typeof teamRepo>,
-      userRepo: {
-        update: mock(async (): Promise<any> => ({}))
-      } satisfies Partial<typeof userRepo>
+      teamRepo: mockTeamRepo,
+      userRepo: mockUserRepo
     }))
   })
 
@@ -110,6 +116,22 @@ describe('pending member masking', () => {
     )
 
     expect(member).toMatchObject(maskedFields)
+  })
+
+  it('updates the member profile and membership together', async () => {
+    await updateTeamMember(
+      TEAM_ID,
+      USER_1,
+      { membership: { position: 'Lead' }, member: { nickname: 'Al' } },
+      Role.Admin
+    )
+
+    expect(mockUserRepo.update).toHaveBeenCalledWith(USER_1, { nickname: 'Al' })
+    expect(mockTeamRepo.updateMembership).toHaveBeenCalledWith(
+      USER_1,
+      TEAM_ID,
+      { position: 'Lead' }
+    )
   })
 })
 
