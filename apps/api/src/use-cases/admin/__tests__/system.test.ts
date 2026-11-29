@@ -13,9 +13,13 @@ import { EmailSenderType } from '@/services/email'
 
 import {
   createSocialLink,
+  deleteSocialLink,
   getEmailSenderProfile,
   getEmailSenderProfiles,
-  updateEmailSenderProfile
+  getSocialLink,
+  getSocialLinks,
+  updateEmailSenderProfile,
+  updateSocialLink
 } from '../system'
 
 const buildSenderProfile = (
@@ -222,5 +226,93 @@ describe('createSocialLink', () => {
 
     expect(error).toMatchObject({ code: ErrorCode.Conflict })
     expect(mockSystemRepo.createSocialLink).not.toHaveBeenCalled()
+  })
+})
+
+describe('social links', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  const socialLink = {
+    id: '01a08a35-63db-759e-ba12-0f9477b8b191',
+    name: 'Mastodon',
+    url: 'https://mastodon.social/@smela',
+    svg: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z" /></svg>',
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01')
+  }
+
+  let mockSocialLink: SocialLinkRecord | undefined
+  let mockSystemRepo: any
+
+  beforeEach(async () => {
+    mockSocialLink = socialLink
+
+    mockSystemRepo = {
+      listSocialLinks: mock(async () => [socialLink]),
+      findSocialLink: mock(async () => mockSocialLink),
+      updateSocialLink: mock(async () => ({ ...socialLink, name: 'Fedi' })),
+      deleteSocialLink: mock(async () => {})
+    } satisfies Partial<typeof systemRepo>
+
+    await moduleMocker.mock('@/data', () => ({
+      systemRepo: mockSystemRepo
+    }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('lists social links', async () => {
+    expect(await getSocialLinks()).toEqual({ socialLinks: [socialLink] })
+  })
+
+  it('returns a social link by id', async () => {
+    expect(await getSocialLink(socialLink.id)).toEqual({ socialLink })
+  })
+
+  it('throws NotFound when social link is missing', async () => {
+    mockSocialLink = undefined
+
+    const error = await getSocialLink(socialLink.id).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+  })
+
+  it('updates a social link', async () => {
+    const result = await updateSocialLink(socialLink.id, { name: 'Fedi' })
+
+    expect(mockSystemRepo.updateSocialLink).toHaveBeenCalledWith(
+      socialLink.id,
+      { name: 'Fedi' }
+    )
+    expect(result.socialLink.name).toBe('Fedi')
+  })
+
+  it('throws NotFound and skips update when social link is missing', async () => {
+    mockSocialLink = undefined
+
+    const error = await updateSocialLink(socialLink.id, {
+      name: 'Fedi'
+    }).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockSystemRepo.updateSocialLink).not.toHaveBeenCalled()
+  })
+
+  it('deletes a social link', async () => {
+    const result = await deleteSocialLink(socialLink.id)
+
+    expect(mockSystemRepo.deleteSocialLink).toHaveBeenCalledWith(socialLink.id)
+    expect(result).toEqual({ success: true })
+  })
+
+  it('throws NotFound and skips delete when social link is missing', async () => {
+    mockSocialLink = undefined
+
+    const error = await deleteSocialLink(socialLink.id).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockSystemRepo.deleteSocialLink).not.toHaveBeenCalled()
   })
 })

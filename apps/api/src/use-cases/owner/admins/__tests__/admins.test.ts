@@ -6,7 +6,7 @@ import { ModuleMocker, testUuids } from '@/__tests__'
 import { AppError, ErrorCode } from '@/errors'
 import { Role, UserStatus } from '@/types'
 
-import { getAdmin, getAdmins } from '..'
+import { getAdmin, getAdmins, updateAdmin } from '..'
 
 describe('getAdmins', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
@@ -199,5 +199,62 @@ describe('getAdmin', () => {
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })
+  })
+})
+
+describe('updateAdmin', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  let mockAdmin: User
+  let mockUserRepo: any
+
+  beforeEach(async () => {
+    mockAdmin = {
+      id: testUuids.ADMIN_1,
+      nickname: 'Admin',
+      firstName: 'Admin',
+      lastName: 'User',
+      email: 'admin@example.com',
+      role: Role.Admin,
+      status: UserStatus.Active,
+      createdAt: new Date('2024-01-01'),
+      updatedAt: new Date('2024-01-01')
+    }
+
+    mockUserRepo = {
+      findById: mock(async (): Promise<User | undefined> => mockAdmin),
+      update: mock(async () => ({ ...mockAdmin, nickname: 'New' }))
+    } satisfies Partial<typeof userRepo>
+
+    await moduleMocker.mock('@/data', () => ({ userRepo: mockUserRepo }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('updates the admin and returns it', async () => {
+    const result = await updateAdmin(testUuids.ADMIN_1, { nickname: 'New' })
+
+    expect(mockUserRepo.update).toHaveBeenCalledWith(testUuids.ADMIN_1, {
+      nickname: 'New'
+    })
+    expect(result.admin.nickname).toBe('New')
+  })
+
+  it.each([
+    { kind: 'missing', user: undefined },
+    { kind: 'a regular user', user: { role: Role.User } }
+  ])('throws NotFound when target is $kind', async ({ user }) => {
+    mockUserRepo.findById.mockImplementation(
+      async () => user && { ...mockAdmin, ...user }
+    )
+
+    const error = await updateAdmin(testUuids.ADMIN_1, {
+      nickname: 'New'
+    }).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockUserRepo.update).not.toHaveBeenCalled()
   })
 })
