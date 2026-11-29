@@ -1,0 +1,12 @@
+title = "smela gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixtures, Postman samples and removed email templates hold fake tokens only"
+paths = [
+  '''/__tests__/''',
+  '''apps/api/postman\.json$''',
+  '''apps/api/src/emails/templates/''',
+]
