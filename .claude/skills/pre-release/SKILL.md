@@ -20,10 +20,10 @@ every step runs so the report shows the full picture.
 2. `bunx syncpack lint`
 3. `bun audit`
 4. `bunx knip`
-5. `gitleaks detect --redact`
+5. `docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact`
 
-If `gitleaks` is not installed, mark step 5 "skipped" and add
-`brew install gitleaks`. Do not treat it as a failure.
+Gitleaks runs in Docker, so nothing needs installing. If Docker is not
+running, mark step 5 "skipped" and say why. Do not treat it as a failure.
 
 Keep command output out of the chat. `bun audit` is long: read only the package
 lines, the `high` and `critical` advisory lines, and the totals.
