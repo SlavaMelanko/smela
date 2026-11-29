@@ -1,0 +1,16 @@
+{
+  "$schema": "https://syncpack.dev/schema.json",
+  "versionGroups": [
+    {
+      "label": "Peer ranges stay wide for consumers",
+      "dependencyTypes": ["peer"],
+      "isIgnored": true
+    },
+    {
+      "label": "Root package is private and unversioned",
+      "dependencyTypes": ["local"],
+      "packages": ["smela"],
+      "isIgnored": true
+    }
+  ]
+}
