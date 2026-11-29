@@ -8,6 +8,13 @@
       "when": 1792585106040,
       "tag": "0000_wandering_joseph",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795969782669,
+      "tag": "0001_perfect_rawhide_kid",
+      "breakpoints": true
     }
   ]
 }
