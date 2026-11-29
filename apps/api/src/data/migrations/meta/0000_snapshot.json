@@ -1,5 +1,5 @@
 {
-  "id": "d5b7fcfc-a4cc-4264-91ba-cdd4fec167d3",
+  "id": "b017bd43-3dd6-49ee-bd01-a8ea4ad86a70",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -645,7 +645,7 @@
           "name": "website",
           "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "description": {
           "name": "description",

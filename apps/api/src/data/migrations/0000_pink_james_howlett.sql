@@ -86,7 +86,7 @@ CREATE TABLE "memberships" (
 CREATE TABLE "teams" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"name" varchar(255) NOT NULL,
-	"website" varchar(255) NOT NULL,
+	"website" varchar(255),
 	"description" text,
 	"created_by" uuid,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
