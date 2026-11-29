@@ -53,11 +53,12 @@ teamsMemberByIdRoute.patch(
     }
 
     // Member fields live on the global user row, so team managers must not touch them
-    if (body.member && !isSelf && !isAdmin(role)) {
+    const hasMemberChanges = Object.keys(body.member ?? {}).length > 0
+    if (hasMemberChanges && !isSelf && !isAdmin(role)) {
       throw new AppError(ErrorCode.Forbidden)
     }
 
-    const result = await updateTeamMember(teamId, memberId, body)
+    const result = await updateTeamMember(teamId, memberId, body, role)
 
     return c.json(result, HttpStatus.OK)
   }

@@ -138,7 +138,8 @@ describe('user /teams/:teamId/members/:memberId', () => {
       expect(mockUpdateTeamMember).toHaveBeenCalledWith(
         TEST_TEAM_ID,
         testUuids.USER_2,
-        body
+        body,
+        Role.User
       )
 
       const data = await res.json()
@@ -171,7 +172,8 @@ describe('user /teams/:teamId/members/:memberId', () => {
       expect(mockUpdateTeamMember).toHaveBeenCalledWith(
         TEST_TEAM_ID,
         testUuids.USER_1,
-        selfBody
+        selfBody,
+        Role.User
       )
     })
 
@@ -180,6 +182,14 @@ describe('user /teams/:teamId/members/:memberId', () => {
 
       expect(res.status).toBe(HttpStatus.FORBIDDEN)
       expect(mockUpdateTeamMember).not.toHaveBeenCalled()
+    })
+
+    it('ignores an empty member object for team managers', async () => {
+      const emptyMemberBody = { ...body, member: {} }
+
+      const res = await patch(app, MEMBER_URL, emptyMemberBody)
+
+      expect(res.status).toBe(HttpStatus.OK)
     })
 
     it.each([Role.Admin, Role.Owner])(
@@ -200,7 +210,8 @@ describe('user /teams/:teamId/members/:memberId', () => {
         expect(mockUpdateTeamMember).toHaveBeenCalledWith(
           TEST_TEAM_ID,
           testUuids.USER_2,
-          adminBody
+          adminBody,
+          role
         )
       }
     )

@@ -59,7 +59,8 @@ export interface UpdateTeamMemberInput {
 export const updateTeamMember = async (
   teamId: string,
   memberId: string,
-  input: UpdateTeamMemberInput
+  input: UpdateTeamMemberInput,
+  role: Role
 ) => {
   const updates: Array<Promise<unknown>> = []
 
@@ -75,7 +76,7 @@ export const updateTeamMember = async (
 
   const member = await teamRepo.findMember(teamId, memberId)
 
-  return { member }
+  return { member: member && maskPendingMember(member, role) }
 }
 
 export const getTeamMemberPermissions = async (membershipId: string) => {

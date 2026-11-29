@@ -14,11 +14,14 @@ import { Action, MembershipStatus, Resource, Role } from '@/types'
 import {
   getTeamMember,
   getTeamMemberPermissions,
+  getTeamMembers,
   removeTeamMember,
+  updateTeamMember,
   updateTeamMemberPermissions
 } from '../members'
 
 const { ADMIN_1, USER_1, USER_2, USER_3 } = testUuids
+const TEAM_ID = testUuids.TEAM_1
 
 const creatorTeam = buildTeam({ creator: { id: USER_1, nickname: 'Alice' } })
 
@@ -35,7 +38,7 @@ const teamsWithoutProtectedCreator = [
   }
 ]
 
-describe('getTeamMember', () => {
+describe('pending member masking', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   const pending = {
@@ -45,25 +48,36 @@ describe('getTeamMember', () => {
     lastName: 'Smith',
     lastActive: new Date()
   }
+  const active = { ...pending, id: USER_2, status: MembershipStatus.Active }
 
   beforeEach(async () => {
-    await moduleMocker.mock('@/data', () => ({ teamRepo: {}, userRepo: {} }))
+    await moduleMocker.mock('@/data', () => ({
+      teamRepo: {
+        findMember: mock(async () => pending),
+        findMembers: mock(async () => [pending, active]),
+        updateMembership: mock(async (): Promise<any> => ({}))
+      } satisfies Partial<typeof teamRepo>,
+      userRepo: {
+        update: mock(async (): Promise<any> => ({}))
+      } satisfies Partial<typeof userRepo>
+    }))
   })
 
   afterEach(async () => {
     await moduleMocker.clear()
   })
 
+  const maskedFields = {
+    nickname: 'alice',
+    firstName: null,
+    lastName: null,
+    lastActive: null
+  }
+
   it('hides profile and activity of a pending member from users', () => {
     const { member } = getTeamMember(pending, Role.User)
 
-    expect(member).toMatchObject({
-      nickname: 'alice',
-      firstName: null,
-      lastName: null,
-      lastActive: null,
-      email: pending.email
-    })
+    expect(member).toMatchObject({ ...maskedFields, email: pending.email })
   })
 
   it.each([Role.Admin, Role.Owner])('shows a pending member to %s', role => {
@@ -71,9 +85,31 @@ describe('getTeamMember', () => {
   })
 
   it('shows an active member to users', () => {
-    const active = { ...pending, status: MembershipStatus.Active }
-
     expect(getTeamMember(active, Role.User).member).toEqual(active)
+  })
+
+  it('masks only pending members in the list for users', async () => {
+    const { members } = await getTeamMembers(TEAM_ID, Role.User)
+
+    expect(members[0]).toMatchObject(maskedFields)
+    expect(members[1]).toEqual(active)
+  })
+
+  it('shows pending members in the list to admins', async () => {
+    const { members } = await getTeamMembers(TEAM_ID, Role.Admin)
+
+    expect(members[0]).toEqual(pending)
+  })
+
+  it('masks a pending member in the update response for users', async () => {
+    const { member } = await updateTeamMember(
+      TEAM_ID,
+      USER_1,
+      { membership: { position: 'Lead' } },
+      Role.User
+    )
+
+    expect(member).toMatchObject(maskedFields)
   })
 })
 
