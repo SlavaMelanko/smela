@@ -11,7 +11,7 @@ export const getTeams = async (
 
 export interface CreateTeamInput {
   name: string
-  website: string
+  website?: string
   description?: string
 }
 

@@ -6,7 +6,7 @@ import { resolveUserTeams } from '../resolve-team'
 
 export interface CreateTeamInput {
   name: string
-  website: string
+  website?: string
   description?: string
 }
 

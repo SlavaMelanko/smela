@@ -10,7 +10,7 @@ export const getTeamsQuerySchema = z.object({
 export const createTeamBodySchema = z
   .object({
     name: rules.team.name,
-    website: rules.team.website,
+    website: rules.team.website.optional(),
     description: rules.team.description.optional()
   })
   .strict()

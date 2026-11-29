@@ -27,7 +27,7 @@ export const teamsTable = pgTable('teams', {
     .primaryKey()
     .$defaultFn(() => sql`uuidv7()`),
   name: varchar('name', { length: 255 }).notNull(),
-  website: varchar('website', { length: 255 }).notNull(),
+  website: varchar('website', { length: 255 }),
   description: text('description'),
   createdBy: uuid('created_by').references(() => usersTable.id, {
     onDelete: 'set null'
