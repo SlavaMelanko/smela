@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["**/index.{ts,js}", "packages/ui/src/components/ui/**"],
+  "workspaces": {
+    "apps/api": {
+      "drizzle": false,
+      "entry": ["drizzle.config.ts", "src/data/scripts/*.ts"]
+    }
+  }
+}
