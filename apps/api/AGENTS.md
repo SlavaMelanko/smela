@@ -74,8 +74,22 @@ Security decisions that aren't obvious from the code:
 - **Zod strictness**: use `.strict()` on body schemas for auth, payment, and
   internal (owner/admin) routes; default strip behavior for public APIs and
   webhooks. Query and param schemas intentionally omit `.strict()`.
-- **Rate limits**: 5 auth attempts/15min (production), 100 requests/15min
-  general. Request size caps: 10KB auth, 100KB general, 5MB uploads.
+- **Rate limits**: 100 requests/15min per IP for the whole `/auth` group and for
+  general routes (production). Request size caps: 10KB auth, 100KB general, 5MB
+  uploads.
+- **Session revocation**: password reset and an admin status change to a
+  non-active status revoke all refresh tokens in the same transaction. Refresh
+  rejects Suspended and Archived users. Replaying a revoked refresh token more
+  than 30s after revocation revokes all of the user's sessions.
+- **One-time tokens**: consume them through `consumeOneTimeToken`, which marks a
+  `Pending` token used atomically, so concurrent requests can't redeem it twice.
+- **Secrets**: `JWT_SECRET` and `JWT_SECRET_PREVIOUS` need at least 32
+  characters.
+- **Logging**: request logs record method and path only, never headers, since
+  they carry bearer tokens and refresh cookies.
+- **Team members**: `member.*` (global profile) on the team member route is
+  editable only by the member themself or a platform admin or owner. Team
+  managers edit `membership.*` only. Pending members are masked for non-admins.
 
 CSP, HSTS, and other security headers are configured per environment; CAPTCHA
 (reCAPTCHA v2 invisible) guards auth endpoints.

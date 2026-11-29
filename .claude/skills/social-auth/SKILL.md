@@ -40,9 +40,8 @@ account.
 - `env/services.ts` + `env/env.ts` — export `<provider>OAuthEnvVars` (client
   id/secret, redirect URI, state-cookie name + max-age) and spread into schema.
 - `errors/codes.ts` + `errors/registry.ts` + `handlers/http-status-mapper.ts` —
-  add `<Provider>OAuthCancelled/Failed/InvalidState`. Reuse generic
-  `SocialAuthOnly`. Status map: cancelled/invalid-state→400, failed→502,
-  email-not-verified→403, social-auth-only→409.
+  add `<Provider>OAuthCancelled/Failed/InvalidState`. Status map:
+  cancelled/invalid-state→400, failed→502, email-not-verified→403.
 - `services/<provider>/oauth.ts` (+ `index.ts`) — `buildAuthUrl(state)` and
   `exchangeCodeForProfile(code)`; Zod-validate provider responses.
 - `net/http/cookie/<provider>-oauth.ts` (+ `index.ts`) — state cookie
@@ -77,7 +76,13 @@ if (existingAuth) return { user: await userRepo.findById(existingAuth.userId), i
 // link by email — user may already exist (e.g. signed up with a password)
 let user = await userRepo.findByEmail(email, tx) ?? await userRepo.create({ ..., status: Verified }, tx)
 await authRepo.create({ userId: user.id, provider: AuthProvider.Provider, identifier: providerId }, tx)
-if (user.status === UserStatus.New) user = await userRepo.update(user.id, { status: Verified }, tx)
+if (user.status === UserStatus.New) {
+  // A New account never proved it owns the email: its password and sessions
+  // may belong to whoever registered it first. Drop them before linking
+  await authRepo.deleteByProvider(user.id, AuthProvider.Local, tx)
+  await refreshTokenRepo.revokeByUserId(user.id, undefined, tx)
+  user = await userRepo.update(user.id, { status: Verified }, tx)
+}
 ```
 
 **Always mint tokens WITH permissions** (PR #141 regression) — every auth path
@@ -107,14 +112,15 @@ Audit all token-minting paths: `login`, `signup`, `verify-email`,
   the email. CHECK constraint: non-local providers must have `password_hash`
   NULL.
 - State cookie needs `secure: !isDevOrTestEnv()` to round-trip in dev.
-- Provider-only account attempting **email login** → `SocialAuthOnly` (409).
-  Email signup for an existing account's email → `EmailAlreadyInUse` (409).
+- Provider-only account attempting **email login** → `InvalidCredentials`, the
+  same as an unknown email (no account enumeration). Email signup for an
+  existing account's email → `EmailAlreadyInUse` (409).
 
 ## Testing (see `e2e-testing` + `api-testing` skills)
 
 E2E-able without a real round-trip (seed a provider-only user):
 
-- provider-only account → email login → `SocialAuthOnly`
+- provider-only account → email login → `InvalidCredentials`
 - email signup for existing provider email → `EmailAlreadyInUse`
 - callback with missing session → redirect `/login` with neutral notice
 

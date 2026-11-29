@@ -170,6 +170,16 @@ do not rely on instant revocation.
 
 ---
 
+## Team Member Edits
+
+Team permissions don't extend to a member's global profile. On
+`PATCH /teams/:id/members/:userId`, `member.*` (nickname, first and last name)
+writes the user row, so it is allowed only for the member themself or a platform
+admin or owner. Team managers edit `membership.*` (position) only. Non-admins
+see pending members masked (placeholder nickname, null names and `lastActive`).
+
+---
+
 ## What NOT to Guard
 
 - **Auth routes** (`/api/v1/auth/*`, `/login`, `/signup`, etc.) — public, no
