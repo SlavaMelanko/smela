@@ -32,11 +32,11 @@ flags:
     carryforward: true
   web:
     paths:
-      - apps/web/
+      - packages/ui/
     ignore:
-      - 'apps/web/src/**/*.stories.{js,jsx}'
-      - 'apps/web/node_modules/**'
-      - 'apps/web/coverage/**'
+      - 'packages/ui/src/**/*.stories.{js,jsx}'
+      - 'packages/ui/node_modules/**'
+      - 'packages/ui/coverage/**'
     carryforward: true
 
 comment:
