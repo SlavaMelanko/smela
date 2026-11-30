@@ -9,7 +9,7 @@ coverage:
         threshold: 2%
         informational: true
       web:
-        flags: [web]
+        flags: [ui]
         target: 40%
         threshold: 2%
         informational: true
@@ -30,7 +30,7 @@ flags:
       - 'apps/api/dist/**'
       - 'apps/api/build/**'
     carryforward: true
-  web:
+  ui:
     paths:
       - packages/ui/
     ignore:

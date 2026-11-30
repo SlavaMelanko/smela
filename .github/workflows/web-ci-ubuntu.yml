@@ -58,5 +58,5 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: packages/ui/coverage/lcov.info
-          flags: web
+          flags: ui
           fail_ci_if_error: true
