@@ -20,6 +20,11 @@ multi-tenancy, role-based access control, and permission-based access.
 - `apps/admin` — Admin interface (see
   [apps/admin/AGENTS.md](apps/admin/AGENTS.md))
 
+### Infrastructure
+
+- `infra` — OpenTofu, one root per component with its own state (see
+  [infra/README.md](infra/README.md))
+
 ### Packages
 
 - `packages/contracts` — Shared API/web contracts (roles, user statuses,
@@ -39,6 +44,8 @@ multi-tenancy, role-based access control, and permission-based access.
   (`packages/ui`) and the `react-email` dev server (`packages/emails`)
 - [tmux](https://github.com/tmux/tmux/wiki)
 - [Docker](https://www.docker.com/) for running PostgreSQL
+- [OpenTofu](https://opentofu.org/) (optional) — only for managing cloud
+  infrastructure in `infra/`
 
 ## Coding Standards
 
