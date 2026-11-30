@@ -17,6 +17,9 @@ export default {
     )
   ],
   argTypes: {
+    nickname: {
+      control: 'text'
+    },
     role: {
       control: 'select',
       options: Object.values(Role)
@@ -27,6 +30,7 @@ export default {
     }
   },
   args: {
+    nickname: 'Johnny',
     role: Role.User,
     status: UserStatus.Active
   }
@@ -34,7 +38,7 @@ export default {
 
 export const Default = {
   beforeEach: async context => {
-    const { role, status } = context.args
+    const { nickname, role, status } = context.args
 
     useCurrentUser.mockReturnValue({
       isPending: false,
@@ -42,7 +46,7 @@ export const Default = {
       isSuccess: true,
       user: {
         id: 'usr_12345',
-        nickname: 'Johnny',
+        nickname,
         firstName: 'John',
         lastName: 'Doe',
         email: 'john.doe@example.com',
@@ -56,6 +60,13 @@ export const Default = {
       mutate: () => {},
       isPending: false
     })
+  }
+}
+
+export const LongNickname = {
+  ...Default,
+  args: {
+    nickname: 'TheQuickBrownFoxJumpsOverTheLazyDogAgainAndAgain1'
   }
 }
 
