@@ -5,13 +5,21 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Capture first so set -e stops the script when tofu fails
+connection="$(bash "$root/infra/run.sh" database output -json connection)"
+
 # Shell variables take precedence over apps/api/.env.* files
-eval "$(bash "$root/infra/run.sh" database output -json connection |
-  jq -r 'to_entries[] | "export \(.key)=\(.value | tostring | @sh)"')"
+eval "$(jq -r 'to_entries[] | "export \(.key)=\(.value | tostring | @sh)"' <<<"$connection")"
 
 echo "Target: $POSTGRES_USER@$POSTGRES_HOST/$POSTGRES_DB"
 read -r -p "Apply migrations? [y/N] " answer
-[[ "$answer" == "y" ]] || exit 1
+case "$answer" in
+  y | Y | yes) ;;
+  *)
+    echo "Aborted"
+    exit 1
+    ;;
+esac
 
 cd "$root/apps/api"
 bun run db:migrate

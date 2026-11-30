@@ -46,6 +46,7 @@ multi-tenancy, role-based access control, and permission-based access.
 - [Docker](https://www.docker.com/) for running PostgreSQL
 - [OpenTofu](https://opentofu.org/) (optional) — only for managing cloud
   infrastructure in `infra/`
+- [jq](https://jqlang.org/) (optional) — only for `bun run db:migrate:prod`
 
 ## Coding Standards
 
