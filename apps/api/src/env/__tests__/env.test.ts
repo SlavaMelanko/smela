@@ -84,7 +84,7 @@ describe('validateEnvVars', () => {
 
     // POSTGRES_URL construction
     expect(devEnv.POSTGRES_URL).toBe(
-      'postgresql://testuser:TestPass123!@localhost:5432/test_db'
+      'postgresql://testuser:TestPass123!@localhost:5432/test_db?sslmode=disable'
     )
   })
 
