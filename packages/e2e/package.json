@@ -29,7 +29,7 @@
     ]
   },
   "peerDependencies": {
-    "@playwright/test": "^1.62.1"
+    "@playwright/test": "^1.65.1"
   },
   "dependencies": {
     "mailisk": "^2.5.1"
