@@ -3,6 +3,7 @@ export { cancelMemberInvite, inviteMember, resendMemberInvite } from './invites'
 export { changePassword, getUser, updateUser } from './me'
 
 export {
+  getTeamMember,
   getTeamMemberPermissions,
   getTeamMembers,
   removeTeamMember,
@@ -10,4 +11,10 @@ export {
   updateTeamMemberPermissions
 } from './members'
 
-export { updateTeam } from './teams'
+export {
+  acceptTeamInvite,
+  createTeam,
+  declineTeamInvite,
+  switchTeam,
+  updateTeam
+} from './teams'

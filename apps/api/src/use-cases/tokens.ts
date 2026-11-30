@@ -1,12 +1,14 @@
 import type { Database, User } from '@/data'
 import type { DeviceInfo } from '@/net/http/device'
+import type { InviteMetadata } from '@/security/token'
 import type { Permission } from '@/types'
 
 import { refreshTokenRepo, tokenRepo } from '@/data'
-import env from '@/env'
+import { AppError, ErrorCode } from '@/errors'
 import { signJwt } from '@/security/jwt'
 import {
   generateHashedToken,
+  hashToken,
   TokenType,
   TokenValidator
 } from '@/security/token'
@@ -31,9 +33,7 @@ export const createRefreshToken = async (
   const {
     token: { raw, hashed },
     expiresAt
-  } = await generateHashedToken(TokenType.RefreshToken, {
-    expirySeconds: env.COOKIE_REFRESH_TOKEN_EXPIRATION
-  })
+  } = await generateHashedToken(TokenType.RefreshToken)
 
   await refreshTokenRepo.create(
     {
@@ -60,8 +60,50 @@ export const createAuthTokens = async (
     createRefreshToken(user.id, deviceInfo, tx)
   ])
 
+export const issueOneTimeToken = async (
+  userId: string,
+  type: TokenType,
+  tx?: Database,
+  metadata?: InviteMetadata
+) => {
+  const {
+    token: { raw, hashed },
+    expiresAt
+  } = await generateHashedToken(type)
+
+  await tokenRepo.issue(
+    userId,
+    { userId, type, tokenHash: hashed, expiresAt, metadata },
+    tx
+  )
+
+  return raw
+}
+
+export const issueInviteToken = async (
+  userId: string,
+  metadata: InviteMetadata,
+  tx?: Database
+) => issueOneTimeToken(userId, TokenType.UserInvite, tx, metadata)
+
+export const readInviteMetadata = (metadata: InviteMetadata | null) => {
+  if (!metadata) {
+    throw new AppError(ErrorCode.TokenDeprecated, 'Invite token has no kind')
+  }
+
+  return metadata
+}
+
 export const validateOneTimeToken = async (token: string, type: TokenType) => {
-  const tokenRecord = await tokenRepo.findByToken(token)
+  const tokenRecord = await tokenRepo.findByHash(await hashToken(token))
 
   return TokenValidator.validate(tokenRecord, type)
+}
+
+export const consumeOneTimeToken = async (tokenId: number, tx: Database) => {
+  const isConsumed = await tokenRepo.markAsUsed(tokenId, tx)
+
+  if (!isConsumed) {
+    throw new AppError(ErrorCode.TokenAlreadyUsed)
+  }
 }

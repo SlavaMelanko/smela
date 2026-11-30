@@ -1,10 +1,10 @@
 import type { PermissionsInput } from '@/types'
 
 import { authRepo, db, rbacRepo, tokenRepo, userRepo } from '@/data'
-import env from '@/env'
+import { env } from '@/env'
 import { AppError, ErrorCode } from '@/errors'
 import { generatePasswordHash } from '@/security/password'
-import { generateToken, TokenType } from '@/security/token'
+import { InviteKind, TokenType } from '@/security/token'
 import {
   buildInviteUrl,
   emailService,
@@ -12,9 +12,12 @@ import {
 } from '@/services/email'
 import { AuthProvider, Role, UserStatus } from '@/types'
 
+import { resolveNickname } from '../../resolve-nickname'
+import { issueInviteToken } from '../../tokens'
+
 export interface InviteAdminInput {
   firstName: string
-  lastName?: string
+  lastName?: string | null
   email: string
   permissions: PermissionsInput
 }
@@ -41,6 +44,7 @@ export const inviteAdmin = async (
   const { admin: newAdmin, token } = await db.transaction(async tx => {
     const newAdmin = await userRepo.create(
       {
+        nickname: resolveNickname(admin.email, admin.firstName),
         firstName: admin.firstName,
         lastName: admin.lastName,
         email: admin.email,
@@ -71,18 +75,15 @@ export const inviteAdmin = async (
       tx
     )
 
-    await rbacRepo.setUserPermissions(newAdmin.id, admin.permissions, tx)
-
-    const { type, token, expiresAt } = generateToken(TokenType.UserInvite)
-
-    await tokenRepo.issue(
+    await rbacRepo.grantInitialUserPermissions(
       newAdmin.id,
-      {
-        userId: newAdmin.id,
-        type,
-        token,
-        expiresAt
-      },
+      admin.permissions,
+      tx
+    )
+
+    const token = await issueInviteToken(
+      newAdmin.id,
+      { kind: InviteKind.Admin },
       tx
     )
 
@@ -91,9 +92,9 @@ export const inviteAdmin = async (
 
   void emailService.send(
     new UserInviteEmailMessageBuilder(newAdmin.email, {
-      firstName: newAdmin.firstName,
+      nickname: newAdmin.nickname,
       inviteUrl: buildInviteUrl(Role.Admin, token),
-      inviterName: inviter.firstName,
+      inviterName: inviter.nickname,
       teamName: env.COMPANY_NAME
     })
   )
@@ -122,22 +123,15 @@ export const resendAdminInvite = async (adminId: string, inviterId: string) => {
     throw new AppError(ErrorCode.NotFound, 'Inviter not found')
   }
 
-  const token = await db.transaction(async tx => {
-    const { type, token, expiresAt } = generateToken(TokenType.UserInvite)
-    await tokenRepo.issue(
-      adminId,
-      { userId: adminId, type, token, expiresAt },
-      tx
-    )
-
-    return token
+  const token = await issueInviteToken(adminId, {
+    kind: InviteKind.Admin
   })
 
   void emailService.send(
     new UserInviteEmailMessageBuilder(admin.email, {
-      firstName: admin.firstName,
+      nickname: admin.nickname,
       inviteUrl: buildInviteUrl(Role.Admin, token),
-      inviterName: inviter.firstName,
+      inviterName: inviter.nickname,
       teamName: env.COMPANY_NAME
     })
   )

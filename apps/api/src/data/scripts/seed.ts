@@ -11,22 +11,34 @@
  */
 
 import { faker } from '@faker-js/faker'
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
+
+import type { PermissionsInput } from '@/types'
 
 import { isProdEnv } from '@/env'
 import { hashPassword } from '@/security/password'
 import { EmailSenderType } from '@/services/email'
-import { Action, AuthProvider, Resource, Role, UserStatus } from '@/types'
+import {
+  Action,
+  AuthProvider,
+  getMemberDefaultPermissions,
+  getMemberFullPermissions,
+  getUserDefaultPermissions,
+  MembershipStatus,
+  Resource,
+  Role,
+  UserStatus
+} from '@/types'
 
 import { db } from '../clients'
+import { rbacRepo, teamRepo } from '../repositories'
 import {
   authTable,
   emailSenderProfilesTable,
+  membershipsTable,
   permissionsTable,
   socialLinksTable,
-  teamMembersTable,
   teamsTable,
-  userPermissionsTable,
   userRoleTable,
   usersTable
 } from '../schema'
@@ -149,25 +161,9 @@ const seedSocialLinks = async () => {
   console.log(`✅ ${socialLinks.length} social links seeded`)
 }
 
-const setUserPermissions = async (
-  userId: string,
-  permissions: { action: Action; resource: Resource }[]
-) => {
-  const allPermissions = await db.select().from(permissionsTable)
-
-  const toInsert = permissions
-    .map(({ action, resource }) => {
-      const perm = allPermissions.find(
-        p => p.action === action && p.resource === resource
-      )
-
-      return perm ? { userId, permissionId: perm.id } : null
-    })
-    .filter(Boolean) as { userId: string; permissionId: number }[]
-
-  if (toInsert.length > 0) {
-    await db.insert(userPermissionsTable).values(toInsert).onConflictDoNothing()
-  }
+interface TeamCreator {
+  teamId: string
+  email: string
 }
 
 const seedTeams = async () => {
@@ -175,17 +171,20 @@ const seedTeams = async () => {
     {
       name: faker.company.name(),
       website: faker.internet.url(),
-      description: faker.company.catchPhrase()
+      description: faker.company.catchPhrase(),
+      creatorEmail: 'admin@smela.me'
     },
     {
       // Fixed name so e2e tests can find the team its members are linked to
       name: 'Kemmer and Co',
       website: faker.internet.url(),
-      description: faker.company.catchPhrase()
+      description: faker.company.catchPhrase(),
+      creatorEmail: 'alyce96@gmail.com'
     }
   ]
 
   let secondTeamId: string | null = null
+  const teamCreators: TeamCreator[] = []
 
   for (let i = 0; i < teams.length; i++) {
     const team = teams[i]
@@ -197,6 +196,7 @@ const seedTeams = async () => {
 
     if (existingTeam) {
       console.log(`✅ ${team.name} team already exists`)
+      teamCreators.push({ teamId: existingTeam.id, email: team.creatorEmail })
       if (i === 1) {
         secondTeamId = existingTeam.id
       }
@@ -213,13 +213,32 @@ const seedTeams = async () => {
       .returning({ id: teamsTable.id })
 
     console.log(`✅ ${team.name} team seeded`)
+    teamCreators.push({ teamId: createdTeam.id, email: team.creatorEmail })
 
     if (i === 1) {
       secondTeamId = createdTeam.id
     }
   }
 
-  return secondTeamId!
+  return { teamId: secondTeamId!, teamCreators }
+}
+
+// Creators are users seeded after teams, so link them once both exist.
+// Fills only empty creators to keep reruns from overwriting real data
+const seedTeamCreators = async (teamCreators: TeamCreator[]) => {
+  for (const { teamId, email } of teamCreators) {
+    const [creator] = await db
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+
+    await db
+      .update(teamsTable)
+      .set({ createdBy: creator.id })
+      .where(and(eq(teamsTable.id, teamId), isNull(teamsTable.createdBy)))
+  }
+
+  console.log(`✅ ${teamCreators.length} team creators linked`)
 }
 
 // System users (Owner, Admin) - no team linking
@@ -231,7 +250,7 @@ const seedSystemUsers = async () => {
     password: string
     role: Role
     status: UserStatus
-    permissions: { action: Action; resource: Resource }[]
+    userPermissions: PermissionsInput
   }[] = [
     {
       firstName: 'Slava',
@@ -240,27 +259,27 @@ const seedSystemUsers = async () => {
       password: SEED_USER_PASSWORD,
       role: Role.Owner,
       status: UserStatus.Active,
-      permissions: [
-        { action: Action.Manage, resource: Resource.Admins },
-        { action: Action.Manage, resource: Resource.Users },
-        { action: Action.Manage, resource: Resource.Teams },
-        { action: Action.Manage, resource: Resource.Dashboard },
-        { action: Action.Manage, resource: Resource.System }
-      ]
+      userPermissions: {
+        [Resource.Admins]: { [Action.Manage]: true },
+        [Resource.Users]: { [Action.Manage]: true },
+        [Resource.Teams]: { [Action.Manage]: true },
+        [Resource.Dashboard]: { [Action.Manage]: true },
+        [Resource.System]: { [Action.Manage]: true }
+      }
     },
     {
-      firstName: 'Slava',
+      firstName: 'System',
       lastName: 'Admin',
       email: 'admin@smela.me',
       password: SEED_USER_PASSWORD,
       role: Role.Admin,
       status: UserStatus.Active,
-      permissions: [
-        { action: Action.Manage, resource: Resource.Users },
-        { action: Action.Manage, resource: Resource.Teams },
-        { action: Action.Manage, resource: Resource.Dashboard },
-        { action: Action.Manage, resource: Resource.System }
-      ]
+      userPermissions: {
+        [Resource.Users]: { [Action.Manage]: true },
+        [Resource.Teams]: { [Action.Manage]: true },
+        [Resource.Dashboard]: { [Action.Manage]: true },
+        [Resource.System]: { [Action.Manage]: true }
+      }
     },
     {
       firstName: 'Support',
@@ -269,11 +288,11 @@ const seedSystemUsers = async () => {
       password: SEED_USER_PASSWORD,
       role: Role.Admin,
       status: UserStatus.Active,
-      permissions: [
-        { action: Action.View, resource: Resource.Users },
-        { action: Action.View, resource: Resource.Teams },
-        { action: Action.View, resource: Resource.Dashboard }
-      ]
+      userPermissions: {
+        [Resource.Users]: { [Action.View]: true },
+        [Resource.Teams]: { [Action.View]: true },
+        [Resource.Dashboard]: { [Action.View]: true }
+      }
     }
   ]
 
@@ -293,6 +312,7 @@ const seedSystemUsers = async () => {
     const [createdUser] = await db
       .insert(usersTable)
       .values({
+        nickname: user.firstName,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
@@ -312,7 +332,10 @@ const seedSystemUsers = async () => {
       role: user.role
     })
 
-    await setUserPermissions(createdUser.id, user.permissions)
+    await rbacRepo.grantInitialUserPermissions(
+      createdUser.id,
+      user.userPermissions
+    )
 
     console.log(`✅ ${user.role} ${user.email} seeded`)
   }
@@ -327,11 +350,10 @@ const seedTestUsers = async (teamId: string) => {
       email: 'alyce96@gmail.com', // Use a consistent email for testing
       password: SEED_USER_PASSWORD,
       status: UserStatus.Active,
+      membershipStatus: MembershipStatus.Active,
       position: 'Developer',
-      permissions: [
-        { action: Action.Manage, resource: Resource.Teams },
-        { action: Action.Manage, resource: Resource.Dashboard }
-      ]
+      userPermissions: getUserDefaultPermissions(),
+      memberPermissions: getMemberFullPermissions()
     },
     {
       firstName: faker.person.firstName(),
@@ -339,11 +361,10 @@ const seedTestUsers = async (teamId: string) => {
       email: faker.internet.email().toLowerCase(),
       password: SEED_USER_PASSWORD,
       status: UserStatus.Pending,
+      membershipStatus: MembershipStatus.Pending,
       position: 'Designer',
-      permissions: [
-        { action: Action.View, resource: Resource.Teams },
-        { action: Action.View, resource: Resource.Dashboard }
-      ]
+      userPermissions: getUserDefaultPermissions(),
+      memberPermissions: getMemberDefaultPermissions()
     }
   ]
 
@@ -357,17 +378,24 @@ const seedTestUsers = async (teamId: string) => {
       // Ensure user is linked to team
       const [existingLink] = await db
         .select()
-        .from(teamMembersTable)
-        .where(eq(teamMembersTable.userId, existingUser.id))
+        .from(membershipsTable)
+        .where(eq(membershipsTable.userId, existingUser.id))
 
       if (existingLink) {
         console.log(`✅ user ${user.email} already exists`)
       } else {
-        await db.insert(teamMembersTable).values({
+        const membership = await teamRepo.createMembership({
           userId: existingUser.id,
           teamId,
-          position: user.position
+          position: user.position,
+          status: user.membershipStatus
         })
+
+        await teamRepo.grantInitialMembershipPermissions(
+          membership.id,
+          user.memberPermissions
+        )
+
         console.log(`✅ Linked ${user.email} to team as ${user.position}`)
       }
 
@@ -379,6 +407,7 @@ const seedTestUsers = async (teamId: string) => {
     const [createdUser] = await db
       .insert(usersTable)
       .values({
+        nickname: user.firstName,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
@@ -393,13 +422,21 @@ const seedTestUsers = async (teamId: string) => {
       passwordHash: hashedPassword
     })
 
-    await db.insert(teamMembersTable).values({
+    const membership = await teamRepo.createMembership({
       userId: createdUser.id,
       teamId,
-      position: user.position
+      position: user.position,
+      status: user.membershipStatus
     })
 
-    await setUserPermissions(createdUser.id, user.permissions)
+    await rbacRepo.grantInitialUserPermissions(
+      createdUser.id,
+      user.userPermissions
+    )
+    await teamRepo.grantInitialMembershipPermissions(
+      membership.id,
+      user.memberPermissions
+    )
 
     console.log(`✅ user ${user.email} seeded and linked to team`)
   }
@@ -414,7 +451,9 @@ const seedGoogleUsers = async () => {
       email: 'user.google@gmail.com',
       googleId: 'mock-google-id-user-google',
       status: UserStatus.Verified,
-      permissions: [{ action: Action.Manage, resource: Resource.Dashboard }]
+      userPermissions: {
+        [Resource.Dashboard]: { [Action.Manage]: true }
+      }
     }
   ]
 
@@ -432,6 +471,7 @@ const seedGoogleUsers = async () => {
     const [createdUser] = await db
       .insert(usersTable)
       .values({
+        nickname: user.firstName,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
@@ -446,7 +486,10 @@ const seedGoogleUsers = async () => {
       passwordHash: null
     })
 
-    await setUserPermissions(createdUser.id, user.permissions)
+    await rbacRepo.grantInitialUserPermissions(
+      createdUser.id,
+      user.userPermissions
+    )
 
     console.log(`✅ Google user ${user.email} seeded`)
   }
@@ -459,8 +502,9 @@ const seed = async () => {
   await seedSystemUsers()
 
   if (!isProdEnv()) {
-    const teamId = await seedTeams()
+    const { teamId, teamCreators } = await seedTeams()
     await seedTestUsers(teamId)
+    await seedTeamCreators(teamCreators)
     await seedGoogleUsers()
   }
 }

@@ -1,17 +1,47 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock
+} from 'bun:test'
 
-import type { AuthRecord, User, UserTeamInfo } from '@/data'
+import type {
+  AuthRecord,
+  authRepo,
+  refreshTokenRepo,
+  teamRepo,
+  User,
+  userRepo,
+  UserTeamInfo,
+  UserTeamInvite
+} from '@/data'
 
-import { ModuleMocker, testUuids } from '@/__tests__'
-import { AppError, ErrorCode } from '@/errors'
-import { AuthProvider, Role, UserStatus } from '@/types'
+import { buildUser, ModuleMocker, testUuids } from '@/__tests__'
+import { ErrorCode } from '@/errors'
+import { verifyJwt } from '@/security/jwt'
+import { hashPassword } from '@/security/password'
+import { hashToken } from '@/security/token'
+import {
+  Action,
+  AuthProvider,
+  Permission,
+  Resource,
+  Role,
+  UserStatus
+} from '@/types'
 
 import type { LoginInput } from '../login'
 
 import { logInWithEmail } from '../login'
 
-describe('Login with Email', () => {
+describe('logInWithEmail', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
+
+  const PASSWORD = 'ValidPass123!'
+  let passwordHash: string
 
   let mockLoginParams: LoginInput
   let mockDeviceInfo: { ipAddress: string; userAgent: string }
@@ -24,85 +54,54 @@ describe('Login with Email', () => {
   let mockTeamRepo: any
   let mockTeam: UserTeamInfo | undefined
 
-  let mockComparePasswords: any
-
-  let mockJwtToken: string
-  let mockCreateJwt: any
-
-  let mockGenerateHashedToken: any
   let mockResolvePermissions: any
+
+  beforeAll(async () => {
+    passwordHash = await hashPassword(PASSWORD)
+  })
 
   beforeEach(async () => {
     mockLoginParams = {
       email: 'test@example.com',
-      password: 'ValidPass123!'
+      password: PASSWORD
     }
     mockDeviceInfo = {
       ipAddress: '192.168.1.1',
       userAgent: 'Mozilla/5.0 (Test)'
     }
 
-    mockUser = {
-      id: testUuids.USER_1,
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'test@example.com',
-      status: UserStatus.Verified,
-      role: Role.User,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01')
-    }
+    mockUser = buildUser({ email: 'test@example.com' })
     mockUserRepo = {
       findByEmail: mock(async () => mockUser)
-    }
+    } satisfies Partial<typeof userRepo>
     mockAuthRecord = {
       userId: testUuids.USER_1,
       provider: AuthProvider.Local,
       identifier: 'test@example.com',
-      passwordHash: '$2b$10$hashedPassword123',
+      passwordHash,
       createdAt: new Date('2024-01-01'),
       updatedAt: new Date('2024-01-01')
     }
     mockAuthRepo = {
       findById: mock(async () => mockAuthRecord)
-    }
+    } satisfies Partial<typeof authRepo>
     mockRefreshTokenRepo = {
       create: mock(async () => 1)
-    }
+    } satisfies Partial<typeof refreshTokenRepo>
     mockTeam = undefined
     mockTeamRepo = {
-      findUserTeam: mock(async () => mockTeam)
-    }
+      findUserTeams: mock(async (): Promise<UserTeamInfo[]> => []),
+      findUserInvites: mock(async (): Promise<UserTeamInvite[]> => []),
+      findMembershipPermissions: mock(async () => [
+        { action: Action.View, resource: Resource.Teams }
+      ])
+    } satisfies Partial<typeof teamRepo>
 
     await moduleMocker.mock('@/data', () => ({
       userRepo: mockUserRepo,
       authRepo: mockAuthRepo,
       refreshTokenRepo: mockRefreshTokenRepo,
       teamRepo: mockTeamRepo
-    }))
-
-    mockComparePasswords = mock(async () => true)
-
-    await moduleMocker.mock('@/security/password', () => ({
-      comparePasswordHashes: mockComparePasswords
-    }))
-
-    mockJwtToken = 'login-jwt-token-123'
-    mockCreateJwt = mock(async () => mockJwtToken)
-
-    await moduleMocker.mock('@/security/jwt', () => ({
-      signJwt: mockCreateJwt
-    }))
-
-    mockGenerateHashedToken = mock(async () => ({
-      token: { raw: 'refresh_token_123', hashed: 'hashed_refresh_token_123' },
-      expiresAt: new Date('2024-02-01'),
-      type: 'refresh_token'
-    }))
-
-    await moduleMocker.mock('@/security/token', () => ({
-      generateHashedToken: mockGenerateHashedToken,
-      TokenType: { RefreshToken: 'refresh_token' }
     }))
 
     mockResolvePermissions = mock(async () => undefined)
@@ -116,262 +115,234 @@ describe('Login with Email', () => {
     await moduleMocker.clear()
   })
 
-  describe('successful login', () => {
-    it('should return user, team, permissions, and token for valid credentials', async () => {
-      const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
+  it('returns user, team, permissions, and token for valid credentials', async () => {
+    const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
 
-      expect(result).toHaveProperty('data')
-      expect(result).toHaveProperty('refreshToken')
-      expect(result.data.accessToken).toBe(mockJwtToken)
-      expect(result.data.team).toBeUndefined()
-      expect(result.data.permissions).toBeUndefined()
-      expect(result.refreshToken).toBe('refresh_token_123')
-      expect(result.data.user).not.toHaveProperty('tokenVersion')
-      expect(result.data.user.email).toBe(mockLoginParams.email)
-    })
+    expect(result.data.team).toBeUndefined()
+    expect(result.data.permissions).toBeUndefined()
+    expect(result.data.user).not.toHaveProperty('tokenVersion')
+    expect(result.data.user.email).toBe(mockLoginParams.email)
+  })
 
-    it('should return team info when user belongs to a team', async () => {
-      mockTeam = {
-        id: 'team-123',
-        name: 'Acme Corp',
-        position: 'Software Engineer'
-      }
-      mockTeamRepo.findUserTeam.mockImplementation(async () => mockTeam)
+  it('signs an access token with user claims', async () => {
+    const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
 
-      const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
-
-      expect(result.data.team).toEqual(mockTeam)
-      expect(mockTeamRepo.findUserTeam).toHaveBeenCalledWith(mockUser.id)
-    })
-
-    it('should handle different user roles correctly', async () => {
-      const adminUser = { ...mockUser, role: Role.Admin }
-
-      mockUserRepo.findByEmail.mockImplementation(async () => adminUser)
-
-      const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
-      expect(result.data.user.role).toBe(Role.Admin)
+    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+      id: mockUser.id,
+      email: mockUser.email,
+      role: mockUser.role,
+      status: mockUser.status
     })
   })
 
-  describe('user not found scenarios', () => {
-    it('should throw InvalidCredentials when user does not exist', async () => {
-      mockUserRepo.findByEmail.mockImplementation(async () => null)
+  it('stores only the hash of the returned refresh token', async () => {
+    const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
 
-      expect(
-        logInWithEmail(mockLoginParams, mockDeviceInfo)
-      ).rejects.toMatchObject({
-        name: 'AppError',
-        code: ErrorCode.InvalidCredentials
-      })
+    expect(mockRefreshTokenRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: mockUser.id,
+        tokenHash: await hashToken(result.refreshToken),
+        ipAddress: mockDeviceInfo.ipAddress,
+        userAgent: mockDeviceInfo.userAgent
+      }),
+      undefined
+    )
+  })
+
+  it('returns team info when user belongs to a team', async () => {
+    mockTeam = {
+      id: 'team-123',
+      membershipId: testUuids.MEMBERSHIP_1,
+      name: 'Acme Corp',
+      position: 'Software Engineer'
+    }
+    mockTeamRepo.findUserTeams.mockImplementation(async () => [mockTeam])
+
+    const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
+
+    expect(result.data.team).toEqual({
+      id: 'team-123',
+      name: 'Acme Corp',
+      position: 'Software Engineer',
+      permissions: [Permission.ViewTeams]
     })
+    expect(mockTeamRepo.findUserTeams).toHaveBeenCalledWith(mockUser.id)
+  })
 
-    it('should handle case-sensitive email lookup', async () => {
-      const upperCaseEmail = mockLoginParams.email.toUpperCase()
+  it('returns admin role for admin user', async () => {
+    const adminUser = { ...mockUser, role: Role.Admin }
 
-      // Should still work with different case
-      const result = await logInWithEmail(
-        { ...mockLoginParams, email: upperCaseEmail },
+    mockUserRepo.findByEmail.mockImplementation(async () => adminUser)
+
+    const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
+    expect(result.data.user.role).toBe(Role.Admin)
+  })
+
+  it('throws InvalidCredentials when user does not exist', async () => {
+    mockUserRepo.findByEmail.mockImplementation(async () => null)
+
+    expect(
+      logInWithEmail(mockLoginParams, mockDeviceInfo)
+    ).rejects.toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
+    })
+  })
+
+  it('logs in with uppercase email', async () => {
+    const upperCaseEmail = mockLoginParams.email.toUpperCase()
+
+    // Should still work with different case
+    const result = await logInWithEmail(
+      { ...mockLoginParams, email: upperCaseEmail },
+      mockDeviceInfo
+    )
+    expect(result).toHaveProperty('data')
+    expect(result).toHaveProperty('refreshToken')
+  })
+
+  it('throws InvalidCredentials when auth record is not found', async () => {
+    mockAuthRepo.findById.mockImplementation(async () => null)
+
+    expect(
+      logInWithEmail(mockLoginParams, mockDeviceInfo)
+    ).rejects.toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
+    })
+  })
+
+  it('throws InvalidCredentials when auth record has no password hash', async () => {
+    mockAuthRepo.findById.mockImplementation(async () => ({
+      ...mockAuthRecord,
+      passwordHash: null
+    }))
+
+    expect(
+      logInWithEmail(mockLoginParams, mockDeviceInfo)
+    ).rejects.toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
+    })
+  })
+
+  it('throws InvalidCredentials for incorrect password', async () => {
+    expect(
+      logInWithEmail(
+        { ...mockLoginParams, password: 'WrongPass123!' },
         mockDeviceInfo
       )
-      expect(result).toHaveProperty('data')
-      expect(result).toHaveProperty('refreshToken')
+    ).rejects.toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
     })
   })
 
-  describe('auth record scenarios', () => {
-    it('should throw InvalidCredentials when auth record not found', async () => {
-      mockAuthRepo.findById.mockImplementation(async () => null)
-
-      expect(
-        logInWithEmail(mockLoginParams, mockDeviceInfo)
-      ).rejects.toMatchObject({
-        name: 'AppError',
-        code: ErrorCode.InvalidCredentials
-      })
-    })
-
-    it('should throw SocialAuthOnly when auth record has no password hash', async () => {
-      mockAuthRepo.findById.mockImplementation(async () => ({
-        ...mockAuthRecord,
-        passwordHash: null
-      }))
-
-      expect(
-        logInWithEmail(mockLoginParams, mockDeviceInfo)
-      ).rejects.toMatchObject({
-        name: 'AppError',
-        code: ErrorCode.SocialAuthOnly
-      })
+  it('throws InvalidCredentials for empty password', async () => {
+    expect(
+      logInWithEmail({ ...mockLoginParams, password: '' }, mockDeviceInfo)
+    ).rejects.toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
     })
   })
 
-  describe('password validation scenarios', () => {
-    it('should throw InvalidCredentials for incorrect password', async () => {
-      mockComparePasswords.mockImplementation(async () => false)
-
-      expect(
-        logInWithEmail(mockLoginParams, mockDeviceInfo)
-      ).rejects.toMatchObject({
-        name: 'AppError',
-        code: ErrorCode.InvalidCredentials
-      })
-    })
-
-    it('should handle empty password input', async () => {
-      mockComparePasswords.mockImplementation(async () => false)
-
-      expect(
-        logInWithEmail({ ...mockLoginParams, password: '' }, mockDeviceInfo)
-      ).rejects.toMatchObject({
-        name: 'AppError',
-        code: ErrorCode.InvalidCredentials
-      })
-    })
-
-    it('should handle password comparison failure', async () => {
-      mockComparePasswords.mockImplementation(async () => {
-        throw new Error('Password comparison failed')
-      })
-
-      expect(logInWithEmail(mockLoginParams, mockDeviceInfo)).rejects.toThrow(
-        'Password comparison failed'
-      )
-    })
-  })
-
-  describe('JWT generation scenarios', () => {
-    it('should handle JWT signing failure', async () => {
-      mockCreateJwt.mockImplementation(async () => {
-        throw new Error('JWT signing failed')
-      })
-
-      expect(logInWithEmail(mockLoginParams, mockDeviceInfo)).rejects.toThrow(
-        'JWT signing failed'
-      )
-    })
-  })
-
-  describe('edge cases and boundary conditions', () => {
-    const testCases = [
-      {
-        name: 'very long email addresses',
-        params: { email: `${'a'.repeat(100)}@example.com` }
-      },
-      {
-        name: 'very long passwords',
-        params: { password: 'a'.repeat(1000) }
-      },
-      {
-        name: 'special characters in email',
-        params: { email: 'test+tag@example-domain.co.uk' }
-      },
+  describe('when password is unusual', () => {
+    const passwords = [
+      { name: 'very long passwords', password: 'a'.repeat(72) },
       {
         name: 'special characters in password',
-        params: { password: '!@#$%^&*()_+-=[]{}|;:,.<>?' }
+        password: '!@#$%^&*()_+-=[]{}|;:,.<>?'
       },
-      {
-        name: 'Unicode characters in password',
-        params: { password: '密码123é🔑' }
-      }
+      { name: 'Unicode characters in password', password: '密码123é🔑' }
     ]
 
-    testCases.forEach(({ name, params }) => {
-      it(`should handle ${name}`, async () => {
+    passwords.forEach(({ name, password }) => {
+      it(`logs in with ${name}`, async () => {
+        mockAuthRecord.passwordHash = await hashPassword(password)
+
         const result = await logInWithEmail(
-          { ...mockLoginParams, ...params },
+          { ...mockLoginParams, password },
           mockDeviceInfo
         )
-        expect(result).toHaveProperty('data')
-        expect(result).toHaveProperty('refreshToken')
+        expect(result.data.user.id).toBe(mockUser.id)
       })
     })
   })
 
-  describe('repository error scenarios', () => {
-    it('should handle user repository database failure', async () => {
-      mockUserRepo.findByEmail.mockImplementation(async () => {
-        throw new Error('Database connection failed')
-      })
-
-      try {
-        await logInWithEmail(mockLoginParams, mockDeviceInfo)
-        expect(true).toBe(false) // should not reach here
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Database connection failed')
-      }
+  it('propagates user repository failure', async () => {
+    mockUserRepo.findByEmail.mockImplementation(async () => {
+      throw new Error('Database connection failed')
     })
 
-    it('should handle auth repository database failure', async () => {
-      mockAuthRepo.findById.mockImplementation(async () => {
-        throw new Error('Auth table query failed')
-      })
+    const error = await logInWithEmail(mockLoginParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
 
-      try {
-        await logInWithEmail(mockLoginParams, mockDeviceInfo)
-        expect(true).toBe(false) // should not reach here
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Auth table query failed')
-      }
+    expect(error).toMatchObject({ message: 'Database connection failed' })
+  })
+
+  it('propagates auth repository failure', async () => {
+    mockAuthRepo.findById.mockImplementation(async () => {
+      throw new Error('Auth table query failed')
     })
 
-    it('should throw SocialAuthOnly when auth record has undefined password hash', async () => {
-      mockAuthRepo.findById.mockImplementation(async () => ({
-        ...mockAuthRecord,
-        passwordHash: undefined
-      }))
+    const error = await logInWithEmail(mockLoginParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
 
-      try {
-        await logInWithEmail(mockLoginParams, mockDeviceInfo)
-        expect(true).toBe(false) // should not reach here
-      } catch (error) {
-        expect(error).toBeInstanceOf(AppError)
-        expect((error as AppError).code).toBe(ErrorCode.SocialAuthOnly)
-      }
+    expect(error).toMatchObject({ message: 'Auth table query failed' })
+  })
+
+  it('throws InvalidCredentials when auth record has undefined password hash', async () => {
+    mockAuthRepo.findById.mockImplementation(async () => ({
+      ...mockAuthRecord,
+      passwordHash: undefined
+    }))
+
+    const error = await logInWithEmail(mockLoginParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
+
+    expect(error).toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
     })
   })
 
-  describe('data consistency and normalization', () => {
-    it('should ensure user normalization removes sensitive fields', async () => {
+  it('removes sensitive fields from returned user', async () => {
+    const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
+
+    expect(result.data.user).not.toHaveProperty('tokenVersion')
+    expect(result.data.user).toHaveProperty('id')
+    expect(result.data.user).toHaveProperty('email')
+    expect(result.data.user).toHaveProperty('firstName')
+    expect(result.data.user).toHaveProperty('lastName')
+    expect(result.data.user).toHaveProperty('role')
+    expect(result.data.user).toHaveProperty('status')
+  })
+
+  it('returns user with each role', async () => {
+    const roles = [Role.User, Role.Admin, Role.Owner]
+
+    for (const role of roles) {
+      const userWithRole = { ...mockUser, role }
+      mockUserRepo.findByEmail.mockImplementation(async () => userWithRole)
+
       const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
+      expect(result.data.user.role).toBe(role)
+    }
+  })
 
-      expect(result.data.user).not.toHaveProperty('tokenVersion')
-      expect(result.data.user).toHaveProperty('id')
-      expect(result.data.user).toHaveProperty('email')
-      expect(result.data.user).toHaveProperty('firstName')
-      expect(result.data.user).toHaveProperty('lastName')
-      expect(result.data.user).toHaveProperty('role')
-      expect(result.data.user).toHaveProperty('status')
-    })
+  it('returns user with each status', async () => {
+    const statuses = [UserStatus.New, UserStatus.Verified, UserStatus.Suspended]
 
-    it('should handle user with all possible roles', async () => {
-      const roles = [Role.User, Role.Admin, Role.Owner]
+    for (const status of statuses) {
+      const userWithStatus = { ...mockUser, status }
+      mockUserRepo.findByEmail.mockImplementation(async () => userWithStatus)
 
-      for (const role of roles) {
-        const userWithRole = { ...mockUser, role }
-        mockUserRepo.findByEmail.mockImplementation(async () => userWithRole)
-
-        const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
-        expect(result.data.user.role).toBe(role)
-      }
-    })
-
-    it('should handle user with all possible statuses', async () => {
-      const statuses = [
-        UserStatus.New,
-        UserStatus.Verified,
-        UserStatus.Suspended
-      ]
-
-      for (const status of statuses) {
-        const userWithStatus = { ...mockUser, status }
-        mockUserRepo.findByEmail.mockImplementation(async () => userWithStatus)
-
-        const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
-        expect(result.data.user.status).toBe(status)
-      }
-    })
+      const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
+      expect(result.data.user.status).toBe(status)
+    }
   })
 })

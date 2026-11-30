@@ -1,41 +1,34 @@
 import type { DeviceInfo } from '@/net/http/device'
 import type { UserPreferences } from '@/types'
 
-import { authRepo, db, rbacRepo, tokenRepo, userRepo } from '@/data'
+import { authRepo, db, rbacRepo, userRepo } from '@/data'
 import { AppError, ErrorCode } from '@/errors'
 import { hashPassword } from '@/security/password'
-import { generateToken, TokenType } from '@/security/token'
+import { TokenType } from '@/security/token'
 import {
   buildVerificationUrl,
   emailService,
   VerificationEmailMessageBuilder
-} from '@/services'
-import {
-  AuthProvider,
-  getSelfServeUserDefaultPermissions,
-  UserStatus
-} from '@/types'
+} from '@/services/email'
+import { AuthProvider, getUserDefaultPermissions, UserStatus } from '@/types'
 
+import { resolveNickname } from '../resolve-nickname'
 import { resolvePermissionList } from '../resolve-permissions'
-import { createAuthTokens } from '../tokens'
+import { createAuthTokens, issueOneTimeToken } from '../tokens'
 
-const createNewUser = async (
-  firstName: string,
-  lastName: string | undefined,
-  email: string,
-  password: string
-) => {
+const createNewUser = async ({
+  nickname,
+  firstName,
+  lastName,
+  email,
+  password
+}: SignupInput) => {
   const hashedPassword = await hashPassword(password)
 
-  const {
-    type,
-    token: verificationToken,
-    expiresAt
-  } = generateToken(TokenType.EmailVerification)
-
-  const newUser = await db.transaction(async tx => {
+  return db.transaction(async tx => {
     const newUser = await userRepo.create(
       {
+        nickname: resolveNickname(email, nickname, firstName),
         firstName,
         lastName,
         email,
@@ -54,38 +47,32 @@ const createNewUser = async (
       tx
     )
 
-    await tokenRepo.issue(
+    const verificationToken = await issueOneTimeToken(
       newUser.id,
-      {
-        userId: newUser.id,
-        type,
-        token: verificationToken,
-        expiresAt
-      },
+      TokenType.EmailVerification,
       tx
     )
 
-    await rbacRepo.setUserPermissions(
+    await rbacRepo.grantInitialUserPermissions(
       newUser.id,
-      getSelfServeUserDefaultPermissions(),
+      getUserDefaultPermissions(),
       tx
     )
 
-    return newUser
+    return { newUser, verificationToken }
   })
-
-  return { newUser, verificationToken }
 }
 
 export interface SignupInput {
-  firstName: string
-  lastName?: string
+  nickname: string
+  firstName?: string | null
+  lastName?: string | null
   email: string
   password: string
 }
 
 export const signUpWithEmail = async (
-  { firstName, lastName, email, password }: SignupInput,
+  { nickname, firstName, lastName, email, password }: SignupInput,
   deviceInfo: DeviceInfo,
   preferences?: UserPreferences
 ) => {
@@ -97,18 +84,19 @@ export const signUpWithEmail = async (
   }
 
   // Create new user, verification token, etc. in a single transaction
-  const { newUser, verificationToken } = await createNewUser(
+  const { newUser, verificationToken } = await createNewUser({
+    nickname,
     firstName,
     lastName,
     email,
     password
-  )
+  })
 
   void emailService.send(
     new VerificationEmailMessageBuilder(
       newUser.email,
       {
-        firstName: newUser.firstName,
+        nickname: newUser.nickname,
         verificationUrl: buildVerificationUrl(verificationToken)
       },
       preferences

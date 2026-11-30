@@ -2,7 +2,14 @@ import type { Hono } from 'hono'
 
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import { createTestApp, ModuleMocker, post, testUuids } from '@/__tests__'
+import {
+  buildMalformedRequests,
+  createTestApp,
+  ModuleMocker,
+  post,
+  testUuids,
+  WEAK_PASSWORDS
+} from '@/__tests__'
 import { HttpStatus } from '@/net/http'
 import { TOKEN_LENGTH } from '@/security/token'
 
@@ -43,7 +50,7 @@ describe('auth /accept-invite', () => {
   }
 
   describe('POST /accept-invite', () => {
-    it('should accept invite and return user with tokens', async () => {
+    it('accepts invite and return user with tokens', async () => {
       const res = await post(app, ACCEPT_INVITE_URL, validPayload)
 
       expect(res.status).toBe(HttpStatus.OK)
@@ -66,7 +73,30 @@ describe('auth /accept-invite', () => {
       expect(cookies).toContain('refresh-token')
     })
 
-    it('should handle accept invite errors', async () => {
+    it('passes a trimmed nickname to the use case', async () => {
+      const res = await post(app, ACCEPT_INVITE_URL, {
+        ...validPayload,
+        nickname: '  Слава 🌻  '
+      })
+
+      expect(res.status).toBe(HttpStatus.OK)
+      expect(mockAcceptInvite).toHaveBeenCalledWith(
+        { ...validPayload, nickname: 'Слава 🌻' },
+        { ipAddress: null, userAgent: null }
+      )
+    })
+
+    it.each([null, '', '   '])('rejects nickname %p', async nickname => {
+      const res = await post(app, ACCEPT_INVITE_URL, {
+        ...validPayload,
+        nickname
+      })
+
+      expect(res.status).toBe(HttpStatus.BAD_REQUEST)
+      expect(mockAcceptInvite).not.toHaveBeenCalled()
+    })
+
+    it('returns error status when use case throws', async () => {
       mockAcceptInvite.mockImplementationOnce(() => {
         throw new Error('Accept invite failed')
       })
@@ -77,21 +107,14 @@ describe('auth /accept-invite', () => {
       expect(mockAcceptInvite).toHaveBeenCalledTimes(1)
     })
 
-    it('should validate token requirements', async () => {
-      const invalidTokens = [
-        { name: 'short token', token: 'short-token' },
-        { name: 'long token', token: 'a'.repeat(100) },
-        { name: 'missing token', token: null }
+    it('rejects invalid tokens', async () => {
+      const invalidPayloads = [
+        { ...validPayload, token: 'short-token' },
+        { ...validPayload, token: 'a'.repeat(100) },
+        { password: validPayload.password }
       ]
 
-      for (const testCase of invalidTokens) {
-        const payload: any = { ...validPayload }
-        if (testCase.token !== null) {
-          payload.token = testCase.token
-        } else {
-          delete payload.token
-        }
-
+      for (const payload of invalidPayloads) {
         const res = await post(app, ACCEPT_INVITE_URL, payload)
 
         expect(res.status).toBe(HttpStatus.BAD_REQUEST)
@@ -99,23 +122,13 @@ describe('auth /accept-invite', () => {
       }
     })
 
-    it('should validate password requirements', async () => {
-      const invalidPasswords = [
-        { name: 'short password', password: 'short' },
-        { name: 'no special chars', password: 'NoSpecialChars123' },
-        { name: 'no numbers', password: 'NoNumbers@Special' },
-        { name: 'no letters', password: '12345678@#$' },
-        { name: 'missing password', password: null }
+    it('rejects invalid passwords', async () => {
+      const invalidPayloads = [
+        ...WEAK_PASSWORDS.map(password => ({ ...validPayload, password })),
+        { token: validPayload.token }
       ]
 
-      for (const testCase of invalidPasswords) {
-        const payload: any = { ...validPayload }
-        if (testCase.password !== null) {
-          payload.password = testCase.password
-        } else {
-          delete payload.password
-        }
-
+      for (const payload of invalidPayloads) {
         const res = await post(app, ACCEPT_INVITE_URL, payload)
 
         expect(res.status).toBe(HttpStatus.BAD_REQUEST)
@@ -123,26 +136,8 @@ describe('auth /accept-invite', () => {
       }
     })
 
-    it('should handle malformed requests', async () => {
-      const scenarios: Array<{
-        name: string
-        headers?: Record<string, string>
-        body?: any
-      }> = [
-        { name: 'missing Content-Type', headers: {}, body: validPayload },
-        {
-          name: 'malformed JSON',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{invalid json}'
-        },
-        {
-          name: 'missing request body',
-          headers: { 'Content-Type': 'application/json' },
-          body: ''
-        }
-      ]
-
-      for (const { headers, body } of scenarios) {
+    it('rejects malformed requests', async () => {
+      for (const { headers, body } of buildMalformedRequests(validPayload)) {
         const res = await post(app, ACCEPT_INVITE_URL, body, headers)
 
         expect(res.status).toBe(HttpStatus.BAD_REQUEST)

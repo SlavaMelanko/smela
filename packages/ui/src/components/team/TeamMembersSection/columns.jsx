@@ -12,15 +12,20 @@ export const getColumns = (t, formatDate, meId) => {
       hidden: true
     },
     {
-      accessorKey: 'name',
-      header: label('name'),
-      accessorFn: row => getFullName(row),
+      accessorKey: 'nickname',
+      header: label('nickname'),
       cell: info => (
         <>
           {info.getValue()}
           {info.row.original.id === meId && <YouBadge />}
         </>
       )
+    },
+    {
+      accessorKey: 'fullName',
+      header: label('fullName'),
+      accessorFn: row => getFullName(row),
+      hidden: true
     },
     {
       accessorKey: 'email',
@@ -38,8 +43,9 @@ export const getColumns = (t, formatDate, meId) => {
     {
       accessorKey: 'invitedBy',
       header: label('invitedBy'),
-      accessorFn: row => getFullName(row?.inviter),
-      cell: info => info.getValue() ?? '',
+      // A null nickname on an existing inviter means an admin
+      accessorFn: row =>
+        row.inviter ? (row.inviter.nickname ?? t('systemAdmin')) : '',
       hidden: true
     },
     {

@@ -19,12 +19,27 @@
  */
 
 import { faker } from '@faker-js/faker'
+import { and, eq } from 'drizzle-orm'
 
 import { hashPassword } from '@/security/password'
-import { AuthProvider, Role, UserStatus } from '@/types'
+import {
+  Action,
+  AuthProvider,
+  MembershipStatus,
+  Resource,
+  Role,
+  UserStatus
+} from '@/types'
 
 import { db } from '../clients'
-import { authTable, teamMembersTable, teamsTable, usersTable } from '../schema'
+import {
+  authTable,
+  membershipPermissionsTable,
+  membershipsTable,
+  permissionsTable,
+  teamsTable,
+  usersTable
+} from '../schema'
 
 const BATCH_SIZE = 500
 const DEFAULT_COUNT = 5000
@@ -52,6 +67,7 @@ const generateUser = (index: number) => {
   const lastNamePart = lastName ? sanitizeForEmail(lastName) : 'user'
 
   return {
+    nickname: firstName,
     firstName,
     lastName,
     email: `${sanitizeForEmail(firstName)}.${lastNamePart}+${index}@test.local`,
@@ -128,12 +144,32 @@ const seedFakeTeams = async (userIds: string[]) => {
     i += size
   }
 
+  const findTeamsPermissionId = async (action: Action) => {
+    const [permission] = await db
+      .select({ id: permissionsTable.id })
+      .from(permissionsTable)
+      .where(
+        and(
+          eq(permissionsTable.action, action),
+          eq(permissionsTable.resource, Resource.Teams)
+        )
+      )
+
+    return permission.id
+  }
+
+  const [manageTeamsId, viewTeamsId] = await Promise.all([
+    findTeamsPermissionId(Action.Manage),
+    findTeamsPermissionId(Action.View)
+  ])
+
   const startTime = performance.now()
 
   for (const members of groups) {
     const [team] = await db
       .insert(teamsTable)
       .values({
+        createdBy: members[0],
         name: faker.company.name(),
         website: faker.internet.url(),
         description:
@@ -143,11 +179,23 @@ const seedFakeTeams = async (userIds: string[]) => {
       })
       .returning({ id: teamsTable.id })
 
-    await db.insert(teamMembersTable).values(
-      members.map(userId => ({
-        userId,
-        teamId: team.id,
-        position: faker.person.jobTitle()
+    const insertedMembers = await db
+      .insert(membershipsTable)
+      .values(
+        members.map(userId => ({
+          userId,
+          teamId: team.id,
+          position: faker.person.jobTitle(),
+          status: MembershipStatus.Active
+        }))
+      )
+      .returning({ id: membershipsTable.id })
+
+    // First member acts as the creator with full access, the rest can view
+    await db.insert(membershipPermissionsTable).values(
+      insertedMembers.map(({ id }, index) => ({
+        membershipId: id,
+        permissionId: index === 0 ? manageTeamsId : viewTeamsId
       }))
     )
   }

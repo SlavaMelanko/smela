@@ -1,75 +1,46 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import type { User } from '@/data'
+import type { tokenRepo, User, userRepo } from '@/data'
 
-import { ModuleMocker, testUuids } from '@/__tests__'
-import { TokenType } from '@/security/token'
-import { PasswordResetEmailMessageBuilder } from '@/services/email'
-import { Role, UserStatus } from '@/types'
-import { hour, nowPlus } from '@/utils/chrono'
+import { buildUser, ModuleMocker } from '@/__tests__'
+import { hashToken, TokenType } from '@/security/token'
+import {
+  buildResetPasswordUrl,
+  PasswordResetEmailMessageBuilder
+} from '@/services/email'
+import { UserStatus } from '@/types'
 
 import { requestPasswordReset } from '../request-password-reset'
 
-describe('Request Password Reset', () => {
+describe('requestPasswordReset', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   let mockUser: User
 
   let mockUserRepo: any
   let mockTokenRepo: any
-  let mockTransaction: any
-
-  let mockTokenString: string
-  let mockExpiresAt: Date
 
   let mockEmailService: any
 
   beforeEach(async () => {
-    mockUser = {
-      id: testUuids.USER_1,
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john@example.com',
-      status: UserStatus.Verified,
-      role: Role.User,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }
+    mockUser = buildUser({ nickname: 'Nickname label', firstName: null })
     mockUserRepo = {
       findByEmail: mock(async () => mockUser)
-    }
+    } satisfies Partial<typeof userRepo>
     mockTokenRepo = {
       issue: mock(async () => {})
-    }
-    mockTransaction = {
-      transaction: mock(async (callback: any) => callback({}) as Promise<void>)
-    }
+    } satisfies Partial<typeof tokenRepo>
 
     await moduleMocker.mock('@/data', () => ({
       userRepo: mockUserRepo,
-      tokenRepo: mockTokenRepo,
-      authRepo: {},
-      db: mockTransaction
-    }))
-
-    mockTokenString = 'reset-token-123'
-    mockExpiresAt = nowPlus(hour())
-
-    await moduleMocker.mock('@/security/token', () => ({
-      generateToken: mock(() => ({
-        type: TokenType.PasswordReset,
-        token: mockTokenString,
-        expiresAt: mockExpiresAt
-      }))
+      tokenRepo: mockTokenRepo
     }))
 
     mockEmailService = {
       send: mock(async () => ({ provider: 'ethereal', messageId: 'test-id' }))
     }
 
-    await moduleMocker.mock('@/services', () => ({
-      buildResetPasswordUrl: (_role: Role, token: string) =>
-        `https://app.example.com/reset-password?token=${token}`,
+    await moduleMocker.mock('@/services/email', () => ({
       emailService: mockEmailService
     }))
   })
@@ -78,48 +49,53 @@ describe('Request Password Reset', () => {
     await moduleMocker.clear()
   })
 
-  describe('successful password reset request', () => {
-    it('should replace token and send reset email', async () => {
-      const result = await requestPasswordReset({ email: mockUser.email })
+  it('replaces token and sends reset email', async () => {
+    const result = await requestPasswordReset({ email: mockUser.email })
 
-      expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
+    // Replace token should be called
+    expect(mockTokenRepo.issue).toHaveBeenCalledWith(
+      mockUser.id,
+      {
+        userId: mockUser.id,
+        type: TokenType.PasswordReset,
+        tokenHash: expect.any(String),
+        expiresAt: expect.any(Date)
+      },
+      undefined
+    )
+    expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
 
-      // Replace token should be called
-      expect(mockTokenRepo.issue).toHaveBeenCalledWith(
-        mockUser.id,
-        {
-          userId: mockUser.id,
-          type: TokenType.PasswordReset,
-          token: mockTokenString,
-          expiresAt: mockExpiresAt
-        },
-        {}
-      )
-      expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
+    // Send reset email
+    expect(mockEmailService.send).toHaveBeenCalledWith(
+      expect.any(PasswordResetEmailMessageBuilder)
+    )
+    expect(mockEmailService.send).toHaveBeenCalledTimes(1)
+    expect(mockEmailService.send.mock.calls[0][0].data.nickname).toBe(
+      'Nickname label'
+    )
+    const { resetUrl } = mockEmailService.send.mock.calls[0][0].data
+    const rawToken = new URL(resetUrl).searchParams.get('token')!
+    expect(resetUrl).toBe(buildResetPasswordUrl(mockUser.role, rawToken))
+    expect(await hashToken(rawToken)).toBe(
+      mockTokenRepo.issue.mock.calls[0][1].tokenHash
+    )
 
-      // Send reset email
-      expect(mockEmailService.send).toHaveBeenCalledWith(
-        expect.any(PasswordResetEmailMessageBuilder)
-      )
-      expect(mockEmailService.send).toHaveBeenCalledTimes(1)
-
-      expect(result).toEqual({ success: true })
-    })
-
-    it('should return success when user not found', async () => {
-      mockUserRepo.findByEmail.mockImplementation(async () => null)
-
-      const result = await requestPasswordReset({
-        email: 'nonexistent@example.com'
-      })
-
-      expect(result).toEqual({ success: true })
-      expect(mockTokenRepo.issue).not.toHaveBeenCalled()
-      expect(mockEmailService.send).not.toHaveBeenCalled()
-    })
+    expect(result).toEqual({ success: true })
   })
 
-  describe('non-active user scenarios', () => {
+  it('returns success without sending email when user is not found', async () => {
+    mockUserRepo.findByEmail.mockImplementation(async () => null)
+
+    const result = await requestPasswordReset({
+      email: 'nonexistent@example.com'
+    })
+
+    expect(result).toEqual({ success: true })
+    expect(mockTokenRepo.issue).not.toHaveBeenCalled()
+    expect(mockEmailService.send).not.toHaveBeenCalled()
+  })
+
+  describe('when user is not active', () => {
     const inactiveStatuses = [
       UserStatus.New,
       UserStatus.Suspended,
@@ -127,7 +103,7 @@ describe('Request Password Reset', () => {
     ]
 
     inactiveStatuses.forEach(status => {
-      it(`should return success when user status is ${status}`, async () => {
+      it(`returns success without sending email when user status is ${status}`, async () => {
         const inactiveUser = { ...mockUser, status }
         mockUserRepo.findByEmail.mockImplementation(async () => inactiveUser)
 
@@ -140,23 +116,19 @@ describe('Request Password Reset', () => {
     })
   })
 
-  describe('token operation failure scenarios', () => {
-    it('should throw error when token replacement fails and not send email', async () => {
-      mockUserRepo.findByEmail.mockImplementation(async () => mockUser)
-      mockTokenRepo.issue.mockImplementation(async () => {
-        throw new Error('Database connection failed')
-      })
-
-      try {
-        await requestPasswordReset({ email: mockUser.email })
-        expect(true).toBe(false) // should not reach here
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Database connection failed')
-      }
-
-      expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
-      expect(mockEmailService.send).not.toHaveBeenCalled()
+  it('throws without sending email when token replacement fails', async () => {
+    mockUserRepo.findByEmail.mockImplementation(async () => mockUser)
+    mockTokenRepo.issue.mockImplementation(async () => {
+      throw new Error('Database connection failed')
     })
+
+    const error = await requestPasswordReset({ email: mockUser.email }).catch(
+      (error: unknown) => error
+    )
+
+    expect(error).toMatchObject({ message: 'Database connection failed' })
+
+    expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
+    expect(mockEmailService.send).not.toHaveBeenCalled()
   })
 })

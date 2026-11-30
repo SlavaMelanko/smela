@@ -2,24 +2,26 @@ import { describe, expect, it } from 'bun:test'
 
 import {
   getAdminDefaultPermissions,
-  getMemberDefaultPermissions
+  getMemberDefaultPermissions,
+  getMemberFullPermissions,
+  getUserDefaultPermissions
 } from '../permission'
 import Resource from '../resource'
 
 describe('getAdminDefaultPermissions', () => {
-  it('should grant view and manage for users', () => {
+  it('grants view and manage for users', () => {
     const permissions = getAdminDefaultPermissions()
 
     expect(permissions[Resource.Users]).toEqual({ view: true, manage: true })
   })
 
-  it('should grant view and manage for teams', () => {
+  it('grants view and manage for teams', () => {
     const permissions = getAdminDefaultPermissions()
 
     expect(permissions[Resource.Teams]).toEqual({ view: true, manage: true })
   })
 
-  it('should grant view and manage for dashboard', () => {
+  it('grants view and manage for dashboard', () => {
     const permissions = getAdminDefaultPermissions()
 
     expect(permissions[Resource.Dashboard]).toEqual({
@@ -28,7 +30,7 @@ describe('getAdminDefaultPermissions', () => {
     })
   })
 
-  it('should cover all expected resources', () => {
+  it('covers all expected resources', () => {
     const permissions = getAdminDefaultPermissions()
 
     expect(Object.keys(permissions)).toContain(Resource.Users)
@@ -38,24 +40,25 @@ describe('getAdminDefaultPermissions', () => {
 })
 
 describe('getMemberDefaultPermissions', () => {
-  it('should grant view but not manage for teams', () => {
-    const permissions = getMemberDefaultPermissions()
-
-    expect(permissions[Resource.Teams]).toEqual({ view: true })
+  it('grants view but not manage for teams only', () => {
+    expect(getMemberDefaultPermissions()).toEqual({
+      [Resource.Teams]: { view: true }
+    })
   })
+})
 
-  it('should grant view but not manage for dashboard', () => {
-    const permissions = getMemberDefaultPermissions()
-
-    expect(permissions[Resource.Dashboard]).toEqual({ view: true })
+describe('getMemberFullPermissions', () => {
+  it('grants view and manage for teams only', () => {
+    expect(getMemberFullPermissions()).toEqual({
+      [Resource.Teams]: { view: true, manage: true }
+    })
   })
+})
 
-  it('should only include teams and dashboard resources', () => {
-    const permissions = getMemberDefaultPermissions()
-
-    expect(Object.keys(permissions)).toEqual([
-      Resource.Dashboard,
-      Resource.Teams
-    ])
+describe('getUserDefaultPermissions', () => {
+  it('grants dashboard only, since team permissions live on the membership', () => {
+    expect(getUserDefaultPermissions()).toEqual({
+      [Resource.Dashboard]: { view: true, manage: true }
+    })
   })
 })

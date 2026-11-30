@@ -1,11 +1,9 @@
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 
-import type { TokenType } from '@/security/token'
-
-import { TokenStatus } from '@/security/token'
+import { TokenStatus, TokenType } from '@/security/token'
 
 import type { Database } from '../../clients'
-import type { CreateTokenInput, UpdateTokenInput } from './types'
+import type { CreateTokenInput } from './types'
 
 import { db } from '../../clients'
 import { tokensTable } from '../../schema'
@@ -30,6 +28,27 @@ export const deprecateOldTokens = async (
     )
 }
 
+// Leaves the user's invites to other teams usable
+export const deprecateTeamInviteTokens = async (
+  userId: string,
+  teamId: string,
+  tx?: Database
+) => {
+  const executor = tx || db
+
+  await executor
+    .update(tokensTable)
+    .set({ status: TokenStatus.Deprecated })
+    .where(
+      and(
+        eq(tokensTable.userId, userId),
+        eq(tokensTable.type, TokenType.UserInvite),
+        eq(tokensTable.status, TokenStatus.Pending),
+        sql`${tokensTable.metadata}->>'teamId' = ${teamId}`
+      )
+    )
+}
+
 export const createToken = async (
   token: CreateTokenInput,
   tx?: Database
@@ -47,24 +66,38 @@ export const createToken = async (
   return createdToken.id
 }
 
+// Joins the caller's transaction when given, otherwise opens its own
 export const issueToken = async (
   userId: string,
   token: CreateTokenInput,
-  tx: Database
-): Promise<void> => {
-  await deprecateOldTokens(userId, token.type, tx)
-  await createToken(token, tx)
-}
-
-export const updateToken = async (
-  tokenId: number,
-  updates: UpdateTokenInput,
   tx?: Database
 ): Promise<void> => {
+  const run = async (executor: Database) => {
+    await deprecateOldTokens(userId, token.type, executor)
+    await createToken(token, executor)
+  }
+
+  return tx ? run(tx) : db.transaction(run)
+}
+
+// Conditional on Pending, so of two concurrent requests with the same token
+// only one gets the row back
+export const markTokenAsUsed = async (
+  tokenId: number,
+  tx?: Database
+): Promise<boolean> => {
   const executor = tx || db
 
-  await executor
+  const updated = await executor
     .update(tokensTable)
-    .set(updates)
-    .where(eq(tokensTable.id, tokenId))
+    .set({ status: TokenStatus.Used, usedAt: new Date() })
+    .where(
+      and(
+        eq(tokensTable.id, tokenId),
+        eq(tokensTable.status, TokenStatus.Pending)
+      )
+    )
+    .returning({ id: tokensTable.id })
+
+  return updated.length > 0
 }

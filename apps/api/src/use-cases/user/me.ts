@@ -1,11 +1,12 @@
 import type { UpdateUserInput } from '@/data'
 
-import { authRepo, db, refreshTokenRepo, teamRepo, userRepo } from '@/data'
+import { authRepo, db, refreshTokenRepo, userRepo } from '@/data'
 import { AppError, ErrorCode } from '@/errors'
 import { comparePasswordHashes, hashPassword } from '@/security/password'
 import { hashToken } from '@/security/token'
 
 import { resolvePermissionList } from '../resolve-permissions'
+import { resolveUserTeams } from '../resolve-team'
 
 const prepareValidUpdates = (updates: UpdateUserInput): UpdateUserInput => {
   return Object.fromEntries(
@@ -14,9 +15,9 @@ const prepareValidUpdates = (updates: UpdateUserInput): UpdateUserInput => {
 }
 
 export const getUser = async (userId: string) => {
-  const [user, team, permissions] = await Promise.all([
+  const [user, userTeams, permissions] = await Promise.all([
     userRepo.findById(userId),
-    teamRepo.findUserTeam(userId),
+    resolveUserTeams(userId),
     resolvePermissionList(userId)
   ])
 
@@ -26,7 +27,7 @@ export const getUser = async (userId: string) => {
     throw new AppError(ErrorCode.InternalError)
   }
 
-  return { user, team, permissions }
+  return { user, ...userTeams, permissions }
 }
 
 export const changePassword = async (
@@ -68,14 +69,14 @@ export const updateUser = async (userId: string, updates: UpdateUserInput) => {
     return getUser(userId)
   }
 
-  const [user, team, permissions] = await Promise.all([
+  const [user, userTeams, permissions] = await Promise.all([
     userRepo.update(userId, {
       ...validUpdates,
       updatedAt: new Date()
     }),
-    teamRepo.findUserTeam(userId),
+    resolveUserTeams(userId),
     resolvePermissionList(userId)
   ])
 
-  return { user, team, permissions }
+  return { user, ...userTeams, permissions }
 }

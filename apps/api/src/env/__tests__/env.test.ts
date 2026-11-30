@@ -10,7 +10,7 @@ import {
 
 import { validateEnvVars } from '../env'
 
-describe('Environment Configuration', () => {
+describe('validateEnvVars', () => {
   // eslint-disable-next-line ts/unbound-method
   const originalExit = process.exit
   let consoleErrorSpy: ReturnType<typeof spyOn>
@@ -23,7 +23,7 @@ describe('Environment Configuration', () => {
     POSTGRES_HOST: 'localhost',
     POSTGRES_PORT: '5432',
     POSTGRES_DB: 'test_db',
-    JWT_SECRET: 'test-jwt-secret-key-min-10-chars',
+    JWT_SECRET: 'test-jwt-secret-key-min-32-chars',
     CAPTCHA_SECRET_KEY: '1234567890123456789012345678901234567890',
     GOOGLE_CLIENT_ID: 'test-google-client-id',
     GOOGLE_CLIENT_SECRET: 'test-google-client-secret',
@@ -44,7 +44,20 @@ describe('Environment Configuration', () => {
     consoleErrorSpy.mockRestore()
   })
 
-  test('should validate with default values across all environments', () => {
+  // Undefined value removes the field
+  const expectInvalidField = (field: string, value: string | undefined) => {
+    const invalidEnv = { ...createBaseEnv() }
+    if (value === undefined) {
+      delete invalidEnv[field]
+    } else {
+      invalidEnv[field] = value
+    }
+
+    validateEnvVars(invalidEnv)
+    expect(processExitMock).toHaveBeenCalledWith(1)
+  }
+
+  test('applies default values across all environments', () => {
     const devEnv = validateEnvVars(createBaseEnv('development'))
     const testEnv = validateEnvVars(createBaseEnv('test'))
 
@@ -75,7 +88,7 @@ describe('Environment Configuration', () => {
     )
   })
 
-  test('should override defaults with custom values', () => {
+  test('overrides defaults with custom values', () => {
     const customEnv = {
       ...createBaseEnv('development'),
       LOG_LEVEL: 'debug',
@@ -96,7 +109,7 @@ describe('Environment Configuration', () => {
     expect(env.COMPANY_NAME).toBe('CustomCompany')
   })
 
-  test('should handle ALLOWED_ORIGINS for optional environments (dev/test)', () => {
+  test('leaves ALLOWED_ORIGINS optional in dev and test', () => {
     const devEnv = validateEnvVars(createBaseEnv('development'))
     const testEnv = validateEnvVars(createBaseEnv('test'))
 
@@ -113,7 +126,7 @@ describe('Environment Configuration', () => {
     expect(defaultEnv.ALLOWED_ORIGINS).toBeUndefined()
   })
 
-  test('should handle ALLOWED_ORIGINS for required environments (staging/production)', () => {
+  test('requires ALLOWED_ORIGINS in staging and production', () => {
     // Valid cases
     const stagingEnv = {
       ...createBaseEnv('staging'),
@@ -148,7 +161,26 @@ describe('Environment Configuration', () => {
     expect(processExitMock).toHaveBeenCalledWith(1)
   })
 
-  test('should require EMAIL_RESEND_API_KEY for staging/production environments', () => {
+  test('defaults refresh token lifetime to 30 days in production only', () => {
+    const remoteEnv = {
+      ALLOWED_ORIGINS: 'https://example.com',
+      EMAIL_RESEND_API_KEY: 'test-key'
+    }
+
+    const prodEnv = validateEnvVars({
+      ...createBaseEnv('production'),
+      ...remoteEnv
+    })
+    const stagingEnv = validateEnvVars({
+      ...createBaseEnv('staging'),
+      ...remoteEnv
+    })
+
+    expect(prodEnv.COOKIE_REFRESH_TOKEN_EXPIRATION).toBe(2592000)
+    expect(stagingEnv.COOKIE_REFRESH_TOKEN_EXPIRATION).toBe(86400)
+  })
+
+  test('requires EMAIL_RESEND_API_KEY in staging and production', () => {
     // Should work without EMAIL_RESEND_API_KEY in development
     const devEnv = validateEnvVars(createBaseEnv('development'))
     expect(devEnv.EMAIL_RESEND_API_KEY).toBeUndefined()
@@ -197,83 +229,51 @@ describe('Environment Configuration', () => {
     expect(processExitMock).not.toHaveBeenCalled()
   })
 
-  test('should validate database field requirements', () => {
-    const testCases = [
-      { field: 'POSTGRES_USER', value: undefined, desc: 'missing user' },
-      { field: 'POSTGRES_USER', value: 'usr', desc: 'user too short' },
-      {
-        field: 'POSTGRES_PASSWORD',
-        value: undefined,
-        desc: 'missing password'
-      },
-      { field: 'POSTGRES_DB', value: undefined, desc: 'missing database' },
-      { field: 'POSTGRES_HOST', value: 'host', desc: 'host too short' },
-      {
-        field: 'POSTGRES_MAX_CONNECTIONS',
-        value: '15',
-        desc: 'max connections exceeded'
-      }
-    ]
+  test.each([
+    { field: 'POSTGRES_USER', value: undefined, desc: 'missing user' },
+    { field: 'POSTGRES_USER', value: 'usr', desc: 'user too short' },
+    { field: 'POSTGRES_PASSWORD', value: undefined, desc: 'missing password' },
+    { field: 'POSTGRES_DB', value: undefined, desc: 'missing database' },
+    { field: 'POSTGRES_HOST', value: 'host', desc: 'host too short' },
+    {
+      field: 'POSTGRES_MAX_CONNECTIONS',
+      value: '15',
+      desc: 'max connections exceeded'
+    }
+  ])('rejects database field: $desc', ({ field, value }) =>
+    expectInvalidField(field, value)
+  )
 
-    testCases.forEach(({ field, value }) => {
-      const invalidEnv = { ...createBaseEnv() }
-      if (value === undefined) {
-        delete invalidEnv[field as keyof typeof invalidEnv]
-      } else {
-        invalidEnv[field as keyof typeof invalidEnv] = value
-      }
+  test.each([
+    { value: 'Short1!', desc: 'too short' },
+    { value: 'UPPERCASE123!', desc: 'no lowercase' },
+    { value: 'lowercase123!', desc: 'no uppercase' },
+    { value: 'NoNumbers!', desc: 'no numbers' },
+    { value: 'NoSymbols123', desc: 'no symbols' }
+  ])('rejects database password: $desc', ({ value }) =>
+    expectInvalidField('POSTGRES_PASSWORD', value)
+  )
 
-      validateEnvVars(invalidEnv)
-      expect(processExitMock).toHaveBeenCalledWith(1)
-      processExitMock.mockClear()
-    })
-  })
+  test.each([
+    { field: 'JWT_SECRET', value: undefined, desc: 'missing JWT secret' },
+    { field: 'JWT_SECRET', value: 'short', desc: 'JWT secret too short' },
+    {
+      field: 'JWT_SECRET',
+      value: 'a'.repeat(31),
+      desc: 'JWT secret below 256 bits'
+    },
+    { field: 'NODE_ENV', value: 'invalid-env', desc: 'invalid NODE_ENV' },
+    { field: 'LOG_LEVEL', value: 'invalid-level', desc: 'invalid LOG_LEVEL' },
+    {
+      field: 'CAPTCHA_SECRET_KEY',
+      value: 'invalid-format',
+      desc: 'invalid CAPTCHA format'
+    }
+  ])('rejects required field: $desc', ({ field, value }) =>
+    expectInvalidField(field, value)
+  )
 
-  test('should validate password complexity requirements', () => {
-    const invalidPasswords = [
-      { value: 'Short1!', desc: 'too short' },
-      { value: 'UPPERCASE123!', desc: 'no lowercase' },
-      { value: 'lowercase123!', desc: 'no uppercase' },
-      { value: 'NoNumbers!', desc: 'no numbers' },
-      { value: 'NoSymbols123', desc: 'no symbols' }
-    ]
-
-    invalidPasswords.forEach(({ value }) => {
-      const invalidEnv = { ...createBaseEnv(), POSTGRES_PASSWORD: value }
-      validateEnvVars(invalidEnv)
-      expect(processExitMock).toHaveBeenCalledWith(1)
-      processExitMock.mockClear()
-    })
-  })
-
-  test('should validate other required fields', () => {
-    const testCases = [
-      { field: 'JWT_SECRET', value: undefined, desc: 'missing JWT secret' },
-      { field: 'JWT_SECRET', value: 'short', desc: 'JWT secret too short' },
-      { field: 'NODE_ENV', value: 'invalid-env', desc: 'invalid NODE_ENV' },
-      { field: 'LOG_LEVEL', value: 'invalid-level', desc: 'invalid LOG_LEVEL' },
-      {
-        field: 'CAPTCHA_SECRET_KEY',
-        value: 'invalid-format',
-        desc: 'invalid CAPTCHA format'
-      }
-    ]
-
-    testCases.forEach(({ field, value }) => {
-      const invalidEnv = { ...createBaseEnv() }
-      if (value === undefined) {
-        delete invalidEnv[field as keyof typeof invalidEnv]
-      } else {
-        invalidEnv[field as keyof typeof invalidEnv] = value
-      }
-
-      validateEnvVars(invalidEnv)
-      expect(processExitMock).toHaveBeenCalledWith(1)
-      processExitMock.mockClear()
-    })
-  })
-
-  test('should validate JWT_SECRET_PREVIOUS as optional field', () => {
+  test('accepts JWT_SECRET_PREVIOUS as optional and rejects a short one', () => {
     // Should work without JWT_SECRET_PREVIOUS (optional)
     const envWithoutPrevious = validateEnvVars(createBaseEnv())
     expect(envWithoutPrevious.JWT_SECRET_PREVIOUS).toBeUndefined()
@@ -283,10 +283,10 @@ describe('Environment Configuration', () => {
     processExitMock.mockClear()
     const envWithPrevious = validateEnvVars({
       ...createBaseEnv(),
-      JWT_SECRET_PREVIOUS: 'previous-secret-key-min-10-chars'
+      JWT_SECRET_PREVIOUS: 'previous-secret-key-min-32-chars'
     })
     expect(envWithPrevious.JWT_SECRET_PREVIOUS).toBe(
-      'previous-secret-key-min-10-chars'
+      'previous-secret-key-min-32-chars'
     )
     expect(processExitMock).not.toHaveBeenCalled()
 

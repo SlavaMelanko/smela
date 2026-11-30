@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import type { EmailSenderProfileRecord, SocialLinkRecord } from '@/data'
+import type {
+  EmailSenderProfileRecord,
+  SocialLinkRecord,
+  systemRepo
+} from '@/data'
+import type { emailService } from '@/services/email'
 
 import { ModuleMocker } from '@/__tests__'
 import { ErrorCode } from '@/errors'
@@ -8,9 +13,13 @@ import { EmailSenderType } from '@/services/email'
 
 import {
   createSocialLink,
+  deleteSocialLink,
   getEmailSenderProfile,
   getEmailSenderProfiles,
-  updateEmailSenderProfile
+  getSocialLink,
+  getSocialLinks,
+  updateEmailSenderProfile,
+  updateSocialLink
 } from '../system'
 
 const buildSenderProfile = (
@@ -29,15 +38,17 @@ describe('getEmailSenderProfiles', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   let mockSenderProfiles: EmailSenderProfileRecord[]
-  let mockFindEmailSenderProfiles: any
+  let mockSystemRepo: any
 
   beforeEach(async () => {
     mockSenderProfiles = [buildSenderProfile()]
 
-    mockFindEmailSenderProfiles = mock(async () => mockSenderProfiles)
+    mockSystemRepo = {
+      listEmailSenderProfiles: mock(async () => mockSenderProfiles)
+    } satisfies Partial<typeof systemRepo>
 
     await moduleMocker.mock('@/data', () => ({
-      systemRepo: { listEmailSenderProfiles: mockFindEmailSenderProfiles }
+      systemRepo: mockSystemRepo
     }))
   })
 
@@ -45,10 +56,10 @@ describe('getEmailSenderProfiles', () => {
     await moduleMocker.clear()
   })
 
-  it('should return all sender profiles', async () => {
+  it('returns all sender profiles', async () => {
     const result = await getEmailSenderProfiles()
 
-    expect(mockFindEmailSenderProfiles).toHaveBeenCalled()
+    expect(mockSystemRepo.listEmailSenderProfiles).toHaveBeenCalled()
     expect(result).toEqual({ senderProfiles: mockSenderProfiles })
   })
 })
@@ -57,17 +68,19 @@ describe('getEmailSenderProfile', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   let mockSenderProfile: EmailSenderProfileRecord | undefined
-  let mockFindEmailSenderProfile: any
+  let mockSystemRepo: any
 
   const senderProfile = buildSenderProfile()
 
   beforeEach(async () => {
     mockSenderProfile = senderProfile
 
-    mockFindEmailSenderProfile = mock(async () => mockSenderProfile)
+    mockSystemRepo = {
+      findEmailSenderProfile: mock(async () => mockSenderProfile)
+    } satisfies Partial<typeof systemRepo>
 
     await moduleMocker.mock('@/data', () => ({
-      systemRepo: { findEmailSenderProfile: mockFindEmailSenderProfile }
+      systemRepo: mockSystemRepo
     }))
   })
 
@@ -75,16 +88,16 @@ describe('getEmailSenderProfile', () => {
     await moduleMocker.clear()
   })
 
-  it('should return the requested sender profile', async () => {
+  it('returns the requested sender profile', async () => {
     const result = await getEmailSenderProfile(EmailSenderType.System)
 
-    expect(mockFindEmailSenderProfile).toHaveBeenCalledWith(
+    expect(mockSystemRepo.findEmailSenderProfile).toHaveBeenCalledWith(
       EmailSenderType.System
     )
     expect(result).toEqual({ senderProfile })
   })
 
-  it('should throw when the sender profile does not exist', async () => {
+  it('throws NotFound when sender profile is missing', async () => {
     mockSenderProfile = undefined
 
     expect(
@@ -98,27 +111,27 @@ describe('updateEmailSenderProfile', () => {
 
   let mockSenderProfile: EmailSenderProfileRecord | undefined
   let mockUpdatedSenderProfile: EmailSenderProfileRecord
-  let mockFindEmailSenderProfile: any
-  let mockUpdateEmailSenderProfile: any
-  let mockInvalidateSenderProfiles: any
+  let mockSystemRepo: any
+  let mockEmailService: any
 
   beforeEach(async () => {
     mockSenderProfile = buildSenderProfile()
     mockUpdatedSenderProfile = buildSenderProfile({ name: 'SMELA Updated' })
 
-    mockFindEmailSenderProfile = mock(async () => mockSenderProfile)
-    mockUpdateEmailSenderProfile = mock(async () => mockUpdatedSenderProfile)
-    mockInvalidateSenderProfiles = mock(() => {})
+    mockSystemRepo = {
+      findEmailSenderProfile: mock(async () => mockSenderProfile),
+      updateEmailSenderProfile: mock(async () => mockUpdatedSenderProfile)
+    } satisfies Partial<typeof systemRepo>
+    mockEmailService = {
+      invalidateSenderProfiles: mock(() => {})
+    } satisfies Partial<typeof emailService>
 
     await moduleMocker.mock('@/data', () => ({
-      systemRepo: {
-        findEmailSenderProfile: mockFindEmailSenderProfile,
-        updateEmailSenderProfile: mockUpdateEmailSenderProfile
-      }
+      systemRepo: mockSystemRepo
     }))
 
-    await moduleMocker.mock('@/services', () => ({
-      emailService: { invalidateSenderProfiles: mockInvalidateSenderProfiles }
+    await moduleMocker.mock('@/services/email', () => ({
+      emailService: mockEmailService
     }))
   })
 
@@ -126,7 +139,7 @@ describe('updateEmailSenderProfile', () => {
     await moduleMocker.clear()
   })
 
-  it('should update the sender profile', async () => {
+  it('updates the sender profile', async () => {
     const updates = { name: 'SMELA Updated' }
 
     const result = await updateEmailSenderProfile(
@@ -134,20 +147,20 @@ describe('updateEmailSenderProfile', () => {
       updates
     )
 
-    expect(mockUpdateEmailSenderProfile).toHaveBeenCalledWith(
+    expect(mockSystemRepo.updateEmailSenderProfile).toHaveBeenCalledWith(
       EmailSenderType.System,
       updates
     )
     expect(result).toEqual({ senderProfile: mockUpdatedSenderProfile })
   })
 
-  it('should invalidate the cached sender profiles after updating', async () => {
+  it('invalidates cached sender profiles after updating', async () => {
     await updateEmailSenderProfile(EmailSenderType.System, { name: 'SMELA' })
 
-    expect(mockInvalidateSenderProfiles).toHaveBeenCalled()
+    expect(mockEmailService.invalidateSenderProfiles).toHaveBeenCalled()
   })
 
-  it('should not update when the sender profile does not exist', async () => {
+  it('throws NotFound and skips update when sender profile is missing', async () => {
     mockSenderProfile = undefined
 
     const error: any = await updateEmailSenderProfile(EmailSenderType.Support, {
@@ -155,8 +168,8 @@ describe('updateEmailSenderProfile', () => {
     }).catch((e: unknown) => e)
 
     expect(error).toMatchObject({ code: ErrorCode.NotFound })
-    expect(mockUpdateEmailSenderProfile).not.toHaveBeenCalled()
-    expect(mockInvalidateSenderProfiles).not.toHaveBeenCalled()
+    expect(mockSystemRepo.updateEmailSenderProfile).not.toHaveBeenCalled()
+    expect(mockEmailService.invalidateSenderProfiles).not.toHaveBeenCalled()
   })
 })
 
@@ -177,20 +190,18 @@ describe('createSocialLink', () => {
   }
 
   let mockDuplicate: SocialLinkRecord | undefined
-  let mockFindSocialLinkByName: any
-  let mockCreateSocialLink: any
+  let mockSystemRepo: any
 
   beforeEach(async () => {
     mockDuplicate = undefined
 
-    mockFindSocialLinkByName = mock(async () => mockDuplicate)
-    mockCreateSocialLink = mock(async () => socialLink)
+    mockSystemRepo = {
+      findSocialLinkByName: mock(async () => mockDuplicate),
+      createSocialLink: mock(async () => socialLink)
+    } satisfies Partial<typeof systemRepo>
 
     await moduleMocker.mock('@/data', () => ({
-      systemRepo: {
-        findSocialLinkByName: mockFindSocialLinkByName,
-        createSocialLink: mockCreateSocialLink
-      }
+      systemRepo: mockSystemRepo
     }))
   })
 
@@ -198,22 +209,110 @@ describe('createSocialLink', () => {
     await moduleMocker.clear()
   })
 
-  it('should create the social link when the name is free', async () => {
+  it('creates the social link when name is free', async () => {
     const result = await createSocialLink(input)
 
-    expect(mockFindSocialLinkByName).toHaveBeenCalledWith(input.name)
-    expect(mockCreateSocialLink).toHaveBeenCalledWith(input)
+    expect(mockSystemRepo.findSocialLinkByName).toHaveBeenCalledWith(input.name)
+    expect(mockSystemRepo.createSocialLink).toHaveBeenCalledWith(input)
     expect(result).toEqual({ socialLink })
   })
 
   // The name column is unique, so the guard keeps the insert from surfacing a
   // raw database error
-  it('should throw and skip the insert when the name is taken', async () => {
+  it('throws Conflict and skips insert when name is taken', async () => {
     mockDuplicate = socialLink
 
     const error: any = await createSocialLink(input).catch((e: unknown) => e)
 
     expect(error).toMatchObject({ code: ErrorCode.Conflict })
-    expect(mockCreateSocialLink).not.toHaveBeenCalled()
+    expect(mockSystemRepo.createSocialLink).not.toHaveBeenCalled()
+  })
+})
+
+describe('social links', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  const socialLink = {
+    id: '01a08a35-63db-759e-ba12-0f9477b8b191',
+    name: 'Mastodon',
+    url: 'https://mastodon.social/@smela',
+    svg: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z" /></svg>',
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01')
+  }
+
+  let mockSocialLink: SocialLinkRecord | undefined
+  let mockSystemRepo: any
+
+  beforeEach(async () => {
+    mockSocialLink = socialLink
+
+    mockSystemRepo = {
+      listSocialLinks: mock(async () => [socialLink]),
+      findSocialLink: mock(async () => mockSocialLink),
+      updateSocialLink: mock(async () => ({ ...socialLink, name: 'Fedi' })),
+      deleteSocialLink: mock(async () => {})
+    } satisfies Partial<typeof systemRepo>
+
+    await moduleMocker.mock('@/data', () => ({
+      systemRepo: mockSystemRepo
+    }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('lists social links', async () => {
+    expect(await getSocialLinks()).toEqual({ socialLinks: [socialLink] })
+  })
+
+  it('returns a social link by id', async () => {
+    expect(await getSocialLink(socialLink.id)).toEqual({ socialLink })
+  })
+
+  it('throws NotFound when social link is missing', async () => {
+    mockSocialLink = undefined
+
+    const error = await getSocialLink(socialLink.id).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+  })
+
+  it('updates a social link', async () => {
+    const result = await updateSocialLink(socialLink.id, { name: 'Fedi' })
+
+    expect(mockSystemRepo.updateSocialLink).toHaveBeenCalledWith(
+      socialLink.id,
+      { name: 'Fedi' }
+    )
+    expect(result.socialLink.name).toBe('Fedi')
+  })
+
+  it('throws NotFound and skips update when social link is missing', async () => {
+    mockSocialLink = undefined
+
+    const error = await updateSocialLink(socialLink.id, {
+      name: 'Fedi'
+    }).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockSystemRepo.updateSocialLink).not.toHaveBeenCalled()
+  })
+
+  it('deletes a social link', async () => {
+    const result = await deleteSocialLink(socialLink.id)
+
+    expect(mockSystemRepo.deleteSocialLink).toHaveBeenCalledWith(socialLink.id)
+    expect(result).toEqual({ success: true })
+  })
+
+  it('throws NotFound and skips delete when social link is missing', async () => {
+    mockSocialLink = undefined
+
+    const error = await deleteSocialLink(socialLink.id).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockSystemRepo.deleteSocialLink).not.toHaveBeenCalled()
   })
 })

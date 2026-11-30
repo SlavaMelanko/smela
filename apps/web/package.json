@@ -1,15 +1,15 @@
 {
   "name": "@smela/web",
-  "private": true,
   "version": "2026.06.02",
+  "private": true,
   "type": "module",
   "scripts": {
     "clean": "rm -rf node_modules",
     "dev": "vite --mode development",
     "preview": "vite preview --mode production",
     "build": "vite build --mode production",
-    "format": "prettier --cache --check .",
-    "format:fix": "prettier --cache --write .",
+    "format": "prettier --cache --check . --ignore-path ../../.prettierignore",
+    "format:fix": "prettier --cache --write . --ignore-path ../../.prettierignore",
     "lint": "eslint --cache src e2e",
     "lint:fix": "eslint --cache src e2e --fix",
     "lint:staged": "lint-staged",
@@ -22,11 +22,14 @@
     "*.{js,jsx}": [
       "eslint --max-warnings=0 --fix",
       "prettier --ignore-unknown --write"
+    ],
+    "*.md": [
+      "prettier --ignore-unknown --write"
     ]
   },
   "dependencies": {
-    "@smela/ui": "workspace:*",
     "@smela/i18n": "workspace:*",
+    "@smela/ui": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
     "i18next": "^26.3.6",
     "i18next-http-backend": "^4.0.1",
@@ -36,16 +39,18 @@
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
-    "@smela/eslint": "workspace:*",
-    "@smela/e2e": "workspace:*",
+    "@babel/core": "^8.0.9",
     "@faker-js/faker": "^10.5.0",
+    "@rolldown/plugin-babel": "^0.2.4",
+    "@sentry/vite-plugin": "^11.17.0",
+    "@smela/e2e": "workspace:*",
+    "@smela/eslint": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3",
     "@types/node": "^26.1.2",
-    "@vitejs/plugin-react": "^6.0.5",
+    "@vitejs/plugin-react": "^6.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "rollup-plugin-visualizer": "^7.0.1",
     "rollup-plugin-webpack-stats": "^3.1.3",
-    "vite": "^8.2.0"
+    "vite": "^8.2.4"
   }
 }

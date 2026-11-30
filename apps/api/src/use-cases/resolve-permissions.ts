@@ -1,19 +1,28 @@
+import type { ActivePermissionRow } from '@/data'
 import type { Permission, PermissionMap, Resource } from '@/types'
 
-import { rbacRepo } from '@/data'
+import { rbacRepo, teamRepo } from '@/data'
+
+// Maps DB rows to "action:resource" strings, e.g.
+// "view:users", "manage:teams" for frontend consumption
+const toPermissionList = (rows: ActivePermissionRow[]): Permission[] =>
+  rows.map(row => `${row.action}:${row.resource}` as Permission)
 
 export const resolvePermissionList = async (
   userId: string
 ): Promise<Permission[] | undefined> => {
   const rows = await rbacRepo.findUserPermissions(userId)
-
-  // Maps DB rows to "action:resource" strings, e.g.
-  // "view:users", "manage:teams" for frontend consumption
-  const permissions = rows.map(
-    row => `${row.action}:${row.resource}` as Permission
-  )
+  const permissions = toPermissionList(rows)
 
   return permissions.length > 0 ? permissions : undefined
+}
+
+export const resolveMembershipPermissionList = async (
+  membershipId: string
+): Promise<Permission[]> => {
+  const rows = await teamRepo.findMembershipPermissions(membershipId)
+
+  return toPermissionList(rows)
 }
 
 // Builds a permission map grouped by resource.
@@ -34,12 +43,10 @@ export const resolvePermissionList = async (
 //   users: { view: true, manage: true },
 //   teams: { view: true, manage: false }
 // }
-export const resolvePermissionMap = async (
-  userId: string,
+const toPermissionMap = (
+  rows: ActivePermissionRow[],
   baseline?: PermissionMap
-): Promise<PermissionMap> => {
-  const rows = await rbacRepo.findUserPermissions(userId)
-
+): PermissionMap => {
   const result: PermissionMap<Resource> = baseline
     ? structuredClone(baseline)
     : {}
@@ -51,4 +58,22 @@ export const resolvePermissionMap = async (
   }
 
   return result
+}
+
+export const resolvePermissionMap = async (
+  userId: string,
+  baseline?: PermissionMap
+): Promise<PermissionMap> => {
+  const rows = await rbacRepo.findUserPermissions(userId)
+
+  return toPermissionMap(rows, baseline)
+}
+
+export const resolveMembershipPermissionMap = async (
+  membershipId: string,
+  baseline?: PermissionMap
+): Promise<PermissionMap> => {
+  const rows = await teamRepo.findMembershipPermissions(membershipId)
+
+  return toPermissionMap(rows, baseline)
 }

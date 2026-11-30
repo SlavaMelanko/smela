@@ -7,7 +7,7 @@ import {
   CreateMemberDialog,
   CreateSocialLinkDialog,
   CreateTeamDialog,
-  PricingSliderDialog,
+  LeaveTeamDialog,
   RemoveTeamMemberDialog
 } from '.'
 
@@ -36,10 +36,19 @@ export const RemoveTeamMember = {
   render: ({ size }) => (
     <DialogWrapper size={size}>
       <RemoveTeamMemberDialog
-        member={{ firstName: 'John', lastName: 'Doe' }}
+        member={{ nickname: 'Johnny', firstName: 'John', lastName: 'Doe' }}
         onClose={noop}
         onConfirm={noop}
       />
+    </DialogWrapper>
+  )
+}
+
+export const LeaveTeam = {
+  args: { size: 'sm' },
+  render: ({ size }) => (
+    <DialogWrapper size={size}>
+      <LeaveTeamDialog onClose={noop} onConfirm={noop} />
     </DialogWrapper>
   )
 }
@@ -94,15 +103,6 @@ export const CreateAdmin = {
   render: ({ size }) => (
     <DialogWrapper size={size}>
       <CreateAdminDialog onClose={noop} onSubmit={noop} />
-    </DialogWrapper>
-  )
-}
-
-export const PricingSlider = {
-  args: { size: 'lg' },
-  render: ({ size }) => (
-    <DialogWrapper size={size}>
-      <PricingSliderDialog onComplete={noop} onClose={noop} />
     </DialogWrapper>
   )
 }

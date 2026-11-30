@@ -1,20 +1,18 @@
 import type { DeviceInfo } from '@/net/http/device'
 
-import { authRepo, db, rbacRepo, teamRepo, userRepo } from '@/data'
+import { authRepo, db, rbacRepo, refreshTokenRepo, userRepo } from '@/data'
 import { exchangeCodeForProfile } from '@/services/google'
-import {
-  AuthProvider,
-  getSelfServeUserDefaultPermissions,
-  UserStatus
-} from '@/types'
+import { AuthProvider, getUserDefaultPermissions, UserStatus } from '@/types'
 
+import { resolveNickname } from '../resolve-nickname'
 import { resolvePermissionList } from '../resolve-permissions'
+import { resolveUserTeams } from '../resolve-team'
 import { createAuthTokens } from '../tokens'
 
 interface GoogleOAuthInput {
   googleId: string
   email: string
-  firstName: string
+  firstName?: string
   lastName?: string
 }
 
@@ -38,9 +36,22 @@ const findOrCreateGoogleUser = async (input: GoogleOAuthInput) => {
     // User may already exist via email (signed up with password before)
     let user = await userRepo.findByEmail(email, tx)
 
+    // Linking keeps existing permissions, only new users get defaults
     if (!user) {
       user = await userRepo.create(
-        { firstName, lastName, email, status: UserStatus.Verified },
+        {
+          nickname: resolveNickname(email, firstName),
+          firstName,
+          lastName,
+          email,
+          status: UserStatus.Verified
+        },
+        tx
+      )
+
+      await rbacRepo.grantInitialUserPermissions(
+        user.id,
+        getUserDefaultPermissions(),
         tx
       )
     }
@@ -50,14 +61,12 @@ const findOrCreateGoogleUser = async (input: GoogleOAuthInput) => {
       tx
     )
 
-    await rbacRepo.setUserPermissions(
-      user.id,
-      getSelfServeUserDefaultPermissions(),
-      tx
-    )
-
-    // Google account implies email is verified
+    // Google account implies email is verified. A New account never proved it
+    // owns the email, so its password and sessions may belong to someone who
+    // registered it first. Drop them before Google takes over the account
     if (user.status === UserStatus.New) {
+      await authRepo.deleteByProvider(user.id, AuthProvider.Local, tx)
+      await refreshTokenRepo.revokeByUserId(user.id, undefined, tx)
       user = await userRepo.update(user.id, { status: UserStatus.Verified }, tx)
     }
 
@@ -73,8 +82,8 @@ export const logInOrSignUpWithGoogle = async (
 ) => {
   const { user, isNew } = await findOrCreateGoogleUser(profile)
 
-  const [team, permissions] = await Promise.all([
-    teamRepo.findUserTeam(user.id),
+  const [userTeams, permissions] = await Promise.all([
+    resolveUserTeams(user.id),
     resolvePermissionList(user.id)
   ])
 
@@ -85,7 +94,7 @@ export const logInOrSignUpWithGoogle = async (
   )
 
   return {
-    data: { user, team, permissions, accessToken },
+    data: { user, ...userTeams, permissions, accessToken },
     isNew,
     refreshToken
   }

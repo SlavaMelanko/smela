@@ -2,7 +2,13 @@ import type { Hono } from 'hono'
 
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import { createTestApp, ModuleMocker, post, testUuids } from '@/__tests__'
+import {
+  buildMalformedRequests,
+  createTestApp,
+  ModuleMocker,
+  post,
+  testUuids
+} from '@/__tests__'
 import { HttpStatus } from '@/net/http'
 import { Role, UserStatus } from '@/types'
 
@@ -21,6 +27,7 @@ describe('auth /verify-email', () => {
       data: {
         user: {
           id: testUuids.USER_1,
+          nickname: 'John',
           firstName: 'John',
           lastName: 'Doe',
           email: 'john@example.com',
@@ -46,7 +53,7 @@ describe('auth /verify-email', () => {
   })
 
   describe('POST /verify-email', () => {
-    it('should return user and token on successful email verification', async () => {
+    it('returns user and token on successful email verification', async () => {
       const validToken = 'a'.repeat(64)
 
       const res = await post(app, VERIFY_EMAIL_URL, { token: validToken })
@@ -57,6 +64,7 @@ describe('auth /verify-email', () => {
       expect(data).toEqual({
         user: {
           id: testUuids.USER_1,
+          nickname: 'John',
           firstName: 'John',
           lastName: 'Doe',
           email: 'john@example.com',
@@ -75,7 +83,7 @@ describe('auth /verify-email', () => {
       )
     })
 
-    it('should require token parameter', async () => {
+    it('rejects missing token', async () => {
       const res = await post(app, VERIFY_EMAIL_URL, {})
 
       expect(res.status).toBe(HttpStatus.BAD_REQUEST)
@@ -83,7 +91,7 @@ describe('auth /verify-email', () => {
       expect(json).toHaveProperty('error')
     })
 
-    it('should validate token requirements', async () => {
+    it('rejects invalid tokens', async () => {
       const invalidTokens = [
         '', // empty token
         'a'.repeat(32), // token too short
@@ -101,39 +109,17 @@ describe('auth /verify-email', () => {
       }
     })
 
-    it('should handle malformed requests', async () => {
-      const validToken = 'a'.repeat(64)
+    it('rejects malformed requests', async () => {
+      const validPayload = { token: 'a'.repeat(64) }
 
-      const scenarios: Array<{
-        name: string
-        headers?: Record<string, string>
-        body?: any
-      }> = [
-        {
-          name: 'missing Content-Type',
-          headers: {},
-          body: { token: validToken }
-        },
-        {
-          name: 'malformed JSON',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{ invalid json'
-        },
-        {
-          name: 'missing request body',
-          headers: { 'Content-Type': 'application/json' },
-          body: ''
-        }
-      ]
-
-      for (const { headers, body } of scenarios) {
+      for (const { headers, body } of buildMalformedRequests(validPayload)) {
         const res = await post(app, VERIFY_EMAIL_URL, body, headers)
 
         expect(res.status).toBe(HttpStatus.BAD_REQUEST)
       }
     })
 
-    it('should handle verification errors', async () => {
+    it('returns error status when verification fails', async () => {
       mockVerifyEmail.mockImplementationOnce(() => {
         throw new Error('Token verification failed')
       })

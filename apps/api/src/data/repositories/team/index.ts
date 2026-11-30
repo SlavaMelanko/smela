@@ -1,16 +1,23 @@
 import {
+  activateMembership,
+  createMembership,
   createTeam,
-  createTeamMember,
-  deleteTeamMember,
-  updateTeam,
-  updateTeamMember
+  deleteMembership,
+  deletePendingMembership,
+  grantInitialMembershipPermissions,
+  markMembershipLastActive,
+  setMembershipPermissions,
+  updateMembership,
+  updateTeam
 } from './mutations'
 import {
+  findMembershipPermissions,
   findTeam,
   findTeamById,
   findTeamMember,
   findTeamMembers,
-  findUserTeam,
+  findUserInvites,
+  findUserTeams,
   searchTeams
 } from './queries'
 
@@ -24,14 +31,24 @@ const teamMutations = {
 const teamQueries = {
   find: findTeam,
   findById: findTeamById,
-  findUserTeam,
+  findUserInvites,
+  findUserTeams,
   search: searchTeams
 }
 
-const memberMutations = {
-  createMember: createTeamMember,
-  deleteMember: deleteTeamMember,
-  updateMember: updateTeamMember
+const membershipMutations = {
+  activateMembership,
+  createMembership,
+  deleteMembership,
+  deletePendingMembership,
+  grantInitialMembershipPermissions,
+  markMembershipLastActive,
+  setMembershipPermissions,
+  updateMembership
+}
+
+const membershipQueries = {
+  findMembershipPermissions
 }
 
 const memberQueries = {
@@ -42,6 +59,7 @@ const memberQueries = {
 export const teamRepo = {
   ...teamMutations,
   ...teamQueries,
-  ...memberMutations,
+  ...membershipMutations,
+  ...membershipQueries,
   ...memberQueries
 }

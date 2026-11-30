@@ -3,10 +3,14 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./resources": "./src/resources.js"
+  },
   "scripts": {
     "clean": "rm -rf node_modules",
-    "format": "prettier --cache --check .",
-    "format:fix": "prettier --cache --write .",
+    "format": "prettier --cache --check . --ignore-path ../../.prettierignore",
+    "format:fix": "prettier --cache --write . --ignore-path ../../.prettierignore",
     "lint": "eslint --cache src scripts",
     "lint:fix": "eslint --cache src scripts --fix",
     "lint:staged": "lint-staged",
@@ -17,16 +21,15 @@
   },
   "lint-staged": {
     "*.js": [
-      "eslint --fix",
+      "eslint --max-warnings=0 --fix",
       "prettier --ignore-unknown --write"
     ],
     "src/resources/*.json": [
       "sort-json"
+    ],
+    "*.md": [
+      "prettier --ignore-unknown --write"
     ]
-  },
-  "exports": {
-    ".": "./src/index.js",
-    "./resources": "./src/resources.js"
   },
   "peerDependencies": {
     "i18next": "^26.3.6"

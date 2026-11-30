@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import type { User } from '@/data'
+import type { authRepo, db, rbacRepo, tokenRepo, User, userRepo } from '@/data'
 
 import { ModuleMocker, testUuids } from '@/__tests__'
-import AppError from '@/errors/app-error'
-import ErrorCode from '@/errors/codes'
+import { AppError, ErrorCode } from '@/errors'
+import { InviteKind, TokenType } from '@/security/token'
 import { UserInviteEmailMessageBuilder } from '@/services/email'
 import { Role, UserStatus } from '@/types'
 
@@ -20,7 +20,7 @@ describe('inviteAdmin', () => {
   let mockUserRoleAssign: any
   let mockAuthCreate: any
   let mockTokenIssue: any
-  let mockRbacSet: any
+  let mockRbacGrant: any
   let mockTransaction: any
   let mockSendUserInviteEmail: any
 
@@ -38,6 +38,7 @@ describe('inviteAdmin', () => {
   beforeEach(async () => {
     mockAdmin = {
       id: testUuids.ADMIN_1,
+      nickname: 'New',
       firstName: 'New',
       lastName: 'Admin',
       email: 'newadmin@example.com',
@@ -53,7 +54,7 @@ describe('inviteAdmin', () => {
     mockUserRoleAssign = mock(async () => ({}))
     mockAuthCreate = mock(async () => ({}))
     mockTokenIssue = mock(async () => ({}))
-    mockRbacSet = mock(async () => {})
+    mockRbacGrant = mock(async () => {})
     mockSendUserInviteEmail = mock(async () => {})
 
     // eslint-disable-next-line ts/no-unsafe-return
@@ -64,43 +65,18 @@ describe('inviteAdmin', () => {
         findByEmail: mockFindByEmail,
         findById: mockUserFindById,
         create: mockUserCreate
-      },
+      } satisfies Partial<typeof userRepo>,
       rbacRepo: {
         assignRole: mockUserRoleAssign,
-        setUserPermissions: mockRbacSet
-      },
-      authRepo: { create: mockAuthCreate },
-      tokenRepo: { issue: mockTokenIssue },
-      db: { transaction: mockTransaction }
-    }))
-
-    await moduleMocker.mock('@/crypto', () => ({
-      createRandomBytesGenerator: () => ({
-        generate: () => 'random-placeholder-password'
-      })
-    }))
-
-    await moduleMocker.mock('@/security/password', () => ({
-      hashPassword: async () => 'hashed-placeholder'
-    }))
-
-    await moduleMocker.mock('@/security/token', () => ({
-      generateToken: () => ({
-        type: 'user_invite',
-        token: 'invite-token-123',
-        expiresAt: new Date('2024-01-08')
-      }),
-      TokenType: { UserInvite: 'user_invite' }
+        grantInitialUserPermissions: mockRbacGrant
+      } satisfies Partial<typeof rbacRepo>,
+      authRepo: { create: mockAuthCreate } satisfies Partial<typeof authRepo>,
+      tokenRepo: { issue: mockTokenIssue } satisfies Partial<typeof tokenRepo>,
+      db: { transaction: mockTransaction } satisfies Partial<typeof db>
     }))
 
     await moduleMocker.mock('@/services/email', () => ({
-      buildInviteUrl: () =>
-        'https://admin.example.com/accept-invite?token=test',
       emailService: { send: mockSendUserInviteEmail }
-    }))
-
-    await moduleMocker.mock('@/env', () => ({
-      default: { COMPANY_NAME: 'Test Company' }
     }))
   })
 
@@ -108,7 +84,7 @@ describe('inviteAdmin', () => {
     await moduleMocker.clear()
   })
 
-  it('should throw EmailAlreadyInUse when email exists', async () => {
+  it('throws EmailAlreadyInUse when email exists', async () => {
     mockFindByEmail.mockImplementation(async () => mockAdmin)
 
     expect(inviteAdmin(inviteAdminParams, testUuids.OWNER_1)).rejects.toThrow(
@@ -121,11 +97,26 @@ describe('inviteAdmin', () => {
     })
   })
 
-  it('should create admin with pending status and return admin data', async () => {
+  it('throws NotFound when inviter is missing', async () => {
+    mockUserFindById.mockImplementation(async () => undefined)
+
+    const error = await inviteAdmin(inviteAdminParams, testUuids.OWNER_1).catch(
+      (e: unknown) => e
+    )
+
+    expect(error).toMatchObject({
+      code: ErrorCode.NotFound,
+      message: 'Inviter not found'
+    })
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it('creates admin with pending status and returns admin data', async () => {
     const result = await inviteAdmin(inviteAdminParams, testUuids.OWNER_1)
 
     expect(mockUserCreate).toHaveBeenCalledWith(
       {
+        nickname: 'New',
         firstName: 'New',
         lastName: 'Admin',
         email: 'newadmin@example.com',
@@ -144,7 +135,30 @@ describe('inviteAdmin', () => {
     expect(result).toEqual({ admin: mockAdmin })
   })
 
-  it('should send the invite email', async () => {
+  it('stores a random password hash and issues an invite token', async () => {
+    await inviteAdmin(inviteAdminParams, testUuids.OWNER_1)
+
+    expect(mockAuthCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: mockAdmin.id,
+        passwordHash: expect.any(String)
+      }),
+      expect.anything()
+    )
+    expect(mockTokenIssue).toHaveBeenCalledWith(
+      mockAdmin.id,
+      {
+        userId: mockAdmin.id,
+        type: TokenType.UserInvite,
+        tokenHash: expect.any(String),
+        expiresAt: expect.any(Date),
+        metadata: { kind: InviteKind.Admin }
+      },
+      expect.anything()
+    )
+  })
+
+  it('sends the invite email', async () => {
     await inviteAdmin(inviteAdminParams, testUuids.OWNER_1)
 
     expect(mockSendUserInviteEmail).toHaveBeenCalledWith(
@@ -160,12 +174,12 @@ describe('resendAdminInvite', () => {
   let mockInviter: User
   let mockFindById: any
   let mockTokenIssue: any
-  let mockTransaction: any
   let mockSendUserInviteEmail: any
 
   beforeEach(async () => {
     mockAdmin = {
       id: testUuids.ADMIN_1,
+      nickname: 'Admin',
       firstName: 'Admin',
       lastName: 'User',
       email: 'admin@example.com',
@@ -177,6 +191,7 @@ describe('resendAdminInvite', () => {
 
     mockInviter = {
       id: testUuids.OWNER_1,
+      nickname: 'Owner',
       firstName: 'Owner',
       lastName: 'User',
       email: 'owner@example.com',
@@ -199,32 +214,13 @@ describe('resendAdminInvite', () => {
     mockTokenIssue = mock(async () => ({}))
     mockSendUserInviteEmail = mock(async () => {})
 
-    // eslint-disable-next-line ts/no-unsafe-return
-    mockTransaction = mock(async (callback: any) => callback({}))
-
     await moduleMocker.mock('@/data', () => ({
-      userRepo: { findById: mockFindById },
-      tokenRepo: { issue: mockTokenIssue },
-      db: { transaction: mockTransaction }
-    }))
-
-    await moduleMocker.mock('@/security/token', () => ({
-      generateToken: () => ({
-        type: 'user_invite',
-        token: 'new-invite-token',
-        expiresAt: new Date('2024-01-08')
-      }),
-      TokenType: { UserInvite: 'user_invite' }
+      userRepo: { findById: mockFindById } satisfies Partial<typeof userRepo>,
+      tokenRepo: { issue: mockTokenIssue } satisfies Partial<typeof tokenRepo>
     }))
 
     await moduleMocker.mock('@/services/email', () => ({
-      buildInviteUrl: () =>
-        'https://admin.example.com/accept-invite?token=test',
       emailService: { send: mockSendUserInviteEmail }
-    }))
-
-    await moduleMocker.mock('@/env', () => ({
-      default: { COMPANY_NAME: 'Test Company' }
     }))
   })
 
@@ -232,7 +228,7 @@ describe('resendAdminInvite', () => {
     await moduleMocker.clear()
   })
 
-  it('should throw NotFound when admin does not exist', async () => {
+  it('throws NotFound when admin is missing', async () => {
     mockFindById.mockImplementation(async (id: string) => {
       if (id === testUuids.OWNER_1) {
         return mockInviter
@@ -252,7 +248,7 @@ describe('resendAdminInvite', () => {
     })
   })
 
-  it('should throw NotFound when user is not Admin role', async () => {
+  it('throws NotFound when user is not Admin role', async () => {
     mockFindById.mockImplementation(async (id: string) => {
       if (id === testUuids.ADMIN_1) {
         return { ...mockAdmin, role: Role.User }
@@ -275,7 +271,7 @@ describe('resendAdminInvite', () => {
     })
   })
 
-  it('should throw BadRequest when admin has already accepted invitation', async () => {
+  it('throws BadRequest when admin already accepted invitation', async () => {
     mockFindById.mockImplementation(async (id: string) => {
       if (id === testUuids.ADMIN_1) {
         return { ...mockAdmin, status: UserStatus.Active }
@@ -298,7 +294,7 @@ describe('resendAdminInvite', () => {
     })
   })
 
-  it('should throw NotFound when inviter does not exist', async () => {
+  it('throws NotFound when inviter is missing', async () => {
     mockFindById.mockImplementation(async (id: string) => {
       if (id === testUuids.ADMIN_1) {
         return mockAdmin
@@ -318,18 +314,19 @@ describe('resendAdminInvite', () => {
     })
   })
 
-  it('should issue new token and send invite email with current inviter name', async () => {
+  it('issues new token and sends invite email with current inviter name', async () => {
     const result = await resendAdminInvite(testUuids.ADMIN_1, testUuids.OWNER_1)
 
     expect(mockTokenIssue).toHaveBeenCalledWith(
       testUuids.ADMIN_1,
       {
         userId: testUuids.ADMIN_1,
-        type: 'user_invite',
-        token: 'new-invite-token',
-        expiresAt: expect.any(Date)
+        type: TokenType.UserInvite,
+        tokenHash: expect.any(String),
+        expiresAt: expect.any(Date),
+        metadata: { kind: InviteKind.Admin }
       },
-      expect.anything()
+      undefined
     )
     expect(mockSendUserInviteEmail).toHaveBeenCalledWith(
       expect.any(UserInviteEmailMessageBuilder)
@@ -350,6 +347,7 @@ describe('cancelAdminInvite', () => {
   beforeEach(async () => {
     mockAdmin = {
       id: testUuids.ADMIN_1,
+      nickname: 'Admin',
       firstName: 'Admin',
       lastName: 'User',
       email: 'admin@example.com',
@@ -370,13 +368,14 @@ describe('cancelAdminInvite', () => {
     mockTransaction = mock(async (callback: any) => callback({}))
 
     await moduleMocker.mock('@/data', () => ({
-      userRepo: { findById: mockFindById, update: mockUserUpdate },
-      tokenRepo: { deprecate: mockTokenDeprecate },
-      db: { transaction: mockTransaction }
-    }))
-
-    await moduleMocker.mock('@/security/token', () => ({
-      TokenType: { UserInvite: 'user_invite' }
+      userRepo: {
+        findById: mockFindById,
+        update: mockUserUpdate
+      } satisfies Partial<typeof userRepo>,
+      tokenRepo: { deprecate: mockTokenDeprecate } satisfies Partial<
+        typeof tokenRepo
+      >,
+      db: { transaction: mockTransaction } satisfies Partial<typeof db>
     }))
   })
 
@@ -384,7 +383,7 @@ describe('cancelAdminInvite', () => {
     await moduleMocker.clear()
   })
 
-  it('should throw NotFound when admin does not exist', async () => {
+  it('throws NotFound when admin is missing', async () => {
     mockFindById.mockImplementation(async () => undefined)
 
     expect(cancelAdminInvite(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
@@ -394,7 +393,7 @@ describe('cancelAdminInvite', () => {
     })
   })
 
-  it('should throw NotFound when user is not Admin role', async () => {
+  it('throws NotFound when user is not Admin role', async () => {
     mockFindById.mockImplementation(async () => ({
       ...mockAdmin,
       role: Role.User
@@ -407,7 +406,7 @@ describe('cancelAdminInvite', () => {
     })
   })
 
-  it('should throw BadRequest when admin has already accepted invitation', async () => {
+  it('throws BadRequest when admin already accepted invitation', async () => {
     mockFindById.mockImplementation(async () => ({
       ...mockAdmin,
       status: UserStatus.Active
@@ -420,12 +419,12 @@ describe('cancelAdminInvite', () => {
     })
   })
 
-  it('should deprecate token and archive user in a transaction', async () => {
+  it('deprecates token and archives user in a transaction', async () => {
     const result = await cancelAdminInvite(testUuids.ADMIN_1)
 
     expect(mockTokenDeprecate).toHaveBeenCalledWith(
       testUuids.ADMIN_1,
-      'user_invite',
+      TokenType.UserInvite,
       expect.anything()
     )
     expect(mockUserUpdate).toHaveBeenCalledWith(

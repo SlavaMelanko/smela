@@ -61,9 +61,39 @@ export const UserInfoForm = ({
       <FormFields>
         <FormRow>
           <FormField
+            label={t('nickname.label')}
+            name={FieldName.NICKNAME}
+            error={errors[FieldName.NICKNAME]}
+          >
+            <Input
+              {...register(FieldName.NICKNAME)}
+              readOnly={!canManageUsers}
+            />
+          </FormField>
+
+          {fields[FieldName.STATUS] && (
+            <FormController
+              name={FieldName.STATUS}
+              label={t('status.name')}
+              control={control}
+              render={({ field, id }) => (
+                <StatusDropdown
+                  id={id}
+                  value={field.value}
+                  onChange={field.onChange}
+                  readOnly={!canManageUsers}
+                />
+              )}
+            />
+          )}
+        </FormRow>
+
+        <FormRow>
+          <FormField
             label={t('firstName.label')}
             name={FieldName.FIRST_NAME}
             error={errors[FieldName.FIRST_NAME]}
+            optional
           >
             <Input
               {...register(FieldName.FIRST_NAME)}
@@ -83,24 +113,6 @@ export const UserInfoForm = ({
             />
           </FormField>
         </FormRow>
-
-        {fields[FieldName.STATUS] && (
-          <FormRow>
-            <FormController
-              name={FieldName.STATUS}
-              label={t('status.name')}
-              control={control}
-              render={({ field, id }) => (
-                <StatusDropdown
-                  id={id}
-                  value={field.value}
-                  onChange={field.onChange}
-                  readOnly={!canManageUsers}
-                />
-              )}
-            />
-          </FormRow>
-        )}
 
         <FormRow forceColumns>
           <FormField name='createdAt' label={t('createdAt')} optional>

@@ -10,7 +10,7 @@ export const UserProfileDropdown = ({ user }) => {
 
   const handleLogOut = () => {
     logOut(undefined, {
-      onSuccess: () => {
+      onSettled: () => {
         navigate('/login')
       }
     })
@@ -33,7 +33,7 @@ export const UserProfileDropdown = ({ user }) => {
     },
     {
       label: 'logout.noun',
-      icon: <LogOut className='size-4 text-destructive' />,
+      icon: <LogOut className='size-4' />,
       onClick: handleLogOut,
       separatorBefore: true,
       danger: true
@@ -42,7 +42,7 @@ export const UserProfileDropdown = ({ user }) => {
 
   return (
     <ProfileDropdown
-      firstName={user?.firstName}
+      nickname={user?.nickname}
       status={user?.status}
       menu={menu}
     />

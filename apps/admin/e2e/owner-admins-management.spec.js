@@ -5,11 +5,16 @@ import {
   fillUpdatePasswordFormAndSubmit,
   logOut
 } from '@smela/e2e/actions'
-import { waitForApiCall, waitForApiCalls } from '@smela/e2e/api'
+import {
+  createAuthenticatedRequest,
+  waitForApiCall,
+  waitForApiCalls
+} from '@smela/e2e/api'
 import { generateEmailAddress } from '@smela/e2e/email'
 import { HttpStatus } from '@smela/ui/lib/net'
 import {
   ACCEPT_INVITE_PATH,
+  LOGIN_PATH,
   OWNER_ADMINS_PATH,
   UPDATE_PASSWORD_PATH
 } from '@smela/ui/services/backend/paths'
@@ -42,6 +47,31 @@ test.describe('Owner: Admins Page', () => {
     })
 
     await expect(columnsButton).toBeVisible()
+
+    await expect(
+      page.getByRole('columnheader', { name: t.table.users.fullName })
+    ).toBeVisible()
+
+    await expect(
+      page.getByRole('columnheader', { name: t.table.users.nickname })
+    ).toHaveCount(0)
+
+    await expect(
+      page.getByRole('columnheader', { name: t.table.users.email })
+    ).toBeVisible()
+
+    await columnsButton.click()
+    await page
+      .getByRole('menuitemcheckbox', {
+        name: t.table.users.nickname,
+        exact: true
+      })
+      .click()
+
+    await page.keyboard.press('Escape')
+    await expect(
+      page.getByRole('columnheader', { name: t.table.users.nickname })
+    ).toBeVisible()
 
     // ID column is hidden by default — header should not exist yet
     await expect(
@@ -80,7 +110,7 @@ test.describe('Owner: Admins Page', () => {
     await expect(headers).toHaveCount(await cells.count())
   })
 
-  test('search filters the admins table', async ({ page, login }) => {
+  test('search filters the admins table', async ({ page, t, login }) => {
     await login(ownerCredentials)
 
     const apiPromise = waitForApiCall(page, {
@@ -91,7 +121,7 @@ test.describe('Owner: Admins Page', () => {
     await page.goto('/admins')
     await apiPromise
 
-    const searchInput = page.getByRole('searchbox', { name: 'Search' })
+    const searchInput = page.getByRole('searchbox', { name: t.searchBy.users })
 
     await searchInput.fill('admin')
 
@@ -137,7 +167,9 @@ test.describe.serial('Owner: Invite admin with full access', () => {
     ])
 
     await fillAdminInviteFormAndSubmit(page, newAdmin, t)
-    await apiPromises
+    const [created] = await apiPromises
+
+    expect(created.body.admin.nickname).toBe(newAdmin.firstName)
 
     // Verify success toast
     await expect(page.getByText(t.invite.send.success)).toBeVisible()
@@ -190,8 +222,16 @@ test.describe.serial('Owner: Invite admin with full access', () => {
       }
     })
 
-    await fillAcceptInviteFormAndSubmit(page, newAdmin.password, t)
-    await apiPromise
+    await expect(page.getByLabel(t.nickname.label)).toHaveCount(0)
+    await fillAcceptInviteFormAndSubmit(
+      page,
+      { password: newAdmin.password },
+      t
+    )
+
+    const { body } = await apiPromise
+
+    expect(body.user.nickname).toBe(newAdmin.firstName)
 
     // Verify success toast
     await expect(page.getByText(t.invite.accept.success)).toBeVisible()
@@ -210,8 +250,10 @@ test.describe.serial('Owner: Invite admin with full access', () => {
 
     await page.goto('/teams')
 
-    // Manage permission: Add button must be visible
-    await expect(page.getByRole('button', { name: t.add })).toBeVisible()
+    // Manage permission: Create team button must be visible
+    await expect(
+      page.getByRole('button', { name: t.team.add.cta })
+    ).toBeVisible()
 
     // Open the first team row
     await page.getByRole('row').nth(1).click()
@@ -276,7 +318,10 @@ test.describe.serial('Owner: Invite admin with full access', () => {
     await login({ email: newAdmin.email, password: newAdmin.password })
 
     // Open profile menu and navigate to Profile
-    await page.getByRole('button', { name: 'Profile menu' }).click()
+    await page
+      .getByRole('button', { name: t.profile.label, exact: true })
+      .click()
+
     await page.getByRole('menuitem', { name: t.profile.title }).click()
 
     await page.waitForURL('**/profile*')
@@ -359,9 +404,152 @@ test.describe('Owner: Admins Page Error Handling', () => {
 
     // Verify table header is visible but no data rows exist
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.name })
+      page.getByRole('columnheader', { name: t.table.users.fullName })
     ).toBeVisible()
 
     await expect(page.getByRole('cell')).toHaveCount(0)
   })
+})
+
+test('Owner: nickname search persists through admin name updates', async ({
+  page,
+  login
+}) => {
+  const loginPromise = waitForApiCall(page, {
+    path: LOGIN_PATH,
+    method: 'POST',
+    status: HttpStatus.OK
+  })
+
+  await login(ownerCredentials)
+  const { body } = await loginPromise
+  const api = createAuthenticatedRequest(page.request, body.accessToken)
+  const firstName = faker.person.firstName()
+  const lastName = faker.person.lastName()
+  const email = generateEmailAddress({ prefix: firstName })
+
+  await api(OWNER_ADMINS_PATH, {
+    method: 'POST',
+    data: { email, permissions: { users: { view: true } } },
+    status: HttpStatus.BAD_REQUEST
+  })
+
+  const { admin } = await api(OWNER_ADMINS_PATH, {
+    method: 'POST',
+    data: {
+      firstName,
+      lastName,
+      email,
+      permissions: { users: { view: true } }
+    },
+    status: HttpStatus.CREATED
+  })
+
+  expect(admin.nickname).toBe(firstName)
+
+  const path = `${OWNER_ADMINS_PATH}/${admin.id}`
+  const nickname = faker.person.firstName()
+  const updated = await api(path, {
+    method: 'PATCH',
+    data: { nickname: `  ${nickname}  ` }
+  })
+
+  expect(updated.admin).toMatchObject({ nickname, firstName, lastName })
+
+  expect((await api(path)).admin.nickname).toBe(nickname)
+
+  for (const search of [nickname, email, admin.id]) {
+    const results = await api(
+      `${OWNER_ADMINS_PATH}?search=${encodeURIComponent(search)}`
+    )
+
+    expect(results.admins).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: admin.id, nickname })
+      ])
+    )
+  }
+
+  const newFirstName = faker.person.firstName()
+  const newLastName = faker.person.lastName()
+  const renamed = await api(path, {
+    method: 'PATCH',
+    data: { firstName: newFirstName, lastName: newLastName }
+  })
+
+  expect(renamed.admin.nickname).toBe(nickname)
+
+  for (const search of [newFirstName, newLastName]) {
+    const results = await api(
+      `${OWNER_ADMINS_PATH}?search=${encodeURIComponent(search)}`
+    )
+
+    expect(results.admins).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: admin.id })])
+    )
+  }
+})
+
+test('Owner: edits nickname and real names through the admin form', async ({
+  page,
+  t,
+  login
+}) => {
+  const loginPromise = waitForApiCall(page, {
+    path: LOGIN_PATH,
+    method: 'POST',
+    status: HttpStatus.OK
+  })
+
+  await login(ownerCredentials)
+  const { body } = await loginPromise
+  const api = createAuthenticatedRequest(page.request, body.accessToken)
+  const initialFirstName = faker.person.firstName()
+  const { admin } = await api(OWNER_ADMINS_PATH, {
+    method: 'POST',
+    data: {
+      firstName: initialFirstName,
+      lastName: faker.person.lastName(),
+      email: generateEmailAddress({ prefix: initialFirstName }),
+      permissions: { users: { view: true } }
+    },
+    status: HttpStatus.CREATED
+  })
+  const path = `${OWNER_ADMINS_PATH}/${admin.id}`
+  const newNickname = 'Адмін 👑'
+  const newFirstName = faker.person.firstName()
+  const newLastName = faker.person.lastName()
+
+  await page.goto(`/admins/${admin.id}`)
+  const nickname = page.getByLabel(t.nickname.label)
+  const firstName = page.getByLabel(t.firstName.label)
+  const lastName = page.getByLabel(t.lastName.label)
+
+  await expect(nickname).toHaveValue(initialFirstName)
+  await nickname.fill(`  ${newNickname}  `)
+  await firstName.fill(newFirstName)
+  await lastName.fill(newLastName)
+  const updatedPromise = waitForApiCall(page, {
+    path,
+    method: 'PATCH',
+    status: HttpStatus.OK,
+    validateRequest: body =>
+      body.nickname === newNickname &&
+      body.firstName === newFirstName &&
+      body.lastName === newLastName
+  })
+
+  await page.getByRole('button', { name: t.save, exact: true }).click()
+  const { body: updated } = await updatedPromise
+
+  expect(updated.admin).toMatchObject({
+    nickname: newNickname,
+    firstName: newFirstName,
+    lastName: newLastName
+  })
+
+  await page.reload()
+  await expect(nickname).toHaveValue(newNickname)
+  await expect(firstName).toHaveValue(newFirstName)
+  await expect(lastName).toHaveValue(newLastName)
 })

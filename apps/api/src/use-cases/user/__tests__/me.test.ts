@@ -1,14 +1,35 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock
+} from 'bun:test'
 
-import type { UpdateUserInput, User, UserTeamInfo } from '@/data'
+import type {
+  AuthRecord,
+  authRepo,
+  db,
+  refreshTokenRepo,
+  teamRepo,
+  UpdateUserInput,
+  User,
+  userRepo,
+  UserTeamInfo,
+  UserTeamInvite
+} from '@/data'
 
-import { ModuleMocker, testUuids } from '@/__tests__'
+import { buildUser, ModuleMocker, testUuids } from '@/__tests__'
 import { AppError, ErrorCode } from '@/errors'
-import { Role, UserStatus } from '@/types'
+import { comparePasswordHashes, hashPassword } from '@/security/password'
+import { hashToken } from '@/security/token'
+import { Action, AuthProvider, Permission, Resource, UserStatus } from '@/types'
 
 import { changePassword, getUser, updateUser } from '../me'
 
-describe('User Me Use Cases', () => {
+describe('me', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   let mockUser: User
@@ -18,27 +39,25 @@ describe('User Me Use Cases', () => {
   let mockResolvePermissions: any
 
   beforeEach(async () => {
-    mockUser = {
-      id: testUuids.USER_1,
-      firstName: 'John',
-      lastName: 'Doe',
+    mockUser = buildUser({
       email: 'test@example.com',
-      role: Role.User,
-      status: UserStatus.Active,
-      createdAt: new Date('2024-01-01'),
-      updatedAt: new Date('2024-01-01')
-    }
+      status: UserStatus.Active
+    })
     mockUserRepo = {
       findById: mock(async () => mockUser),
       update: mock(async (_id: string, updates: UpdateUserInput) => ({
         ...mockUser,
         ...updates
       }))
-    }
+    } satisfies Partial<typeof userRepo>
     mockTeam = undefined
     mockTeamRepo = {
-      findUserTeam: mock(async () => mockTeam)
-    }
+      findUserTeams: mock(async (): Promise<UserTeamInfo[]> => []),
+      findUserInvites: mock(async (): Promise<UserTeamInvite[]> => []),
+      findMembershipPermissions: mock(async () => [
+        { action: Action.View, resource: Resource.Teams }
+      ])
+    } satisfies Partial<typeof teamRepo>
 
     await moduleMocker.mock('@/data', () => ({
       userRepo: mockUserRepo,
@@ -57,37 +76,49 @@ describe('User Me Use Cases', () => {
   })
 
   describe('getUser', () => {
-    it('should return user, team undefined, and permissions when user has no team', async () => {
+    it('returns user, undefined team, and permissions when user has no team', async () => {
       const result = await getUser(testUuids.USER_1)
 
       expect(result).toEqual({
         user: mockUser,
         team: undefined,
+        teams: [],
+        invites: [],
         permissions: undefined
       })
       expect(mockUserRepo.findById).toHaveBeenCalledWith(testUuids.USER_1)
-      expect(mockTeamRepo.findUserTeam).toHaveBeenCalledWith(testUuids.USER_1)
+      expect(mockTeamRepo.findUserTeams).toHaveBeenCalledWith(testUuids.USER_1)
     })
 
-    it('should return user, team info, and permissions when user belongs to a team', async () => {
+    it('returns user, team info, and permissions when user belongs to a team', async () => {
       mockTeam = {
         id: 'team-789',
+        membershipId: testUuids.MEMBERSHIP_1,
         name: 'My Team',
         position: 'Product Manager'
       }
-      mockTeamRepo.findUserTeam.mockImplementation(async () => mockTeam)
+      mockTeamRepo.findUserTeams.mockImplementation(async () => [mockTeam])
 
       const result = await getUser(testUuids.USER_1)
 
       expect(result).toEqual({
         user: mockUser,
-        team: mockTeam,
+        team: {
+          id: 'team-789',
+          name: 'My Team',
+          position: 'Product Manager',
+          permissions: [Permission.ViewTeams]
+        },
+        teams: [
+          { id: 'team-789', name: 'My Team', position: 'Product Manager' }
+        ],
+        invites: [],
         permissions: undefined
       })
-      expect(mockTeamRepo.findUserTeam).toHaveBeenCalledWith(testUuids.USER_1)
+      expect(mockTeamRepo.findUserTeams).toHaveBeenCalledWith(testUuids.USER_1)
     })
 
-    it('should throw InternalError when user not found', async () => {
+    it('throws InternalError when user is missing', async () => {
       mockUserRepo.findById.mockImplementation(async () => null)
 
       expect(getUser(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
@@ -98,87 +129,87 @@ describe('User Me Use Cases', () => {
   })
 
   describe('changePassword', () => {
+    const CURRENT_PASSWORD = 'OldPass1!'
+    const NEW_PASSWORD = 'NewPass1!'
+    let currentPasswordHash: string
+
+    let mockAuthRecord: AuthRecord
     let mockAuthRepo: any
     let mockRefreshTokenRepo: any
-    let mockComparePasswordHashes: any
-    let mockHashPassword: any
-    let mockHashToken: any
+    let mockTransaction: any
+
+    beforeAll(async () => {
+      currentPasswordHash = await hashPassword(CURRENT_PASSWORD)
+    })
 
     beforeEach(async () => {
-      mockAuthRepo = {
-        findById: mock(async () => ({ passwordHash: 'hashed' })),
-        update: mock(async () => undefined)
+      mockAuthRecord = {
+        userId: testUuids.USER_1,
+        provider: AuthProvider.Local,
+        identifier: mockUser.email,
+        passwordHash: currentPasswordHash,
+        createdAt: new Date('2024-01-01'),
+        updatedAt: new Date('2024-01-01')
       }
+      mockAuthRepo = {
+        findById: mock(async () => mockAuthRecord),
+        update: mock(async () => undefined)
+      } satisfies Partial<typeof authRepo>
       mockRefreshTokenRepo = {
         revokeByUserId: mock(async () => undefined)
-      }
-      mockComparePasswordHashes = mock(async () => true)
-      mockHashPassword = mock(async () => 'new-hashed')
-      mockHashToken = mock(async () => 'hashed-token')
+      } satisfies Partial<typeof refreshTokenRepo>
+      mockTransaction = mock(
+        async (callback: any) => callback({}) as Promise<void>
+      )
 
       await moduleMocker.mock('@/data', () => ({
         authRepo: mockAuthRepo,
         refreshTokenRepo: mockRefreshTokenRepo,
         userRepo: mockUserRepo,
         teamRepo: mockTeamRepo,
-        db: {
-          transaction: mock(
-            async (callback: any) => callback({}) as Promise<void>
-          )
-        }
-      }))
-
-      await moduleMocker.mock('@/security/password', () => ({
-        comparePasswordHashes: mockComparePasswordHashes,
-        hashPassword: mockHashPassword
-      }))
-
-      await moduleMocker.mock('@/security/token', () => ({
-        hashToken: mockHashToken
+        db: { transaction: mockTransaction } satisfies Partial<typeof db>
       }))
     })
 
-    it('should update passwordHash and return success when current password is valid', async () => {
+    it('updates passwordHash and returns success when current password is valid', async () => {
       const result = await changePassword(
         testUuids.USER_1,
-        'OldPass1!',
-        'NewPass1!'
+        CURRENT_PASSWORD,
+        NEW_PASSWORD
       )
 
       expect(result).toEqual({ success: true })
-      expect(mockAuthRepo.findById).toHaveBeenCalledWith(testUuids.USER_1)
-      expect(mockComparePasswordHashes).toHaveBeenCalledWith(
-        'OldPass1!',
-        'hashed'
-      )
-      expect(mockHashPassword).toHaveBeenCalledWith('NewPass1!')
       expect(mockAuthRepo.update).toHaveBeenCalledWith(
         testUuids.USER_1,
-        { passwordHash: 'new-hashed' },
+        { passwordHash: expect.any(String) },
         {}
+      )
+
+      const [, { passwordHash }] = mockAuthRepo.update.mock.calls[0]
+
+      expect(comparePasswordHashes(NEW_PASSWORD, passwordHash)).resolves.toBe(
+        true
       )
     })
 
-    it('should revoke other sessions excluding current refresh token', async () => {
+    it('revokes other sessions except current refresh token', async () => {
       await changePassword(
         testUuids.USER_1,
-        'OldPass1!',
-        'NewPass1!',
+        CURRENT_PASSWORD,
+        NEW_PASSWORD,
         'raw-token'
       )
 
-      expect(mockHashToken).toHaveBeenCalledWith('raw-token')
       expect(mockRefreshTokenRepo.revokeByUserId).toHaveBeenCalledWith(
         testUuids.USER_1,
-        'hashed-token',
+        await hashToken('raw-token'),
         {}
       )
     })
 
-    it('should revoke all sessions when no refresh token provided', async () => {
-      await changePassword(testUuids.USER_1, 'OldPass1!', 'NewPass1!')
+    it('revokes all sessions when no refresh token is provided', async () => {
+      await changePassword(testUuids.USER_1, CURRENT_PASSWORD, NEW_PASSWORD)
 
-      expect(mockHashToken).not.toHaveBeenCalled()
       expect(mockRefreshTokenRepo.revokeByUserId).toHaveBeenCalledWith(
         testUuids.USER_1,
         undefined,
@@ -186,33 +217,31 @@ describe('User Me Use Cases', () => {
       )
     })
 
-    it('should throw InvalidCredentials when auth record is not found', async () => {
+    it('throws InvalidCredentials when auth record is missing', async () => {
       mockAuthRepo.findById.mockImplementation(async () => null)
 
       expect(
-        changePassword(testUuids.USER_1, 'OldPass1!', 'NewPass1!')
+        changePassword(testUuids.USER_1, CURRENT_PASSWORD, NEW_PASSWORD)
       ).rejects.toMatchObject({
         code: ErrorCode.InvalidCredentials
       })
     })
 
-    it('should throw InvalidCredentials when auth has no passwordHash', async () => {
+    it('throws InvalidCredentials when auth has no passwordHash', async () => {
       mockAuthRepo.findById.mockImplementation(async () => ({
         passwordHash: null
       }))
 
       expect(
-        changePassword(testUuids.USER_1, 'OldPass1!', 'NewPass1!')
+        changePassword(testUuids.USER_1, CURRENT_PASSWORD, NEW_PASSWORD)
       ).rejects.toMatchObject({
         code: ErrorCode.InvalidCredentials
       })
     })
 
-    it('should throw InvalidPassword when current password does not match', async () => {
-      mockComparePasswordHashes.mockImplementation(async () => false)
-
+    it('throws InvalidPassword when current password does not match', async () => {
       expect(
-        changePassword(testUuids.USER_1, 'WrongPass1!', 'NewPass1!')
+        changePassword(testUuids.USER_1, 'WrongPass1!', NEW_PASSWORD)
       ).rejects.toMatchObject({
         code: ErrorCode.InvalidPassword
       })
@@ -220,7 +249,7 @@ describe('User Me Use Cases', () => {
   })
 
   describe('updateUser', () => {
-    it('should update user with firstName and lastName', async () => {
+    it('updates user with firstName and lastName', async () => {
       const result = await updateUser(testUuids.USER_1, {
         firstName: 'Jane',
         lastName: 'Smith'
@@ -236,7 +265,7 @@ describe('User Me Use Cases', () => {
       })
     })
 
-    it('should update user with only firstName', async () => {
+    it('updates user with only firstName', async () => {
       const result = await updateUser(testUuids.USER_1, { firstName: 'Jane' })
 
       expect(result.user.firstName).toBe('Jane')
@@ -247,7 +276,7 @@ describe('User Me Use Cases', () => {
       })
     })
 
-    it('should update user with only lastName', async () => {
+    it('updates user with only lastName', async () => {
       const result = await updateUser(testUuids.USER_1, { lastName: 'Smith' })
 
       expect(result.user.lastName).toBe('Smith')
@@ -258,37 +287,38 @@ describe('User Me Use Cases', () => {
       })
     })
 
-    it('should return current user, team, and permissions when no valid updates provided', async () => {
+    it('returns current user, team, and permissions when no valid updates are provided', async () => {
       const result = await updateUser(testUuids.USER_1, {})
 
       expect(result).toEqual({
         user: mockUser,
         team: undefined,
+        teams: [],
+        invites: [],
         permissions: undefined
       })
       expect(mockUserRepo.update).not.toHaveBeenCalled()
       expect(mockUserRepo.findById).toHaveBeenCalledWith(testUuids.USER_1)
     })
 
-    it('should allow clearing lastName with empty string', async () => {
-      // lastName: '' is valid (clears the field)
+    it('allows clearing lastName with null', async () => {
       const result = await updateUser(testUuids.USER_1, {
         firstName: 'Jane',
-        lastName: ''
+        lastName: null
       })
 
       expect(result.user.firstName).toBe('Jane')
-      expect(result.user.lastName).toBe('')
+      expect(result.user.lastName).toBeNull()
       expect(result.team).toBeUndefined()
       expect(mockUserRepo.update).toHaveBeenCalledWith(testUuids.USER_1, {
         firstName: 'Jane',
-        lastName: '',
+        lastName: null,
         updatedAt: expect.any(Date)
       })
     })
 
-    it('should filter undefined values only', async () => {
-      // undefined = don't touch, empty string = include
+    it('filters out only undefined values', async () => {
+      // undefined = don't touch, null = include
       const result = await updateUser(testUuids.USER_1, {
         firstName: undefined,
         lastName: 'Smith'

@@ -1,58 +1,29 @@
-import { rbacRepo, teamRepo, tokenRepo } from '@/data'
-import env from '@/env'
+import { teamRepo } from '@/data'
+import { env } from '@/env'
 import { AppError, ErrorCode } from '@/errors'
-import { TokenType, TokenValidator } from '@/security/token'
-import { Role } from '@/types'
+import { InviteKind, TokenType } from '@/security/token'
 
-type InviteType = 'member' | 'admin'
+import { readInviteMetadata, validateOneTimeToken } from '../tokens'
 
 interface CheckInviteResult {
-  type: InviteType
+  kind: InviteKind
   teamName: string
-}
-
-const checkMemberInvite = async (
-  userId: string
-): Promise<CheckInviteResult | null> => {
-  const userTeam = await teamRepo.findUserTeam(userId)
-
-  if (!userTeam) {
-    return null
-  }
-
-  return { type: 'member', teamName: userTeam.name }
-}
-
-const checkAdminInvite = async (
-  userId: string
-): Promise<CheckInviteResult | null> => {
-  const userRole = await rbacRepo.findRole(userId)
-
-  if (userRole?.role !== Role.Admin) {
-    return null
-  }
-
-  return { type: 'admin', teamName: env.COMPANY_NAME }
 }
 
 export const checkInvite = async (
   token: string
 ): Promise<CheckInviteResult> => {
-  const tokenRecord = await tokenRepo.findByToken(token)
-  const validatedToken = TokenValidator.validate(
-    tokenRecord,
-    TokenType.UserInvite
-  )
+  const validatedToken = await validateOneTimeToken(token, TokenType.UserInvite)
+  const metadata = readInviteMetadata(validatedToken.metadata)
 
-  const memberInvite = await checkMemberInvite(validatedToken.userId)
-  if (memberInvite) {
-    return memberInvite
+  if (metadata.kind === InviteKind.Admin) {
+    return { kind: metadata.kind, teamName: env.COMPANY_NAME }
   }
 
-  const adminInvite = await checkAdminInvite(validatedToken.userId)
-  if (adminInvite) {
-    return adminInvite
+  const team = await teamRepo.findById(metadata.teamId)
+  if (!team) {
+    throw new AppError(ErrorCode.TokenDeprecated, 'Invalid invite')
   }
 
-  throw new AppError(ErrorCode.TokenDeprecated, 'Invalid invite')
+  return { kind: metadata.kind, teamName: team.name }
 }

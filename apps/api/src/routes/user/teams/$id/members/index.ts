@@ -2,12 +2,7 @@ import { Hono } from 'hono'
 
 import type { AppContext } from '@/context'
 
-import {
-  requirePermission,
-  requireTeamAccess,
-  validateBody,
-  validateParams
-} from '@/middleware'
+import { requireTeamAccess, validateBody, validateParams } from '@/middleware'
 import { HttpStatus } from '@/net/http'
 import { getMemberDefaultPermissions, Permission } from '@/types'
 import { getTeamMembers, inviteMember } from '@/use-cases/user'
@@ -20,12 +15,12 @@ export const teamsMembersRoute = new Hono<AppContext>()
 teamsMembersRoute.get(
   '/',
   validateParams(teamIdParamsSchema),
-  requirePermission(Permission.ViewTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ViewTeams),
   async c => {
     const { teamId } = c.req.valid('param')
+    const { role } = c.get('user')
 
-    const result = await getTeamMembers(teamId)
+    const result = await getTeamMembers(teamId, role)
 
     return c.json(result, HttpStatus.OK)
   }
@@ -35,8 +30,7 @@ teamsMembersRoute.post(
   '/',
   validateParams(teamIdParamsSchema),
   validateBody(inviteMemberBodySchema),
-  requirePermission(Permission.ManageTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ManageTeams),
   async c => {
     const team = c.get('team')!
     const member = c.req.valid('json')
@@ -51,8 +45,7 @@ teamsMembersRoute.post(
 teamsMembersRoute.get(
   '/default-permissions',
   validateParams(teamIdParamsSchema),
-  requirePermission(Permission.ViewTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ViewTeams),
   c => {
     return c.json({ permissions: getMemberDefaultPermissions() }, HttpStatus.OK)
   }

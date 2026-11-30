@@ -8,10 +8,8 @@ export const teamIdParamsSchema = z.object({
 
 export const inviteMemberBodySchema = z
   .object({
-    firstName: rules.user.firstName,
-    lastName: rules.user.lastName.optional(),
     email: rules.user.email,
     position: rules.team.position.optional(),
-    permissions: rules.permissions
+    permissions: rules.permissions.member
   })
   .strict()

@@ -2,7 +2,14 @@ import type { Hono } from 'hono'
 
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import { createTestApp, ModuleMocker, post, testUuids } from '@/__tests__'
+import {
+  buildMalformedRequests,
+  createTestApp,
+  ModuleMocker,
+  post,
+  testUuids,
+  WEAK_PASSWORDS
+} from '@/__tests__'
 import {
   mockCaptchaSuccess,
   VALID_CAPTCHA_TOKEN
@@ -17,6 +24,22 @@ describe('auth /signup', () => {
 
   const SIGNUP_URL = '/api/v1/auth/signup'
 
+  const signupInput = {
+    nickname: 'John',
+    firstName: 'John',
+    lastName: 'Doe',
+    email: 'test@example.com',
+    password: 'ValidPass123!'
+  }
+  const validPayload = {
+    ...signupInput,
+    captcha: { token: VALID_CAPTCHA_TOKEN }
+  }
+  const deviceInfo = {
+    ipAddress: '192.168.1.1',
+    userAgent: 'Mozilla/5.0 (Test)'
+  }
+
   let app: Hono
   let mockSignUpWithEmail: any
   let mockSetRefreshCookie: any
@@ -27,6 +50,7 @@ describe('auth /signup', () => {
       data: {
         user: {
           id: testUuids.USER_1,
+          nickname: 'John',
           firstName: 'John',
           lastName: 'Doe',
           email: 'test@example.com',
@@ -45,10 +69,7 @@ describe('auth /signup', () => {
     }))
 
     mockSetRefreshCookie = mock(() => {})
-    mockGetDeviceInfo = mock(() => ({
-      ipAddress: '192.168.1.1',
-      userAgent: 'Mozilla/5.0 (Test)'
-    }))
+    mockGetDeviceInfo = mock(() => deviceInfo)
 
     await moduleMocker.mock('@/net/http', () => ({
       HttpStatus: {
@@ -72,15 +93,7 @@ describe('auth /signup', () => {
   })
 
   describe('POST /signup', () => {
-    it('should set cookie with JWT token on successful signup', async () => {
-      const validPayload = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'test@example.com',
-        password: 'ValidPass123!',
-        captcha: { token: VALID_CAPTCHA_TOKEN }
-      }
-
+    it('sets cookie with JWT token on successful signup', async () => {
       const res = await post(app, SIGNUP_URL, validPayload)
 
       expect(res.status).toBe(HttpStatus.CREATED)
@@ -89,6 +102,7 @@ describe('auth /signup', () => {
       expect(data).toEqual({
         user: {
           id: testUuids.USER_1,
+          nickname: 'John',
           firstName: 'John',
           lastName: 'Doe',
           email: 'test@example.com',
@@ -108,80 +122,50 @@ describe('auth /signup', () => {
 
       expect(mockSignUpWithEmail).toHaveBeenCalledTimes(1)
       expect(mockSignUpWithEmail).toHaveBeenCalledWith(
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'ValidPass123!'
-        },
-        { ipAddress: '192.168.1.1', userAgent: 'Mozilla/5.0 (Test)' },
+        signupInput,
+        deviceInfo,
         undefined
       )
     })
 
-    it('should pass preferences to use-case when provided', async () => {
-      const validPayload = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'test@example.com',
-        password: 'ValidPass123!',
-        captcha: { token: VALID_CAPTCHA_TOKEN },
-        preferences: { locale: 'uk', theme: 'dark' }
-      }
+    it('passes preferences to use-case when provided', async () => {
+      const preferences = { locale: 'uk', theme: 'dark' }
 
-      const res = await post(app, SIGNUP_URL, validPayload)
+      const res = await post(app, SIGNUP_URL, { ...validPayload, preferences })
 
       expect(res.status).toBe(HttpStatus.CREATED)
 
       expect(mockSignUpWithEmail).toHaveBeenCalledWith(
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'ValidPass123!'
-        },
-        { ipAddress: '192.168.1.1', userAgent: 'Mozilla/5.0 (Test)' },
-        { locale: 'uk', theme: 'dark' }
+        signupInput,
+        deviceInfo,
+        preferences
       )
     })
 
-    it('should validate required field formats', async () => {
+    it('accepts nickname without first or last name', async () => {
+      const {
+        firstName: _firstName,
+        lastName: _lastName,
+        ...payload
+      } = validPayload
+      const res = await post(app, SIGNUP_URL, {
+        ...payload,
+        nickname: '  Слава  '
+      })
+
+      expect(res.status).toBe(HttpStatus.CREATED)
+      expect(mockSignUpWithEmail).toHaveBeenCalledWith(
+        { nickname: 'Слава', email: payload.email, password: payload.password },
+        deviceInfo,
+        undefined
+      )
+    })
+
+    it('rejects invalid field formats', async () => {
       const invalidData = [
-        {
-          firstName: '',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'ValidPass123!',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // empty firstName
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'invalid',
-          password: 'ValidPass123!',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // invalid email format
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'short',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // password too short
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'NoNumbers!',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // password missing numbers
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'NoSpecial123',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        } // password missing special chars
+        { ...validPayload, nickname: '' },
+        { ...validPayload, email: 'invalid' },
+        ...WEAK_PASSWORDS.map(password => ({ ...validPayload, password }))
       ]
 
       for (const body of invalidData) {
@@ -193,27 +177,15 @@ describe('auth /signup', () => {
       }
     })
 
-    it('should require all required fields', async () => {
+    it('rejects missing required fields', async () => {
+      const { nickname, firstName, lastName, email, password, captcha } =
+        validPayload
       const incompleteRequests = [
-        {
-          lastName: 'Doe',
-          email: 'test@example.com',
-          password: 'ValidPass123!',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // missing firstName
-        {
-          firstName: 'John',
-          password: 'ValidPass123!',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // missing lastName and email
-        {
-          firstName: 'John',
-          lastName: 'Doe',
-          email: 'test@example.com',
-          captcha: { token: VALID_CAPTCHA_TOKEN }
-        }, // missing password
-        { captcha: { token: VALID_CAPTCHA_TOKEN } }, // missing all fields
-        {} // completely empty
+        { nickname, firstName, password, captcha },
+        { nickname, firstName, lastName, email, captcha },
+        { email, password, captcha },
+        { captcha },
+        {}
       ]
 
       for (const body of incompleteRequests) {
@@ -225,52 +197,20 @@ describe('auth /signup', () => {
       }
     })
 
-    it('should handle malformed requests', async () => {
-      const validPayload = {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'test@example.com',
-        password: 'ValidPass123!',
-        captcha: { token: VALID_CAPTCHA_TOKEN }
-      }
-
-      const scenarios: Array<{
-        name: string
-        headers?: Record<string, string>
-        body?: any
-      }> = [
-        { name: 'missing Content-Type', headers: {}, body: validPayload },
-        {
-          name: 'malformed JSON',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{ invalid json'
-        },
-        {
-          name: 'missing request body',
-          headers: { 'Content-Type': 'application/json' },
-          body: ''
-        }
-      ]
-
-      for (const { headers, body } of scenarios) {
+    it('rejects malformed requests', async () => {
+      for (const { headers, body } of buildMalformedRequests(validPayload)) {
         const res = await post(app, SIGNUP_URL, body, headers)
 
         expect(res.status).toBe(HttpStatus.BAD_REQUEST)
       }
     })
 
-    it('should handle signup errors and not set cookie', async () => {
+    it('returns error status without setting cookie when signup fails', async () => {
       mockSignUpWithEmail.mockImplementationOnce(() => {
         throw new Error('Signup failed')
       })
 
-      const res = await post(app, SIGNUP_URL, {
-        firstName: 'John',
-        lastName: 'Doe',
-        email: 'test@example.com',
-        password: 'ValidPass123!',
-        captcha: { token: VALID_CAPTCHA_TOKEN }
-      })
+      const res = await post(app, SIGNUP_URL, validPayload)
 
       expect(res.status).toBe(HttpStatus.INTERNAL_SERVER_ERROR)
       expect(mockSetRefreshCookie).not.toHaveBeenCalled()

@@ -1,5 +1,5 @@
 {
-  "id": "d51002be-f038-401b-ac2c-423ebdbaf437",
+  "id": "b017bd43-3dd6-49ee-bd01-a8ea4ad86a70",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -446,13 +446,62 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.team_members": {
-      "name": "team_members",
+    "public.membership_permissions": {
+      "name": "membership_permissions",
+      "schema": "",
+      "columns": {
+        "membership_id": {
+          "name": "membership_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "permission_id": {
+          "name": "permission_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "membership_permissions_membership_id_memberships_id_fk": {
+          "name": "membership_permissions_membership_id_memberships_id_fk",
+          "tableFrom": "membership_permissions",
+          "tableTo": "memberships",
+          "columnsFrom": ["membership_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "membership_permissions_permission_id_permissions_id_fk": {
+          "name": "membership_permissions_permission_id_permissions_id_fk",
+          "tableFrom": "membership_permissions",
+          "tableTo": "permissions",
+          "columnsFrom": ["permission_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "membership_permissions_membership_id_permission_id_pk": {
+          "name": "membership_permissions_membership_id_permission_id_pk",
+          "columns": ["membership_id", "permission_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.memberships": {
+      "name": "memberships",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "uuid",
           "primaryKey": true,
           "notNull": true
         },
@@ -474,6 +523,14 @@
           "primaryKey": false,
           "notNull": false
         },
+        "status": {
+          "name": "status",
+          "type": "membership_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
         "invited_by": {
           "name": "invited_by",
           "type": "uuid",
@@ -486,11 +543,18 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "last_active_at": {
+          "name": "last_active_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {
-        "unique_team_member": {
-          "name": "unique_team_member",
+        "unique_membership": {
+          "name": "unique_membership",
           "columns": [
             {
               "expression": "user_id",
@@ -510,8 +574,8 @@
           "method": "btree",
           "with": {}
         },
-        "team_members_team_index": {
-          "name": "team_members_team_index",
+        "memberships_team_index": {
+          "name": "memberships_team_index",
           "columns": [
             {
               "expression": "team_id",
@@ -527,27 +591,27 @@
         }
       },
       "foreignKeys": {
-        "team_members_user_id_users_id_fk": {
-          "name": "team_members_user_id_users_id_fk",
-          "tableFrom": "team_members",
+        "memberships_user_id_users_id_fk": {
+          "name": "memberships_user_id_users_id_fk",
+          "tableFrom": "memberships",
           "tableTo": "users",
           "columnsFrom": ["user_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "team_members_team_id_teams_id_fk": {
-          "name": "team_members_team_id_teams_id_fk",
-          "tableFrom": "team_members",
+        "memberships_team_id_teams_id_fk": {
+          "name": "memberships_team_id_teams_id_fk",
+          "tableFrom": "memberships",
           "tableTo": "teams",
           "columnsFrom": ["team_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "team_members_invited_by_users_id_fk": {
-          "name": "team_members_invited_by_users_id_fk",
-          "tableFrom": "team_members",
+        "memberships_invited_by_users_id_fk": {
+          "name": "memberships_invited_by_users_id_fk",
+          "tableFrom": "memberships",
           "tableTo": "users",
           "columnsFrom": ["invited_by"],
           "columnsTo": ["id"],
@@ -581,11 +645,17 @@
           "name": "website",
           "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "description": {
           "name": "description",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -605,7 +675,17 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "teams_created_by_users_id_fk": {
+          "name": "teams_created_by_users_id_fk",
+          "tableFrom": "teams",
+          "tableTo": "users",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -643,9 +723,9 @@
           "notNull": true,
           "default": "'pending'"
         },
-        "token": {
-          "name": "token",
-          "type": "text",
+        "token_hash": {
+          "name": "token_hash",
+          "type": "varchar(64)",
           "primaryKey": false,
           "notNull": true
         },
@@ -711,10 +791,10 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "tokens_token_unique": {
-          "name": "tokens_token_unique",
+        "tokens_token_hash_unique": {
+          "name": "tokens_token_hash_unique",
           "nullsNotDistinct": false,
-          "columns": ["token"]
+          "columns": ["token_hash"]
         }
       },
       "policies": {},
@@ -731,11 +811,17 @@
           "primaryKey": true,
           "notNull": true
         },
+        "nickname": {
+          "name": "nickname",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
         "first_name": {
           "name": "first_name",
           "type": "varchar(100)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "last_name": {
           "name": "last_name",
@@ -812,6 +898,11 @@
       "name": "email_sender_profile",
       "schema": "public",
       "values": ["system", "support", "security"]
+    },
+    "public.membership_status": {
+      "name": "membership_status",
+      "schema": "public",
+      "values": ["pending", "active"]
     },
     "public.token_status": {
       "name": "token_status",

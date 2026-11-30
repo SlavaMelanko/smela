@@ -1,7 +1,19 @@
 import { z } from 'zod'
 
+import { isStagingOrProd } from './core'
+
+const ONE_DAY_SECONDS = 86400
+const THIRTY_DAYS_SECONDS = 30 * ONE_DAY_SECONDS
+
+// Production keeps users signed in longer. Shorter lifetimes elsewhere
+// make expiry and rotation easy to exercise
+const refreshTokenExpiration = (nodeEnv?: string) =>
+  nodeEnv === 'production' ? THIRTY_DAYS_SECONDS : ONE_DAY_SECONDS
+
 export const networkEnvVars = (nodeEnv?: string) => {
-  const jwtSecretSchema = z.string().min(10)
+  // HMAC keys must be at least as long as the hash output (RFC 7518 §3.2),
+  // otherwise a single issued token lets attackers brute-force the secret offline
+  const jwtSecretSchema = z.string().min(32)
 
   return {
     // JWT configuration
@@ -16,25 +28,19 @@ export const networkEnvVars = (nodeEnv?: string) => {
       .number()
       .int()
       .positive()
-      .default(86400), // 24 hours
+      .default(refreshTokenExpiration(nodeEnv)),
     COOKIE_REFRESH_TOKEN_DOMAIN: z.string().optional(), // domain for cookies in production/staging
 
     // CORS: Required for staging/production, optional for dev/test
-    ALLOWED_ORIGINS: z
-      .string()
-      .optional()
-      .superRefine((val, ctx) => {
-        if (
-          (nodeEnv === 'staging' || nodeEnv === 'production') &&
-          (!val || val.trim() === '')
-        ) {
-          ctx.addIssue({
-            code: 'custom',
-            message:
-              'ALLOWED_ORIGINS is required for staging/production environments'
-          })
-        }
-      }),
+    ALLOWED_ORIGINS: isStagingOrProd(nodeEnv)
+      ? z
+          .string()
+          .trim()
+          .min(
+            1,
+            'ALLOWED_ORIGINS is required for staging/production environments'
+          )
+      : z.string().optional(),
 
     // Base URLs
     BE_BASE_URL: z.url().default('http://localhost:3000'),

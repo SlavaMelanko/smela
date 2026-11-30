@@ -1,25 +1,33 @@
 import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 
+import { MembershipStatus } from '@/types'
+
 import type { Database } from '../../clients'
 import type { PaginationParams } from '../pagination'
+import type { ActivePermissionRow } from '../rbac'
 import type {
   Team,
   TeamMemberDetails,
   TeamSearchParams,
   TeamSearchResult,
   TeamWithMemberCount,
-  UserTeamInfo
+  UserTeamInfo,
+  UserTeamInvite
 } from './types'
 
 import { db } from '../../clients'
 import {
+  membershipPermissionsTable,
+  membershipsTable,
+  permissionsTable,
   refreshTokensTable,
-  teamMembersTable,
   teamsTable,
   usersTable
 } from '../../schema'
 import { buildPagination, calcOffset } from '../pagination'
+import { expandPermissions } from '../rbac'
+import { createTeammateRef, toTeammateRef } from './teammate-ref'
 
 const buildWhereConditions = ({ ids, search }: TeamSearchParams) => {
   const conditions = []
@@ -48,31 +56,43 @@ export const searchTeams = async (
   const whereClause = buildWhereConditions(filters)
 
   // Correlated subquery — executes once per returned row,
-  // hits team_members_team_index exactly N times (N = page size)
+  // hits memberships_team_index exactly N times (N = page size)
   const memberCountSubquery = sql<number>`(
     SELECT COUNT(*)::int
-    FROM ${teamMembersTable}
-    WHERE ${teamMembersTable.teamId} = ${sql.raw('"teams"."id"')}
+    FROM ${membershipsTable}
+    WHERE ${membershipsTable.teamId} = ${sql.raw('"teams"."id"')}
   )`
 
-  const [teams, countResult] = await Promise.all([
-    executor
-      .select({
-        id: teamsTable.id,
-        name: teamsTable.name,
-        website: teamsTable.website,
-        description: teamsTable.description,
-        createdAt: teamsTable.createdAt,
-        updatedAt: teamsTable.updatedAt,
-        memberCount: memberCountSubquery
-      })
-      .from(teamsTable)
+  const creator = createTeammateRef('creators')
+
+  const teamsQuery = executor
+    .select({
+      id: teamsTable.id,
+      name: teamsTable.name,
+      website: teamsTable.website,
+      description: teamsTable.description,
+      createdAt: teamsTable.createdAt,
+      updatedAt: teamsTable.updatedAt,
+      memberCount: memberCountSubquery,
+      creator: creator.fields
+    })
+    .from(teamsTable)
+    .$dynamic()
+
+  const [rows, countResult] = await Promise.all([
+    creator
+      .join(teamsQuery, teamsTable.createdBy, teamsTable.id)
       .where(whereClause)
       .orderBy(desc(teamsTable.createdAt))
       .limit(pagination.limit)
       .offset(calcOffset(pagination)),
     executor.select({ value: count() }).from(teamsTable).where(whereClause)
   ])
+
+  const teams = rows.map(row => ({
+    ...row,
+    creator: toTeammateRef(row.creator)
+  }))
 
   return {
     teams,
@@ -112,42 +132,43 @@ export const findTeamMembers = async (
   tx?: Database
 ): Promise<TeamMemberDetails[]> => {
   const executor = tx || db
-  const invitersTable = alias(usersTable, 'inviters')
+  const inviter = createTeammateRef('inviters')
 
-  const whereConditions = [eq(teamMembersTable.teamId, teamId)]
+  const whereConditions = [eq(membershipsTable.teamId, teamId)]
   if (userId) {
-    whereConditions.push(eq(teamMembersTable.userId, userId))
+    whereConditions.push(eq(membershipsTable.userId, userId))
   }
 
-  const rows = await executor
+  const membersQuery = executor
     .select({
-      id: teamMembersTable.userId,
+      id: membershipsTable.userId,
+      membershipId: membershipsTable.id,
+      nickname: usersTable.nickname,
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
       email: usersTable.email,
-      status: usersTable.status,
+      status: membershipsTable.status,
       createdAt: usersTable.createdAt,
       updatedAt: usersTable.updatedAt,
       lastActive: sql<Date | null>`(
         SELECT MAX(${refreshTokensTable.createdAt})
         FROM ${refreshTokensTable}
-        WHERE ${refreshTokensTable.userId} = ${teamMembersTable.userId}
+        WHERE ${refreshTokensTable.userId} = ${membershipsTable.userId}
       )`,
-      position: teamMembersTable.position,
-      joinedAt: teamMembersTable.joinedAt,
-      inviter: {
-        id: invitersTable.id,
-        firstName: invitersTable.firstName,
-        lastName: invitersTable.lastName
-      }
+      position: membershipsTable.position,
+      joinedAt: membershipsTable.joinedAt,
+      inviter: inviter.fields
     })
-    .from(teamMembersTable)
-    .innerJoin(usersTable, eq(teamMembersTable.userId, usersTable.id))
-    .leftJoin(invitersTable, eq(teamMembersTable.invitedBy, invitersTable.id))
-    .where(and(...whereConditions))
-    .orderBy(desc(teamMembersTable.joinedAt))
+    .from(membershipsTable)
+    .innerJoin(usersTable, eq(membershipsTable.userId, usersTable.id))
+    .$dynamic()
 
-  return rows
+  const rows = await inviter
+    .join(membersQuery, membershipsTable.invitedBy, membershipsTable.teamId)
+    .where(and(...whereConditions))
+    .orderBy(desc(membershipsTable.joinedAt))
+
+  return rows.map(row => ({ ...row, inviter: toTeammateRef(row.inviter) }))
 }
 
 export const findTeamMember = async (
@@ -160,21 +181,73 @@ export const findTeamMember = async (
   return members[0]
 }
 
-export const findUserTeam = async (
+// Active memberships only, most recently active first,
+// so the first one is the user's active team
+export const findUserTeams = async (
   userId: string,
   tx?: Database
-): Promise<UserTeamInfo | undefined> => {
+): Promise<UserTeamInfo[]> => {
   const executor = tx || db
 
-  const [result] = await executor
+  return executor
+    .select({
+      id: teamsTable.id,
+      membershipId: membershipsTable.id,
+      name: teamsTable.name,
+      position: membershipsTable.position
+    })
+    .from(membershipsTable)
+    .innerJoin(teamsTable, eq(membershipsTable.teamId, teamsTable.id))
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.status, MembershipStatus.Active)
+      )
+    )
+    .orderBy(desc(membershipsTable.lastActiveAt))
+}
+
+// Pending memberships, newest invite first. Until accepted, joinedAt holds the invite time
+export const findUserInvites = async (
+  userId: string,
+  tx?: Database
+): Promise<UserTeamInvite[]> => {
+  const executor = tx || db
+  const invitersTable = alias(usersTable, 'inviters')
+
+  return executor
     .select({
       id: teamsTable.id,
       name: teamsTable.name,
-      position: teamMembersTable.position
+      inviter: { nickname: invitersTable.nickname }
     })
-    .from(teamMembersTable)
-    .innerJoin(teamsTable, eq(teamMembersTable.teamId, teamsTable.id))
-    .where(eq(teamMembersTable.userId, userId))
+    .from(membershipsTable)
+    .innerJoin(teamsTable, eq(membershipsTable.teamId, teamsTable.id))
+    .leftJoin(invitersTable, eq(membershipsTable.invitedBy, invitersTable.id))
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.status, MembershipStatus.Pending)
+      )
+    )
+    .orderBy(desc(membershipsTable.joinedAt))
+}
 
-  return result
+export const findMembershipPermissions = async (
+  membershipId: string,
+  tx?: Database
+): Promise<ActivePermissionRow[]> => {
+  const rows = await (tx || db)
+    .select({
+      action: permissionsTable.action,
+      resource: permissionsTable.resource
+    })
+    .from(membershipPermissionsTable)
+    .innerJoin(
+      permissionsTable,
+      eq(permissionsTable.id, membershipPermissionsTable.permissionId)
+    )
+    .where(eq(membershipPermissionsTable.membershipId, membershipId))
+
+  return expandPermissions(rows)
 }

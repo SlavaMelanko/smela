@@ -2,8 +2,10 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import babel from '@rolldown/plugin-babel'
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { visualizer } from 'rollup-plugin-visualizer'
 import webpackStatsPlugin from 'rollup-plugin-webpack-stats'
 import { defineConfig } from 'vite'
@@ -13,9 +15,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProdOrStage =
   process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'staging'
 
+// Remote builds create source maps only to upload them to Sentry. The plugin
+// deletes them after upload, so they never ship in dist/
+const uploadSourceMaps = isProdOrStage && !!process.env.SENTRY_AUTH_TOKEN
+
 export default defineConfig({
   build: {
-    sourcemap: isProdOrStage ? 'hidden' : true,
+    sourcemap: !isProdOrStage || uploadSourceMaps,
     rollupOptions: {
       output: {
         assetFileNames: 'assets/[name].[hash][extname]',
@@ -25,11 +31,8 @@ export default defineConfig({
     }
   },
   plugins: [
-    react({
-      babel: {
-        plugins: [['babel-plugin-react-compiler', {}]]
-      }
-    }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
     process.env.ANALYZE_BUNDLE &&
       visualizer({
@@ -50,6 +53,11 @@ export default defineConfig({
           reasons: true,
           chunkModules: true
         }
+      }),
+    uploadSourceMaps &&
+      sentryVitePlugin({
+        sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+        telemetry: false
       })
   ].filter(Boolean),
   resolve: {

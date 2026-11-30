@@ -1,7 +1,7 @@
 import { LastActiveBadge, YouBadge } from '@ui/components/badges'
+import { BackButton } from '@ui/components/buttons'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
-import { getFullName } from '@ui/lib/format/user'
 
 import {
   PageHeader,
@@ -11,6 +11,7 @@ import {
   PageHeaderIcon,
   PageHeaderTitle
 } from './PageHeader'
+import { CopyIdMenuItem, PageHeaderMenu } from './PageHeaderMenu'
 import { getRoleIcon } from './utils'
 
 const LastActiveInfo = ({ date }) => {
@@ -27,26 +28,34 @@ const LastActiveInfo = ({ date }) => {
 }
 
 export const UserPageHeader = ({ user }) => {
+  const { t } = useLocale()
   const { user: me } = useCurrentUser()
   const isMe = user?.id === me?.id
+  const showLastActive = !isMe && user?.lastActive
 
   return (
     <PageHeader>
       <PageHeaderGroup>
+        <BackButton />
         <PageHeaderIcon icon={getRoleIcon(user?.role)} />
         <PageHeaderContent>
           <PageHeaderTitle>
-            {getFullName(user)}
+            {user?.nickname}
             {isMe && <YouBadge className='text-lg' />}
           </PageHeaderTitle>
           <PageHeaderEmail email={user?.email} />
         </PageHeaderContent>
       </PageHeaderGroup>
-      {!isMe && user?.lastActive && (
-        <PageHeaderGroup className='hidden sm:flex'>
-          <LastActiveInfo date={user.lastActive} />
-        </PageHeaderGroup>
-      )}
+      <PageHeaderGroup>
+        {showLastActive && (
+          <div className='hidden sm:block'>
+            <LastActiveInfo date={user.lastActive} />
+          </div>
+        )}
+        <PageHeaderMenu>
+          <CopyIdMenuItem id={user?.id} label={t('user.copyId')} />
+        </PageHeaderMenu>
+      </PageHeaderGroup>
     </PageHeader>
   )
 }

@@ -6,7 +6,7 @@ import type {
   SocialLinksResolver
 } from '@smela/emails'
 
-import env from '@/env'
+import { env } from '@/env'
 import { logger } from '@/logging'
 
 import { createEmailProvider } from './provider-factory'
@@ -36,7 +36,7 @@ export class EmailService {
         'Email sent'
       )
     } catch (error) {
-      logger.error({ error }, 'Failed to send email')
+      logger.error({ err: error }, 'Failed to send email')
     }
   }
 

@@ -1,4 +1,3 @@
-import { BackButton } from '@ui/components/buttons'
 import { PageContent } from '@ui/components/PageContent'
 import { UserPageHeader } from '@ui/components/PageHeader'
 import {
@@ -13,7 +12,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
 import { Navigate, useLocation, useParams } from '@ui/hooks/useRouter'
-import { userTeamQueryOptions, useTeamMember } from '@ui/hooks/useTeam'
+import { userTeamQueryOptions, useTeam, useTeamMember } from '@ui/hooks/useTeam'
 
 import { MembershipTab } from './MembershipTab'
 import { PermissionsTab } from './PermissionsTab'
@@ -23,7 +22,7 @@ import { ProfileTab } from './ProfileTab'
 export const TeamMemberPage = () => {
   const { id } = useParams()
   const { state } = useLocation()
-  const { user: me, team: myTeam, can } = useCurrentUser()
+  const { user: me, team: myTeam, canInTeam } = useCurrentUser()
   const { t } = useLocale()
 
   const {
@@ -34,12 +33,16 @@ export const TeamMemberPage = () => {
     refetch
   } = useTeamMember(myTeam?.id, id, {
     ...userTeamQueryOptions,
-    initialData: state?.member ? { member: state.member } : undefined
+    initialData: state?.member ? { member: state.member } : undefined,
+    initialDataUpdatedAt: 0
   })
 
+  const { data: team } = useTeam(myTeam?.id, userTeamQueryOptions)
+
   const isOwnProfile = me?.id === id
-  const canViewTeams = can('view:teams')
-  const canManageTeams = can('manage:teams')
+  const isCreator = team?.creator?.id === id
+  const canViewTeams = canInTeam('view:teams')
+  const canManageTeams = canInTeam('manage:teams')
 
   const hasMembership = !isPending && !!myTeam && canViewTeams
 
@@ -62,9 +65,6 @@ export const TeamMemberPage = () => {
 
   return (
     <PageContent>
-      <div className='flex'>
-        <BackButton />
-      </div>
       <UserPageHeader user={member} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsLine tabs={getUserTabs(hasMembership, canManageTeams, t)} />
@@ -72,7 +72,7 @@ export const TeamMemberPage = () => {
           <ProfileTab
             member={member}
             team={myTeam}
-            canManageUsers={canManageTeams || isOwnProfile}
+            canManageUsers={isOwnProfile}
           />
         </TabsContent>
         {hasMembership && canViewTeams && (
@@ -89,7 +89,7 @@ export const TeamMemberPage = () => {
             <PermissionsTab
               memberId={id}
               teamId={myTeam.id}
-              canManageTeams={canManageTeams && !isOwnProfile}
+              canManageTeams={canManageTeams && !isOwnProfile && !isCreator}
             />
           </TabsContent>
         )}

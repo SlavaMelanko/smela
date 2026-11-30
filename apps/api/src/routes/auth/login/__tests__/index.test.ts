@@ -2,7 +2,13 @@ import type { Hono } from 'hono'
 
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import { createTestApp, ModuleMocker, post, testUuids } from '@/__tests__'
+import {
+  buildMalformedRequests,
+  createTestApp,
+  ModuleMocker,
+  post,
+  testUuids
+} from '@/__tests__'
 import {
   mockCaptchaSuccess,
   VALID_CAPTCHA_TOKEN
@@ -26,6 +32,7 @@ describe('auth /login', () => {
       data: {
         user: {
           id: testUuids.USER_1,
+          nickname: 'Test',
           firstName: 'Test',
           lastName: 'User',
           email: 'test@example.com',
@@ -75,7 +82,7 @@ describe('auth /login', () => {
   })
 
   describe('POST /login', () => {
-    it('should set cookie and return user/token on successful login', async () => {
+    it('sets cookie and return user/token on successful login', async () => {
       const res = await post(app, LOGIN_URL, {
         email: 'test@example.com',
         password: 'ValidPass123!',
@@ -88,6 +95,7 @@ describe('auth /login', () => {
       expect(data).toEqual({
         user: {
           id: testUuids.USER_1,
+          nickname: 'Test',
           firstName: 'Test',
           lastName: 'User',
           email: 'test@example.com',
@@ -116,7 +124,7 @@ describe('auth /login', () => {
       )
     })
 
-    it('should handle login errors without setting cookie', async () => {
+    it('returns error status without setting cookie when login fails', async () => {
       mockLogInWithEmail.mockImplementationOnce(() => {
         throw new Error('Login failed')
       })
@@ -131,7 +139,7 @@ describe('auth /login', () => {
       expect(mockSetCookie).not.toHaveBeenCalled()
     })
 
-    it('should validate required fields', async () => {
+    it('rejects missing or invalid fields', async () => {
       const invalidRequests = [
         {
           name: 'empty email',
@@ -191,25 +199,14 @@ describe('auth /login', () => {
       }
     })
 
-    it('should handle malformed requests', async () => {
-      const scenarios: Array<{ headers?: Record<string, string>; body?: any }> =
-        [
-          {
-            headers: {},
-            body: {
-              email: 'test@example.com',
-              password: 'ValidPass123!',
-              captcha: { token: VALID_CAPTCHA_TOKEN }
-            }
-          },
-          {
-            headers: { 'Content-Type': 'application/json' },
-            body: '{ invalid json'
-          },
-          { headers: { 'Content-Type': 'application/json' }, body: undefined }
-        ]
+    it('rejects malformed requests', async () => {
+      const validPayload = {
+        email: 'test@example.com',
+        password: 'ValidPass123!',
+        captcha: { token: VALID_CAPTCHA_TOKEN }
+      }
 
-      for (const { headers, body } of scenarios) {
+      for (const { headers, body } of buildMalformedRequests(validPayload)) {
         const res = await post(app, LOGIN_URL, body, headers)
 
         expect(res.status).toBe(HttpStatus.BAD_REQUEST)

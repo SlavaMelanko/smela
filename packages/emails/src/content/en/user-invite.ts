@@ -7,11 +7,12 @@ export const content: UserInviteContent = {
     `You're invited to ${teamName || DEFAULT_TEAM}`,
   previewText: (teamName?: string) =>
     `You're invited to ${teamName || DEFAULT_TEAM}`,
-  greeting: (firstName?: string) => `Hi ${firstName || 'there'},`,
+  greeting: (nickname?: string) => `Hi ${nickname || 'there'},`,
   body: (inviterName?: string, teamName?: string) =>
     `${inviterName || 'Admin'} invited you to join the ${teamName || DEFAULT_TEAM} team.`,
   ctaInstruction:
     'Click the link below to accept the invite and finish setting up your account:',
+  signInCtaInstruction: 'Sign in to accept the invite:',
   ctaText: 'Accept invite',
   expiryNotice: 'This link expires in 24 hours for security reasons.',
   signature: (companyName: string) => ({

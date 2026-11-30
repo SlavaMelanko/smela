@@ -13,8 +13,8 @@ const supportCredentials = {
 // The seeded team that test members are linked to
 const teamWithMembers = process.env.VITE_E2E_TEAM_WITH_MEMBERS
 
-const searchAndOpen = async (page, query) => {
-  await page.getByRole('searchbox', { name: 'Search' }).fill(query)
+const searchAndOpen = async (page, t, query) => {
+  await page.getByRole('searchbox', { name: t.searchBy.teams }).fill(query)
   await expect(page.getByRole('row')).toHaveCount(2) // header + 1 result
   await page.getByRole('row').nth(1).click()
 }
@@ -62,7 +62,11 @@ test.describe('Read-Only Admin: Users', () => {
     await page.getByRole('row').nth(1).click()
 
     // Profile tab: fields must be read-only, Save button hidden
-    for (const label of [t.firstName.label, t.lastName.label]) {
+    for (const label of [
+      t.nickname.label,
+      t.firstName.label,
+      t.lastName.label
+    ]) {
       await expect(page.getByLabel(label)).toHaveAttribute('readonly', '')
     }
 
@@ -80,7 +84,7 @@ test.describe('Read-Only Admin: Users', () => {
   }) => {
     // Navigate via the team members list to get a user with a membership
     await page.goto('/teams')
-    await searchAndOpen(page, teamWithMembers)
+    await searchAndOpen(page, t, teamWithMembers)
     await page.getByRole('tab', { name: t.team.tabs.members.label }).click()
 
     const memberRow = page.getByRole('row').nth(1)
@@ -154,10 +158,12 @@ test.describe('Read-Only Admin: Teams', () => {
     await logOut(page, t)
   })
 
-  test('Add team button is not visible', async ({ page, t }) => {
+  test('Create team button is not visible', async ({ page, t }) => {
     await page.goto('/teams')
 
-    await expect(page.getByRole('button', { name: t.add })).not.toBeVisible()
+    await expect(
+      page.getByRole('button', { name: t.team.add.cta })
+    ).not.toBeVisible()
   })
 
   test('Team general form fields are read-only and Invite button is hidden', async ({
@@ -187,7 +193,7 @@ test.describe('Read-Only Admin: Teams', () => {
     t
   }) => {
     await page.goto('/teams')
-    await searchAndOpen(page, teamWithMembers)
+    await searchAndOpen(page, t, teamWithMembers)
     await page.getByRole('tab', { name: t.team.tabs.members.label }).click()
 
     const memberRow = page.getByRole('row').nth(1)

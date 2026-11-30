@@ -1,10 +1,14 @@
 import type { DeviceInfo } from '@/net/http/device'
 
-import { authRepo, teamRepo, userRepo } from '@/data'
+import { authRepo, userRepo } from '@/data'
 import { AppError, ErrorCode } from '@/errors'
-import { comparePasswordHashes } from '@/security/password'
+import {
+  comparePasswordHashes,
+  getDummyPasswordHash
+} from '@/security/password'
 
 import { resolvePermissionList } from '../resolve-permissions'
+import { resolveUserTeams } from '../resolve-team'
 import { createAuthTokens } from '../tokens'
 
 export interface LoginInput {
@@ -17,32 +21,19 @@ export const logInWithEmail = async (
   deviceInfo: DeviceInfo
 ) => {
   const user = await userRepo.findByEmail(email)
+  const auth = user && (await authRepo.findById(user.id))
 
-  if (!user) {
+  // Unknown and social-only accounts get the same bcrypt work and the same
+  // error as a wrong password, so neither timing nor response reveals them
+  const passwordHash = auth?.passwordHash ?? (await getDummyPasswordHash())
+  const isPasswordValid = await comparePasswordHashes(password, passwordHash)
+
+  if (!user || !auth?.passwordHash || !isPasswordValid) {
     throw new AppError(ErrorCode.InvalidCredentials)
   }
 
-  const auth = await authRepo.findById(user.id)
-
-  if (!auth) {
-    throw new AppError(ErrorCode.InvalidCredentials)
-  }
-
-  if (!auth.passwordHash) {
-    throw new AppError(ErrorCode.SocialAuthOnly)
-  }
-
-  const isPasswordValid = await comparePasswordHashes(
-    password,
-    auth.passwordHash
-  )
-
-  if (!isPasswordValid) {
-    throw new AppError(ErrorCode.InvalidCredentials)
-  }
-
-  const [team, permissions] = await Promise.all([
-    teamRepo.findUserTeam(user.id),
+  const [userTeams, permissions] = await Promise.all([
+    resolveUserTeams(user.id),
     resolvePermissionList(user.id)
   ])
 
@@ -53,7 +44,7 @@ export const logInWithEmail = async (
   )
 
   return {
-    data: { user, team, permissions, accessToken },
+    data: { user, ...userTeams, permissions, accessToken },
     refreshToken
   }
 }

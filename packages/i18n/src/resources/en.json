@@ -4,7 +4,6 @@
   "appearance": "Appearance",
   "back": "Back",
   "backend": {
-    "auth/already-verified": "Invalid request. Please try logging in.",
     "auth/email-already-in-use": "Email is already taken.",
     "auth/forbidden": "Access denied.",
     "auth/google-email-not-verified": "Your Google email is not verified. Please verify it with Google and try again.",
@@ -13,7 +12,6 @@
     "auth/google-oauth-invalid-state": "Something went wrong. Please try again.",
     "auth/invalid-credentials": "Invalid email or password.",
     "auth/invalid-password": "Current password is incorrect.",
-    "auth/social-auth-only": "This account uses social login. Please sign in with your social provider.",
     "auth/unauthorized": "Access denied. Please try logging in again.",
     "captcha/invalid-token": "Security verification failed. Please try again.",
     "captcha/validation-failed": "Security verification failed. Please try again.",
@@ -41,6 +39,11 @@
     "error": "Security verification failed. Please try again."
   },
   "changesSaved": "Changes saved successfully.",
+  "clipboard": {
+    "copy": "Copy",
+    "error": "Could not copy to clipboard.",
+    "success": "Copied to clipboard."
+  },
   "contextMenu": {
     "cancel": "Cancel",
     "invite": "Invitation",
@@ -50,6 +53,7 @@
   },
   "copyright": "© {{year}} {{companyName}}",
   "createdAt": "Created at",
+  "createdBy": "Created by",
   "description": {
     "error": {
       "max": "Description can't exceed 500 characters."
@@ -122,7 +126,7 @@
   "firstName": {
     "error": {
       "max": "First name can't be longer than 50 characters.",
-      "min": "First name must be at least 2 characters.",
+      "min": "First name must be at least 1 character.",
       "required": "First name is required."
     },
     "label": "First name"
@@ -148,7 +152,10 @@
   "invite": {
     "accept": {
       "cta": "Join",
-      "description": "Set your password to join the team.",
+      "description": {
+        "admin": "Set your password to join the team.",
+        "member": "Set your nickname and password to join the team."
+      },
       "error": "Failed to accept invitation. The link may have expired.",
       "success": "Welcome! Your account is ready.",
       "title": "You're invited to",
@@ -186,7 +193,7 @@
   "lastName": {
     "error": {
       "max": "Last name can't be longer than 50 characters.",
-      "min": "Last name must be at least 2 characters.",
+      "min": "Last name must be at least 1 character.",
       "required": "Last name is required."
     },
     "label": "Last name"
@@ -202,6 +209,7 @@
     "verb": "Log out"
   },
   "membership": "Membership",
+  "moreActions": "More actions",
   "name": {
     "error": {
       "max": "Name can't exceed 50 characters.",
@@ -209,6 +217,14 @@
       "required": "Name is required."
     },
     "label": "Name"
+  },
+  "nickname": {
+    "error": {
+      "max": "Nickname can't be longer than 50 characters.",
+      "min": "Nickname must be at least 1 character.",
+      "required": "Nickname is required."
+    },
+    "label": "Nickname"
   },
   "noNewNotifications": "No new notifications.",
   "notifications": "Notifications",
@@ -284,55 +300,6 @@
     },
     "label": "Position"
   },
-  "pricing": {
-    "cta": "Sign up now",
-    "custom": {
-      "cta": "Create plan",
-      "note": "Build your perfect plan. The more you use, the less you pay.",
-      "title": "Your plan"
-    },
-    "discount": {
-      "label": "-{{percent}}% Off"
-    },
-    "enterprise": {
-      "cta": "Contact us",
-      "msg": "Haven't found a plan that meets your needs? We can help."
-    },
-    "faq": {
-      "items": [
-        {
-          "answer": "Yes, you can cancel or change your plan anytime. Changes take effect in the next billing period.",
-          "question": "Can I cancel or change my plan?"
-        }
-      ],
-      "title": "FAQ"
-    },
-    "features": {
-      "cancelAnytime": "Cancel your subscription at any time",
-      "dedicatedManager": "Dedicated account manager for fast issue resolution",
-      "emailSupport": "Support via email",
-      "premiumSupport": "24/7 premium support",
-      "rollover": "Unused bandwidth rolls over to the next month"
-    },
-    "plans": {
-      "custom": "Custom",
-      "free": "Free",
-      "max": "Max",
-      "pro": "Pro"
-    },
-    "subtitle": "Whether standard, custom, or enterprise — you decide.",
-    "summary": {
-      "includedFeatures": "Included features",
-      "price": "Price",
-      "selected": "Selected",
-      "total": "Total price"
-    },
-    "title": "Find your best plan",
-    "type": {
-      "enterprise": "Enterprise",
-      "standard": "Standard"
-    }
-  },
   "processing": "Processing...",
   "profile": {
     "label": "Profile",
@@ -346,13 +313,11 @@
   "security": "Security",
   "sidebar": {
     "admins": "Admins",
+    "collapse": "Collapse sidebar",
     "dashboard": "Dashboard",
     "documentation": "Documentation",
+    "expand": "Expand sidebar",
     "home": "Home",
-    "isp": "ISP",
-    "proxies": "Proxies",
-    "residential": "Residential",
-    "serpApi": "SERP API",
     "system": "System",
     "teams": "Teams",
     "users": "Users"
@@ -402,6 +367,7 @@
     "description": "Configure system-level settings.",
     "title": "System"
   },
+  "systemAdmin": "System admin",
   "table": {
     "column": "Column",
     "column_plural": "Columns",
@@ -417,11 +383,12 @@
     "filter_plural": "Filters",
     "members": {
       "email": "Email",
+      "fullName": "Full name",
       "id": "ID",
       "invitedBy": "$t(invitedBy)",
       "joinedAt": "$t(joinedAt)",
       "lastActive": "$t(lastActive.label)",
-      "name": "Name",
+      "nickname": "Nickname",
       "position": "$t(position.label)",
       "status": "$t(status.name)"
     },
@@ -443,11 +410,12 @@
     "users": {
       "createdAt": "$t(createdAt)",
       "email": "Email",
+      "fullName": "Full name",
       "id": "ID",
       "invitedAt": "$t(invitedAt)",
       "invitedBy": "$t(invitedBy)",
       "lastActive": "$t(lastActive.label)",
-      "name": "Name",
+      "nickname": "Nickname",
       "status": "$t(status.name)",
       "team": "$t(team.name.label2)",
       "updatedAt": "$t(updatedAt)"
@@ -457,7 +425,23 @@
     "add": {
       "cta": "Create",
       "success": "Team created.",
-      "title": "Add team"
+      "title": "Create team"
+    },
+    "copyId": "Copy team ID",
+    "details": "Team details",
+    "empty": "No team yet",
+    "invites": {
+      "accept": "Accept invitation to {{name}}",
+      "decline": "Decline invitation to {{name}}",
+      "from": "From {{name}}",
+      "pending": "You have pending invitations",
+      "title": "Invitations"
+    },
+    "leave": {
+      "cta": "Leave",
+      "description": "Are you sure you want to leave the team?",
+      "success": "You left the team.",
+      "title": "Leave team"
     },
     "members": {
       "empty": "No team members yet.",
@@ -465,12 +449,13 @@
         "cta": "Remove",
         "description": "Are you sure you want to remove {{name}} from the team?",
         "success": "Member removed from the team.",
-        "title": "Remove team member from team"
+        "title": "Remove member"
       }
     },
     "name": {
       "label2": "Team"
     },
+    "switch": "Switch team",
     "tabs": {
       "general": "General",
       "members": {
@@ -489,14 +474,6 @@
     "terms": "Terms"
   },
   "tryAgain": "Try again",
-  "unit": {
-    "traffic": {
-      "gb": "GB",
-      "kb": "KB",
-      "mb": "MB",
-      "tb": "TB"
-    }
-  },
   "updatedAt": "Updated at",
   "url": {
     "error": {
@@ -505,6 +482,9 @@
       "required": "URL is required."
     },
     "label": "URL"
+  },
+  "user": {
+    "copyId": "Copy user ID"
   },
   "website": {
     "label": "Website"

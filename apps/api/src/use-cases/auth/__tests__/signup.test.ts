@@ -1,19 +1,37 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import type { User } from '@/data'
+import type {
+  authRepo,
+  rbacRepo,
+  refreshTokenRepo,
+  tokenRepo,
+  User,
+  userRepo
+} from '@/data'
 
-import { ModuleMocker, testUuids } from '@/__tests__'
-import { AppError, ErrorCode } from '@/errors'
-import { TokenType } from '@/security/token'
-import { VerificationEmailMessageBuilder } from '@/services/email'
-import { AuthProvider, Role, UserStatus } from '@/types'
-import { days, hours, nowPlus } from '@/utils/chrono'
+import { createTransactionMock, ModuleMocker, testUuids } from '@/__tests__'
+import { ErrorCode } from '@/errors'
+import { verifyJwt } from '@/security/jwt'
+import { comparePasswordHashes } from '@/security/password'
+import { hashToken, TokenType } from '@/security/token'
+import {
+  buildVerificationUrl,
+  VerificationEmailMessageBuilder
+} from '@/services/email'
+import {
+  Action,
+  AuthProvider,
+  Permission,
+  Resource,
+  Role,
+  UserStatus
+} from '@/types'
 
 import type { SignupInput } from '../signup'
 
 import { signUpWithEmail } from '../signup'
 
-describe('Signup with Email', () => {
+describe('signUpWithEmail', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   let mockSignupParams: SignupInput
@@ -24,27 +42,14 @@ describe('Signup with Email', () => {
   let mockAuthRepo: any
   let mockTokenRepo: any
   let mockRefreshTokenRepo: any
-  let mockTransaction: any
-
-  let mockHashedPassword: string
-  let mockHashPassword: any
-
-  let mockTokenString: string
-  let mockExpiresAt: Date
-  let mockGenerateToken: any
-
-  let mockRefreshToken: string
-  let mockRefreshTokenHash: string
-  let mockRefreshExpiresAt: Date
-  let mockGenerateHashedToken: any
+  let mockRbacRepo: any
+  let mockTransaction: ReturnType<typeof createTransactionMock>
 
   let mockEmailService: any
 
-  let mockJwtToken: string
-  let mockCreateJwt: any
-
   beforeEach(async () => {
     mockSignupParams = {
+      nickname: 'John',
       firstName: 'John',
       lastName: 'Doe',
       email: 'john@example.com',
@@ -57,6 +62,7 @@ describe('Signup with Email', () => {
 
     mockNewUser = {
       id: testUuids.USER_1,
+      nickname: 'John',
       firstName: 'John',
       lastName: 'Doe',
       email: 'john@example.com',
@@ -66,85 +72,44 @@ describe('Signup with Email', () => {
       updatedAt: new Date()
     }
     mockUserRepo = {
-      findByEmail: mock(async () => null),
+      findByEmail: mock(async () => undefined),
       create: mock(async () => mockNewUser)
-    }
+    } satisfies Partial<typeof userRepo>
     mockAuthRepo = {
-      create: mock(async () => 1)
-    }
+      create: mock(async () => {})
+    } satisfies Partial<typeof authRepo>
     mockTokenRepo = {
       issue: mock(async () => {})
-    }
+    } satisfies Partial<typeof tokenRepo>
     mockRefreshTokenRepo = {
       create: mock(async () => 1)
-    }
-    mockTransaction = {
-      transaction: mock(async (callback: any) => callback({}) as Promise<void>)
-    }
+    } satisfies Partial<typeof refreshTokenRepo>
+    mockRbacRepo = {
+      grantInitialUserPermissions: mock(async () => {}),
+      findUserPermissions: mock(async () => [
+        { action: Action.View, resource: Resource.Dashboard },
+        { action: Action.Manage, resource: Resource.Dashboard },
+        { action: Action.View, resource: Resource.Teams },
+        { action: Action.Manage, resource: Resource.Teams }
+      ])
+    } satisfies Partial<typeof rbacRepo>
+    mockTransaction = createTransactionMock()
 
     await moduleMocker.mock('@/data', () => ({
       userRepo: mockUserRepo,
       authRepo: mockAuthRepo,
       tokenRepo: mockTokenRepo,
       refreshTokenRepo: mockRefreshTokenRepo,
-      rbacRepo: {
-        setUserPermissions: mock(async () => {}),
-        findUserPermissions: mock(async () => [
-          { action: 'view', resource: 'dashboard' },
-          { action: 'manage', resource: 'dashboard' }
-        ])
-      },
+      rbacRepo: mockRbacRepo,
       db: mockTransaction
-    }))
-
-    mockHashedPassword = '$2b$10$hashedPassword123'
-    mockHashPassword = mock(async () => mockHashedPassword)
-
-    await moduleMocker.mock('@/security/password', () => ({
-      hashPassword: mockHashPassword
-    }))
-
-    mockTokenString = 'verification-token-123'
-    mockExpiresAt = nowPlus(hours(48))
-    mockGenerateToken = mock(() => ({
-      type: TokenType.EmailVerification,
-      token: mockTokenString,
-      expiresAt: mockExpiresAt
-    }))
-
-    mockRefreshToken = 'refresh_token_123'
-    mockRefreshTokenHash = 'hashed_refresh_token_123'
-    mockRefreshExpiresAt = nowPlus(days(7))
-    mockGenerateHashedToken = mock(async () => ({
-      token: { raw: mockRefreshToken, hashed: mockRefreshTokenHash },
-      expiresAt: mockRefreshExpiresAt,
-      type: 'refresh_token'
-    }))
-
-    await moduleMocker.mock('@/security/token', () => ({
-      generateToken: mockGenerateToken,
-      generateHashedToken: mockGenerateHashedToken,
-      TokenType: {
-        EmailVerification: 'email_verification',
-        RefreshToken: 'refresh_token'
-      }
     }))
 
     mockEmailService = {
       send: mock(async () => ({ provider: 'ethereal', messageId: 'test-id' }))
     }
 
-    await moduleMocker.mock('@/services', () => ({
-      buildVerificationUrl: (token: string) =>
-        `https://app.example.com/verify-email?token=${token}`,
+    await moduleMocker.mock('@/services/email', () => ({
       emailService: mockEmailService
-    }))
-
-    mockJwtToken = 'mock-signup-jwt-token'
-    mockCreateJwt = mock(async () => mockJwtToken)
-
-    await moduleMocker.mock('@/security/jwt', () => ({
-      signJwt: mockCreateJwt
     }))
   })
 
@@ -152,412 +117,346 @@ describe('Signup with Email', () => {
     await moduleMocker.clear()
   })
 
-  describe('when signup is successful', () => {
-    it('should create a new user with correct data', async () => {
-      const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+  const getStoredPasswordHash = () =>
+    mockAuthRepo.create.mock.calls[0][0].passwordHash as string
 
-      expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
-      expect(mockUserRepo.create).toHaveBeenCalledWith(
-        {
-          firstName: mockSignupParams.firstName,
-          lastName: mockSignupParams.lastName,
-          email: mockSignupParams.email,
-          status: UserStatus.New
-        },
-        expect.anything()
-      )
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      const expectedUser = mockNewUser
-      expect(result.data.user).toEqual(expectedUser)
-      expect(result).toHaveProperty('refreshToken')
-      expect(result.refreshToken).toBe(mockRefreshToken)
-      expect(result.data).toHaveProperty('accessToken')
-      expect(result.data.accessToken).toBe(mockJwtToken)
-    })
+  it('creates a new user with correct data', async () => {
+    const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-    it('should create auth record with hashed password', async () => {
-      await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+    expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
+    expect(mockUserRepo.create).toHaveBeenCalledWith(
+      {
+        nickname: mockSignupParams.firstName,
+        firstName: mockSignupParams.firstName,
+        lastName: mockSignupParams.lastName,
+        email: mockSignupParams.email,
+        status: UserStatus.New
+      },
+      expect.anything()
+    )
+    expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
+    expect(result.data.user).toEqual(mockNewUser)
+    expect(result.refreshToken).toEqual(expect.any(String))
+    expect(result.data.accessToken).toEqual(expect.any(String))
+  })
 
-      expect(mockAuthRepo.create).toHaveBeenCalledWith(
-        {
-          userId: mockNewUser.id,
-          provider: AuthProvider.Local,
-          identifier: mockSignupParams.email,
-          passwordHash: mockHashedPassword
-        },
-        expect.anything()
-      )
-      expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
-    })
+  it('creates auth record with a hash of the password', async () => {
+    await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-    it('should hash the password correctly', async () => {
-      await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+    expect(mockAuthRepo.create).toHaveBeenCalledWith(
+      {
+        userId: mockNewUser.id,
+        provider: AuthProvider.Local,
+        identifier: mockSignupParams.email,
+        passwordHash: expect.any(String)
+      },
+      expect.anything()
+    )
+    expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
 
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockAuthRepo.create).toHaveBeenCalledWith(
-        {
-          userId: mockNewUser.id,
-          provider: AuthProvider.Local,
-          identifier: mockSignupParams.email,
-          passwordHash: mockHashedPassword
-        },
-        expect.anything()
-      )
-    })
+    const passwordHash = getStoredPasswordHash()
+    expect(passwordHash).not.toBe(mockSignupParams.password)
+    expect(
+      comparePasswordHashes(mockSignupParams.password, passwordHash)
+    ).resolves.toBe(true)
+  })
 
-    it('should create email verification token', async () => {
-      await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+  it('creates email verification token', async () => {
+    await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      expect(mockTokenRepo.issue).toHaveBeenCalledWith(
-        mockNewUser.id,
-        {
-          userId: mockNewUser.id,
-          type: TokenType.EmailVerification,
-          token: mockTokenString,
-          expiresAt: mockExpiresAt
-        },
-        expect.anything()
-      )
-      expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
-    })
+    expect(mockTokenRepo.issue).toHaveBeenCalledWith(
+      mockNewUser.id,
+      {
+        userId: mockNewUser.id,
+        type: TokenType.EmailVerification,
+        tokenHash: expect.any(String),
+        expiresAt: expect.any(Date)
+      },
+      expect.anything()
+    )
+    expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
+  })
 
-    it('should send email verification email with verification token', async () => {
-      await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+  it('sends email verification email with verification token', async () => {
+    mockNewUser.nickname = 'Different label'
+    await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      expect(mockEmailService.send).toHaveBeenCalledWith(
-        expect.any(VerificationEmailMessageBuilder)
-      )
-      expect(mockEmailService.send).toHaveBeenCalledTimes(1)
-    })
+    expect(mockEmailService.send.mock.calls[0][0].data.nickname).toBe(
+      'Different label'
+    )
+    expect(mockEmailService.send).toHaveBeenCalledWith(
+      expect.any(VerificationEmailMessageBuilder)
+    )
+    expect(mockEmailService.send).toHaveBeenCalledTimes(1)
+    const { verificationUrl } = mockEmailService.send.mock.calls[0][0].data
+    const rawToken = new URL(verificationUrl).searchParams.get('token')!
+    expect(verificationUrl).toBe(buildVerificationUrl(rawToken))
+    expect(await hashToken(rawToken)).toBe(
+      mockTokenRepo.issue.mock.calls[0][1].tokenHash
+    )
+  })
 
-    it('should generate JWT token for immediate authentication', async () => {
-      const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+  it('signs an access token with user claims and permissions', async () => {
+    const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      expect(result.data).toHaveProperty('accessToken')
-      expect(result.data.accessToken).toBe(mockJwtToken)
-      expect(result).toHaveProperty('refreshToken')
-      expect(result.refreshToken).toBe(mockRefreshToken)
-      expect(result).toHaveProperty('data')
-    })
-
-    it('should create refresh token with device info', async () => {
-      await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-
-      expect(mockRefreshTokenRepo.create).toHaveBeenCalledWith(
-        {
-          userId: mockNewUser.id,
-          tokenHash: mockRefreshTokenHash,
-          ipAddress: mockDeviceInfo.ipAddress,
-          userAgent: mockDeviceInfo.userAgent,
-          expiresAt: mockRefreshExpiresAt
-        },
-        undefined
-      )
-      expect(mockRefreshTokenRepo.create).toHaveBeenCalledTimes(1)
-    })
-
-    it('should not return sensitive fields in the response', async () => {
-      const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-
-      // Ensure tokenVersion is not included in the response
-      expect(result.data.user).not.toHaveProperty('tokenVersion')
-      // createdAt and updatedAt are now included in the response
-      expect(result.data.user).toHaveProperty('createdAt')
-      expect(result.data.user).toHaveProperty('updatedAt')
-
-      // Ensure expected fields are present
-      expect(result.data.user).toHaveProperty('id')
-      expect(result.data.user).toHaveProperty('firstName')
-      expect(result.data.user).toHaveProperty('lastName')
-      expect(result.data.user).toHaveProperty('email')
-      expect(result.data.user).toHaveProperty('status')
-      expect(result.data.user).toHaveProperty('role')
-    })
-
-    it('should check for existing user first', async () => {
-      await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledTimes(1)
+    expect(result.data.permissions).toEqual([
+      Permission.ViewDashboard,
+      Permission.ManageDashboard,
+      Permission.ViewTeams,
+      Permission.ManageTeams
+    ])
+    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+      id: mockNewUser.id,
+      email: mockNewUser.email,
+      role: mockNewUser.role,
+      status: mockNewUser.status,
+      permissions: result.data.permissions
     })
   })
 
-  describe('when email is already in use', () => {
-    it('should throw EmailAlreadyInUse error', async () => {
-      const existingUser = {
-        id: testUuids.USER_2,
-        firstName: 'Jane',
-        lastName: 'Smith',
-        email: 'john@example.com',
-        status: UserStatus.Verified,
-        role: Role.User,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }
+  it('stores only the hash of the returned refresh token', async () => {
+    const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      mockUserRepo.findByEmail.mockImplementation(async () => existingUser)
-
-      try {
-        await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-        expect(true).toBe(false)
-      } catch (error) {
-        expect(error).toBeInstanceOf(AppError)
-        expect((error as AppError).code).toBe(ErrorCode.EmailAlreadyInUse)
-      }
-
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockTransaction.transaction).not.toHaveBeenCalled()
-      expect(mockUserRepo.create).not.toHaveBeenCalled()
-      expect(mockAuthRepo.create).not.toHaveBeenCalled()
-      expect(mockTokenRepo.issue).not.toHaveBeenCalled()
-
-      expect(mockEmailService.send).not.toHaveBeenCalled()
-    })
+    expect(mockRefreshTokenRepo.create).toHaveBeenCalledWith(
+      {
+        userId: mockNewUser.id,
+        tokenHash: await hashToken(result.refreshToken),
+        ipAddress: mockDeviceInfo.ipAddress,
+        userAgent: mockDeviceInfo.userAgent,
+        expiresAt: expect.any(Date)
+      },
+      undefined
+    )
+    expect(mockRefreshTokenRepo.create).toHaveBeenCalledTimes(1)
   })
 
-  describe('when user creation fails', () => {
-    it('should throw the error and rollback transaction', async () => {
-      mockUserRepo.create.mockImplementation(async () => {
-        throw new Error('Database connection failed')
-      })
+  it('does not return sensitive fields in the response', async () => {
+    const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      try {
-        await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-        expect(true).toBe(false)
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Database connection failed')
-      }
+    // Ensure tokenVersion is not included in the response
+    expect(result.data.user).not.toHaveProperty('tokenVersion')
+    // createdAt and updatedAt are now included in the response
+    expect(result.data.user).toHaveProperty('createdAt')
+    expect(result.data.user).toHaveProperty('updatedAt')
 
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockAuthRepo.create).not.toHaveBeenCalled()
-      expect(mockTokenRepo.issue).not.toHaveBeenCalled()
-
-      expect(mockEmailService.send).not.toHaveBeenCalled()
-    })
+    // Ensure expected fields are present
+    expect(result.data.user).toHaveProperty('id')
+    expect(result.data.user).toHaveProperty('firstName')
+    expect(result.data.user).toHaveProperty('lastName')
+    expect(result.data.user).toHaveProperty('email')
+    expect(result.data.user).toHaveProperty('status')
+    expect(result.data.user).toHaveProperty('role')
   })
 
-  describe('when auth creation fails', () => {
-    it('should throw the error and rollback transaction', async () => {
-      mockAuthRepo.create.mockImplementation(async () => {
-        throw new Error('Auth table unavailable')
-      })
+  it('checks for existing user first', async () => {
+    await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      try {
-        await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-        expect(true).toBe(false)
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Auth table unavailable')
-      }
-
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockTokenRepo.issue).not.toHaveBeenCalled()
-
-      expect(mockEmailService.send).not.toHaveBeenCalled()
-    })
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
+      mockSignupParams.email
+    )
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledTimes(1)
   })
 
-  describe('when token replacement fails', () => {
-    it('should throw the error and rollback transaction', async () => {
-      mockTokenRepo.issue.mockImplementation(async () => {
-        throw new Error('Token replacement failed')
-      })
+  it('throws EmailAlreadyInUse when email is already in use', async () => {
+    const existingUser = {
+      id: testUuids.USER_2,
+      nickname: 'Jane',
+      firstName: 'Jane',
+      lastName: 'Smith',
+      email: 'john@example.com',
+      status: UserStatus.Verified,
+      role: Role.User,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }
 
-      try {
-        await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-        expect(true).toBe(false)
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Token replacement failed')
-      }
+    mockUserRepo.findByEmail.mockImplementation(async () => existingUser)
 
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
+    const error = await signUpWithEmail(mockSignupParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
 
-      expect(mockEmailService.send).not.toHaveBeenCalled()
+    expect(error).toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.EmailAlreadyInUse
     })
+
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
+      mockSignupParams.email
+    )
+    expect(mockTransaction.transaction).not.toHaveBeenCalled()
+    expect(mockUserRepo.create).not.toHaveBeenCalled()
+    expect(mockAuthRepo.create).not.toHaveBeenCalled()
+    expect(mockTokenRepo.issue).not.toHaveBeenCalled()
+
+    expect(mockEmailService.send).not.toHaveBeenCalled()
   })
 
-  describe('edge cases', () => {
-    it('should handle email with different cases', async () => {
-      const uppercaseEmail = mockSignupParams.email.toUpperCase()
-      const paramsWithUppercaseEmail = {
-        ...mockSignupParams,
-        email: uppercaseEmail
-      }
-
-      const result = await signUpWithEmail(
-        paramsWithUppercaseEmail,
-        mockDeviceInfo
-      )
-
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(uppercaseEmail)
-      expect(mockUserRepo.create).toHaveBeenCalledWith(
-        {
-          firstName: mockSignupParams.firstName,
-          lastName: mockSignupParams.lastName,
-          email: uppercaseEmail,
-          status: UserStatus.New
-        },
-        expect.anything()
-      )
-      const expectedUser = mockNewUser
-      expect(result.data.user).toEqual(expectedUser)
+  it('throws and rolls back transaction when user creation fails', async () => {
+    mockUserRepo.create.mockImplementation(async () => {
+      throw new Error('Database connection failed')
     })
 
-    it('should handle users with minimal names', async () => {
-      const paramsWithShortNames = {
-        ...mockSignupParams,
+    const error = await signUpWithEmail(mockSignupParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
+
+    expect(error).toMatchObject({ message: 'Database connection failed' })
+
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
+      mockSignupParams.email
+    )
+    expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
+    expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
+    expect(mockAuthRepo.create).not.toHaveBeenCalled()
+    expect(mockTokenRepo.issue).not.toHaveBeenCalled()
+
+    expect(mockEmailService.send).not.toHaveBeenCalled()
+  })
+
+  it('throws and rolls back transaction when auth creation fails', async () => {
+    mockAuthRepo.create.mockImplementation(async () => {
+      throw new Error('Auth table unavailable')
+    })
+
+    const error = await signUpWithEmail(mockSignupParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
+
+    expect(error).toMatchObject({ message: 'Auth table unavailable' })
+
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
+      mockSignupParams.email
+    )
+    expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
+    expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
+    expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
+    expect(mockTokenRepo.issue).not.toHaveBeenCalled()
+
+    expect(mockEmailService.send).not.toHaveBeenCalled()
+  })
+
+  it('throws and rolls back transaction when token replacement fails', async () => {
+    mockTokenRepo.issue.mockImplementation(async () => {
+      throw new Error('Token replacement failed')
+    })
+
+    const error = await signUpWithEmail(mockSignupParams, mockDeviceInfo).catch(
+      (error: unknown) => error
+    )
+
+    expect(error).toMatchObject({ message: 'Token replacement failed' })
+
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
+      mockSignupParams.email
+    )
+    expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
+    expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
+    expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
+    expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
+
+    expect(mockEmailService.send).not.toHaveBeenCalled()
+  })
+
+  it('keeps email case when creating user', async () => {
+    const uppercaseEmail = mockSignupParams.email.toUpperCase()
+    const paramsWithUppercaseEmail = {
+      ...mockSignupParams,
+      email: uppercaseEmail
+    }
+
+    const result = await signUpWithEmail(
+      paramsWithUppercaseEmail,
+      mockDeviceInfo
+    )
+
+    expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(uppercaseEmail)
+    expect(mockUserRepo.create).toHaveBeenCalledWith(
+      {
+        nickname: mockSignupParams.firstName,
+        firstName: mockSignupParams.firstName,
+        lastName: mockSignupParams.lastName,
+        email: uppercaseEmail,
+        status: UserStatus.New
+      },
+      expect.anything()
+    )
+    expect(result.data.user).toEqual(mockNewUser)
+  })
+
+  it('creates user with minimal names', async () => {
+    const paramsWithShortNames = {
+      ...mockSignupParams,
+      firstName: 'Al',
+      lastName: 'Bo'
+    }
+
+    const userWithShortNames = {
+      ...mockNewUser,
+      firstName: 'Al',
+      lastName: 'Bo'
+    }
+    mockUserRepo.create.mockImplementation(async () => userWithShortNames)
+
+    await signUpWithEmail(paramsWithShortNames, mockDeviceInfo)
+
+    expect(mockUserRepo.create).toHaveBeenCalledWith(
+      {
+        nickname: mockSignupParams.nickname,
         firstName: 'Al',
-        lastName: 'Bo'
-      }
+        lastName: 'Bo',
+        email: mockSignupParams.email,
+        status: UserStatus.New
+      },
+      expect.anything()
+    )
 
-      const userWithShortNames = {
-        ...mockNewUser,
-        firstName: 'Al',
-        lastName: 'Bo'
-      }
-      mockUserRepo.create.mockImplementation(async () => userWithShortNames)
+    expect(mockEmailService.send).toHaveBeenCalledWith(
+      expect.any(VerificationEmailMessageBuilder)
+    )
+  })
 
-      await signUpWithEmail(paramsWithShortNames, mockDeviceInfo)
+  it('returns user with default User role', async () => {
+    const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
 
-      expect(mockUserRepo.create).toHaveBeenCalledWith(
-        {
-          firstName: 'Al',
-          lastName: 'Bo',
-          email: mockSignupParams.email,
-          status: UserStatus.New
-        },
-        expect.anything()
-      )
+    expect(result.data.user).toEqual(mockNewUser)
+    expect(result.data.user.role).toBe(Role.User)
+  })
 
-      expect(mockEmailService.send).toHaveBeenCalledWith(
-        expect.any(VerificationEmailMessageBuilder)
-      )
-    })
+  it('stores a hash of complex passwords', async () => {
+    const complexPassword = 'VeryComplex@Password123!#$'
+    const paramsWithComplexPassword = {
+      ...mockSignupParams,
+      password: complexPassword
+    }
 
-    it('should return user with default User role', async () => {
-      const result = await signUpWithEmail(mockSignupParams, mockDeviceInfo)
+    await signUpWithEmail(paramsWithComplexPassword, mockDeviceInfo)
 
-      expect(result.data.user).toEqual(mockNewUser)
-      expect(result.data.user.role).toBe(Role.User)
-    })
+    expect(
+      comparePasswordHashes(complexPassword, getStoredPasswordHash())
+    ).resolves.toBe(true)
+  })
 
-    it('should handle complex passwords', async () => {
-      const complexPassword = 'VeryComplex@Password123!#$'
-      const paramsWithComplexPassword = {
-        ...mockSignupParams,
-        password: complexPassword
-      }
+  it('creates user with long names', async () => {
+    const longFirstName = 'A'.repeat(50)
+    const longLastName = 'B'.repeat(50)
+    const paramsWithLongNames = {
+      ...mockSignupParams,
+      firstName: longFirstName,
+      lastName: longLastName
+    }
 
-      await signUpWithEmail(paramsWithComplexPassword, mockDeviceInfo)
+    await signUpWithEmail(paramsWithLongNames, mockDeviceInfo)
 
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockAuthRepo.create).toHaveBeenCalledWith(
-        {
-          userId: mockNewUser.id,
-          provider: AuthProvider.Local,
-          identifier: mockSignupParams.email,
-          passwordHash: mockHashedPassword
-        },
-        expect.anything()
-      )
-    })
-
-    it('should handle users with long names', async () => {
-      const longFirstName = 'A'.repeat(50)
-      const longLastName = 'B'.repeat(50)
-      const paramsWithLongNames = {
-        ...mockSignupParams,
+    expect(mockUserRepo.create).toHaveBeenCalledWith(
+      {
+        nickname: mockSignupParams.nickname,
         firstName: longFirstName,
-        lastName: longLastName
-      }
-
-      await signUpWithEmail(paramsWithLongNames, mockDeviceInfo)
-
-      expect(mockUserRepo.create).toHaveBeenCalledWith(
-        {
-          firstName: longFirstName,
-          lastName: longLastName,
-          email: mockSignupParams.email,
-          status: UserStatus.New
-        },
-        expect.anything()
-      )
-    })
-  })
-
-  describe('when password hashing fails', () => {
-    it('should throw the cipher error and not proceed with transaction', async () => {
-      mockHashPassword.mockImplementation(async () => {
-        throw new Error('Password hashing failed')
-      })
-
-      try {
-        await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-        expect(true).toBe(false) // should not reach here
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Password hashing failed')
-      }
-
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockTransaction.transaction).not.toHaveBeenCalled()
-      expect(mockUserRepo.create).not.toHaveBeenCalled()
-      expect(mockAuthRepo.create).not.toHaveBeenCalled()
-      expect(mockTokenRepo.issue).not.toHaveBeenCalled()
-
-      expect(mockEmailService.send).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('when token replacement fails', () => {
-    it('should throw the error and rollback transaction', async () => {
-      mockTokenRepo.issue.mockImplementation(async () => {
-        throw new Error('Token replacement failed')
-      })
-
-      try {
-        await signUpWithEmail(mockSignupParams, mockDeviceInfo)
-        expect(true).toBe(false)
-      } catch (error) {
-        expect(error).toBeInstanceOf(Error)
-        expect((error as Error).message).toBe('Token replacement failed')
-      }
-
-      expect(mockUserRepo.findByEmail).toHaveBeenCalledWith(
-        mockSignupParams.email
-      )
-      expect(mockTransaction.transaction).toHaveBeenCalledTimes(1)
-      expect(mockUserRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockAuthRepo.create).toHaveBeenCalledTimes(1)
-      expect(mockTokenRepo.issue).toHaveBeenCalledTimes(1)
-
-      expect(mockEmailService.send).not.toHaveBeenCalled()
-    })
+        lastName: longLastName,
+        email: mockSignupParams.email,
+        status: UserStatus.New
+      },
+      expect.anything()
+    )
   })
 })

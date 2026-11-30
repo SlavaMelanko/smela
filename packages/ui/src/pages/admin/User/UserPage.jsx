@@ -1,4 +1,3 @@
-import { BackButton } from '@ui/components/buttons'
 import { PageContent } from '@ui/components/PageContent'
 import { UserPageHeader } from '@ui/components/PageHeader'
 import {
@@ -33,7 +32,8 @@ export const UserPage = () => {
     error,
     refetch
   } = useUser(id, {
-    initialData: state?.user ? { user: state.user } : undefined
+    initialData: state?.user ? { user: state.user } : undefined,
+    initialDataUpdatedAt: 0
   })
 
   const canViewTeams = can('view:teams')
@@ -56,9 +56,6 @@ export const UserPage = () => {
 
   return (
     <PageContent>
-      <div className='flex'>
-        <BackButton />
-      </div>
       <UserPageHeader user={user} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsLine tabs={getUserTabs(hasUserMembership, canManageTeams, t)} />

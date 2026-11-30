@@ -26,6 +26,22 @@ export const teamKeys = {
   ]
 }
 
+const patchTeam = (team, teamId, changes) =>
+  team?.id === teamId ? { ...team, ...changes } : team
+
+// Syncs /me cache, which holds the team as active and in the switcher list
+const patchCachedTeam = (cached, teamId, changes) => {
+  if (!cached || !changes) {
+    return cached
+  }
+
+  return {
+    ...cached,
+    team: patchTeam(cached.team, teamId, changes),
+    teams: cached.teams?.map(team => patchTeam(team, teamId, changes))
+  }
+}
+
 // Admin: always fresh — browsing multiple teams in real time.
 const teamQueryOptions = {
   staleTime: 0,
@@ -101,6 +117,40 @@ export const useCreateTeam = () => {
   })
 }
 
+export const useCreateUserTeam = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: data => teamApi.createUserTeam(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: authKeys.user() })
+    }
+  })
+}
+
+// Switching, accepting and declining all return the user's fresh team state
+const useUserTeamsMutation = mutationFn => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn,
+    onSuccess: ({ team, teams, invites }) => {
+      queryClient.setQueryData(
+        authKeys.user(),
+        cached => cached && { ...cached, team, teams, invites }
+      )
+    }
+  })
+}
+
+export const useSwitchTeam = () => useUserTeamsMutation(teamApi.switchTeam)
+
+export const useAcceptTeamInvite = () =>
+  useUserTeamsMutation(teamApi.acceptInvite)
+
+export const useDeclineTeamInvite = () =>
+  useUserTeamsMutation(teamApi.declineInvite)
+
 export const useTeam = (id, options = {}) => {
   return useQuery({
     queryKey: teamKeys.team(id),
@@ -123,13 +173,9 @@ export const useUpdateTeam = teamId => {
         exact: true
       })
 
-      queryClient.setQueryData(authKeys.user(), old => {
-        if (!old?.team) {
-          return old
-        }
-
-        return { ...old, team: { ...old.team, name: data.team.name } }
-      })
+      queryClient.setQueryData(authKeys.user(), cached =>
+        patchCachedTeam(cached, teamId, { name: data.team.name })
+      )
     }
   })
 }
@@ -203,20 +249,12 @@ export const useUpdateTeamMember = (teamId, memberId, selfId) => {
       // Sync /me cache to avoid a full refetch and UI blink
       if (memberId === selfId) {
         queryClient.setQueryData(authKeys.user(), cached => {
-          if (!cached) {
-            return cached
-          }
+          const withUser =
+            cached && variables.member
+              ? { ...cached, user: { ...cached.user, ...variables.member } }
+              : cached
 
-          return {
-            ...cached,
-            ...(variables.member && {
-              user: { ...cached.user, ...variables.member }
-            }),
-            ...(variables.membership &&
-              cached.team && {
-                team: { ...cached.team, ...variables.membership }
-              })
-          }
+          return patchCachedTeam(withUser, teamId, variables.membership)
         })
       }
     }
@@ -334,6 +372,20 @@ export const useRemoveMember = teamId => {
         queryKey: teamKeys.team(teamId),
         exact: true
       })
+    }
+  })
+}
+
+// Leaving removes the active team, so /me must refetch to pick the next one
+export const useLeaveUserTeam = (teamId, memberId) => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => teamApi.deleteMember(teamId, memberId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: authKeys.user() })
+      // Drop the left team's details and members, so rejoining starts fresh
+      queryClient.removeQueries({ queryKey: teamKeys.team(teamId) })
     }
   })
 }

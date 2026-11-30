@@ -1,6 +1,7 @@
-export { EmailService, emailService } from './email-service'
+export { emailService } from './email-service'
 
 export {
+  buildAppUrl,
   buildInviteUrl,
   buildResetPasswordUrl,
   buildVerificationUrl

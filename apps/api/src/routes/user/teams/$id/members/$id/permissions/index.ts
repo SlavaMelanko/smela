@@ -2,12 +2,8 @@ import { Hono } from 'hono'
 
 import type { AppContext } from '@/context'
 
-import {
-  requirePermission,
-  requireTeamAccess,
-  validateBody,
-  validateParams
-} from '@/middleware'
+import { AppError, ErrorCode } from '@/errors'
+import { requireTeamAccess, validateBody, validateParams } from '@/middleware'
 import { HttpStatus } from '@/net/http'
 import { Permission } from '@/types'
 import {
@@ -25,12 +21,11 @@ export const teamMemberPermissionsRoute = new Hono<AppContext>()
 teamMemberPermissionsRoute.get(
   '/',
   validateParams(memberPermissionsParamsSchema),
-  requirePermission(Permission.ViewTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ViewTeams),
   async c => {
-    const { memberId } = c.req.valid('param')
+    const { membershipId } = c.get('targetMember')!
 
-    const result = await getTeamMemberPermissions(memberId)
+    const result = await getTeamMemberPermissions(membershipId)
 
     return c.json(result, HttpStatus.OK)
   }
@@ -40,13 +35,24 @@ teamMemberPermissionsRoute.patch(
   '/',
   validateParams(memberPermissionsParamsSchema),
   validateBody(updateMemberPermissionsBodySchema),
-  requirePermission(Permission.ManageTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ManageTeams),
   async c => {
-    const { memberId } = c.req.valid('param')
+    const { id: currentUserId, role } = c.get('user')
+    const team = c.get('team')!
+    const targetMember = c.get('targetMember')!
     const { permissions } = c.req.valid('json')
 
-    const result = await updateTeamMemberPermissions(memberId, permissions)
+    // Compare the DB-resolved ID so the guard holds even if param normalization changes
+    if (targetMember.id === currentUserId) {
+      throw new AppError(ErrorCode.Forbidden, 'Cannot edit own permissions')
+    }
+
+    const result = await updateTeamMemberPermissions(
+      team,
+      targetMember,
+      role,
+      permissions
+    )
 
     return c.json(result, HttpStatus.OK)
   }

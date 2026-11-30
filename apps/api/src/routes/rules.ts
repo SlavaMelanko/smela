@@ -5,6 +5,7 @@ import {
   EmailConstraint,
   isHttpsUrl,
   NameConstraint,
+  NicknameConstraint,
   PasswordConstraint,
   PositionConstraint,
   SvgConstraint,
@@ -13,10 +14,45 @@ import {
 import { z } from 'zod'
 
 import type { SupportedLocale, Theme } from '@/services/email'
+import type { PermissionsInput, Resource } from '@/types'
 
 import { TOKEN_LENGTH } from '@/security/token'
 import { EmailSenderType } from '@/services/email'
-import { Resource, Role, UserStatus } from '@/types'
+import {
+  getAdminBasePermissions,
+  getMemberFullPermissions,
+  Role,
+  UserStatus
+} from '@/types'
+
+const resourcePermissions = z
+  .object({
+    view: z
+      .boolean()
+      .nullish()
+      .transform(v => v ?? false),
+    manage: z
+      .boolean()
+      .nullish()
+      .transform(v => v ?? false)
+  })
+  .optional()
+
+// Accepts only the resources present in the given preset
+const buildPermissionsSchema = (preset: PermissionsInput) =>
+  z
+    .object(
+      Object.fromEntries(
+        Object.keys(preset).map(r => [r, resourcePermissions])
+      ) as Record<Resource, typeof resourcePermissions>
+    )
+    .strict()
+    .refine(data => Object.values(data).some(v => v !== undefined), {
+      message: 'At least one resource must be specified'
+    })
+
+// Postgres returns UUIDs in lowercase, so a lowercase input compares equal to stored IDs
+const uuid = z.uuid().transform(id => id.toLowerCase())
 
 const normalizeEmail = (email: string): string => email.trim().toLowerCase()
 
@@ -43,7 +79,7 @@ const httpsUrl = z
 
 export const rules = {
   user: {
-    id: z.uuid(),
+    id: uuid,
 
     email,
 
@@ -56,26 +92,14 @@ export const rules = {
           'Minimum eight characters, at least one letter, one number and one special character'
       }),
 
-    // Required for signup, add .optional() for updates
-    firstName: z
+    nickname: z
       .string()
       .trim()
-      .min(NameConstraint.MIN_LENGTH)
-      .max(NameConstraint.MAX_LENGTH),
-
-    // Normalizes null/'' → "", valid string → trimmed
-    // undefined means "don't touch the field"
-    lastName: z.preprocess(
-      val => (val === null || val === '' ? '' : val),
-      z.union([
-        z.literal(''),
-        z
-          .string()
-          .trim()
-          .min(NameConstraint.MIN_LENGTH)
-          .max(NameConstraint.MAX_LENGTH)
-      ])
-    ),
+      .min(NicknameConstraint.MIN_LENGTH)
+      .max(NicknameConstraint.MAX_LENGTH),
+    // Required by default: consumers add .optional() to allow omitting
+    // and .nullish() to also allow clearing
+    name: displayName,
 
     role: z.enum(Role),
     status: z.enum(UserStatus)
@@ -110,7 +134,7 @@ export const rules = {
   },
 
   team: {
-    id: z.uuid(),
+    id: uuid,
     name: displayName,
     website: httpsUrl,
     description,
@@ -126,7 +150,7 @@ export const rules = {
   },
 
   socialLink: {
-    id: z.uuid(),
+    id: uuid,
     name: displayName,
     url: httpsUrl,
     svg: z
@@ -150,30 +174,9 @@ export const rules = {
       .pipe(z.array(z.enum(Role)))
   },
 
-  permissions: (() => {
-    const resourcePermissions = z
-      .object({
-        view: z
-          .boolean()
-          .nullish()
-          .transform(v => v ?? false),
-        manage: z
-          .boolean()
-          .nullish()
-          .transform(v => v ?? false)
-      })
-      .optional()
-
-    type ResourcePermissions = typeof resourcePermissions
-
-    return z
-      .object(
-        Object.fromEntries(
-          Object.values(Resource).map(r => [r, resourcePermissions])
-        ) as Record<Resource, ResourcePermissions>
-      )
-      .refine(data => Object.values(data).some(v => v !== undefined), {
-        message: 'At least one resource must be specified'
-      })
-  })()
+  // Each schema rejects resources its holder can't have, e.g. dashboard on a team membership
+  permissions: {
+    admin: buildPermissionsSchema(getAdminBasePermissions()),
+    member: buildPermissionsSchema(getMemberFullPermissions())
+  }
 }

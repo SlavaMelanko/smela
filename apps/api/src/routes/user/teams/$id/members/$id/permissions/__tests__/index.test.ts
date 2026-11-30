@@ -2,14 +2,20 @@ import type { Hono } from 'hono'
 
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
+import type { TeamWithMemberCount } from '@/data'
+
 import {
+  buildTeam,
+  createTeamAccessRepoMock,
   createTestApp,
   get,
   ModuleMocker,
   patch,
+  TEST_TEAM_ID,
   testUuids,
   withClaims
 } from '@/__tests__'
+import { AppError, ErrorCode } from '@/errors'
 import { HttpStatus } from '@/net/http'
 import { Permission, Role } from '@/types'
 
@@ -18,41 +24,39 @@ import { teamsRoute } from '../../../../..'
 describe('user /teams/:teamId/members/:memberId/permissions', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
-  // Local team id because testUuids.TEAM_1 fails z.uuid() (invalid variant nibble)
-  const TEAM_ID = '00000000-0000-4000-a0c0-000000000001'
-  const PERMISSIONS_URL = `/api/v1/user/verified/teams/${TEAM_ID}/members/${testUuids.USER_2}/permissions`
+  const PERMISSIONS_URL = `/api/v1/user/verified/teams/${TEST_TEAM_ID}/members/${testUuids.USER_2}/permissions`
 
   let app: Hono
 
-  let mockTeam: { id: string; name: string }
+  let mockTeam: TeamWithMemberCount
   let mockTeamRepo: any
+  let mockTeamPermissions: any
 
   let mockPermissions: any
   let mockGetTeamMemberPermissions: any
   let mockUpdateTeamMemberPermissions: any
 
-  const buildApp = (permissions: string[]) =>
+  // Team permissions come from the membership, not the claims
+  const buildApp = () =>
     createTestApp('/api/v1/user/verified', teamsRoute, [
-      withClaims({
-        id: testUuids.USER_1,
-        role: Role.User,
-        permissions
-      })
+      withClaims({ id: testUuids.USER_1, role: Role.User, permissions: [] })
     ])
 
   beforeEach(async () => {
-    mockTeam = { id: TEAM_ID, name: 'Engineering' }
-    mockTeamRepo = {
-      find: mock(async () => mockTeam),
-      findMember: mock(async (_teamId: string, memberId: string) => ({
-        id: memberId,
-        firstName: 'Alice',
-        email: 'alice@example.com'
-      }))
-    }
+    mockTeam = buildTeam()
+    mockTeamRepo = createTeamAccessRepoMock(mockTeam)
 
     await moduleMocker.mock('@/data', () => ({
       teamRepo: mockTeamRepo
+    }))
+
+    mockTeamPermissions = mock(async (): Promise<Permission[]> => [
+      Permission.ViewTeams,
+      Permission.ManageTeams
+    ])
+
+    await moduleMocker.mock('@/use-cases/resolve-permissions', () => ({
+      resolveMembershipPermissionList: mockTeamPermissions
     }))
 
     mockPermissions = {
@@ -71,7 +75,7 @@ describe('user /teams/:teamId/members/:memberId/permissions', () => {
       updateTeamMemberPermissions: mockUpdateTeamMemberPermissions
     }))
 
-    app = buildApp([Permission.ViewTeams, Permission.ManageTeams])
+    app = buildApp()
   })
 
   afterEach(async () => {
@@ -79,38 +83,38 @@ describe('user /teams/:teamId/members/:memberId/permissions', () => {
   })
 
   describe('GET /teams/:teamId/members/:memberId/permissions', () => {
-    it('should return member permissions with OK status', async () => {
+    it('returns member permissions with OK status', async () => {
       const res = await get(app, PERMISSIONS_URL)
 
       expect(res.status).toBe(HttpStatus.OK)
       expect(mockGetTeamMemberPermissions).toHaveBeenCalledWith(
-        testUuids.USER_2
+        testUuids.MEMBERSHIP_1
       )
 
       const data = await res.json()
       expect(data.permissions).toEqual(mockPermissions)
     })
 
-    it('should reject invalid member id', async () => {
+    it('rejects invalid member id', async () => {
       const res = await get(
         app,
-        `/api/v1/user/verified/teams/${TEAM_ID}/members/not-a-uuid/permissions`
+        `/api/v1/user/verified/teams/${TEST_TEAM_ID}/members/not-a-uuid/permissions`
       )
 
       expect(res.status).toBe(HttpStatus.BAD_REQUEST)
       expect(mockGetTeamMemberPermissions).not.toHaveBeenCalled()
     })
 
-    it('should return 403 when claims lack view permission', async () => {
-      const noPermissionApp = buildApp([])
+    it('returns 403 when membership lacks view permission', async () => {
+      mockTeamPermissions.mockImplementation(async () => [])
 
-      const res = await get(noPermissionApp, PERMISSIONS_URL)
+      const res = await get(app, PERMISSIONS_URL)
 
       expect(res.status).toBe(HttpStatus.FORBIDDEN)
       expect(mockGetTeamMemberPermissions).not.toHaveBeenCalled()
     })
 
-    it('should return error status when use case throws', async () => {
+    it('returns error status when use case throws', async () => {
       mockGetTeamMemberPermissions.mockImplementation(async () => {
         throw new Error('Member not found')
       })
@@ -124,12 +128,14 @@ describe('user /teams/:teamId/members/:memberId/permissions', () => {
   describe('PATCH /teams/:teamId/members/:memberId/permissions', () => {
     const body = { permissions: { teams: { view: true } } }
 
-    it('should update member permissions and return OK status', async () => {
+    it('updates member permissions and return OK status', async () => {
       const res = await patch(app, PERMISSIONS_URL, body)
 
       expect(res.status).toBe(HttpStatus.OK)
       expect(mockUpdateTeamMemberPermissions).toHaveBeenCalledWith(
-        testUuids.USER_2,
+        mockTeam,
+        expect.objectContaining({ id: testUuids.USER_2 }),
+        Role.User,
         { teams: { view: true, manage: false } }
       )
 
@@ -137,23 +143,50 @@ describe('user /teams/:teamId/members/:memberId/permissions', () => {
       expect(data.permissions).toEqual(mockPermissions)
     })
 
-    it('should reject empty permissions object', async () => {
+    it('rejects empty permissions object', async () => {
       const res = await patch(app, PERMISSIONS_URL, { permissions: {} })
 
       expect(res.status).toBe(HttpStatus.BAD_REQUEST)
       expect(mockUpdateTeamMemberPermissions).not.toHaveBeenCalled()
     })
 
-    it('should return 403 when claims lack manage permission', async () => {
-      const viewOnlyApp = buildApp([Permission.ViewTeams])
+    it.each([testUuids.USER_1, testUuids.USER_1.toUpperCase()])(
+      'returns 403 when member edits own permissions using %s',
+      async memberId => {
+        const res = await patch(
+          app,
+          `/api/v1/user/verified/teams/${TEST_TEAM_ID}/members/${memberId}/permissions`,
+          body
+        )
 
-      const res = await patch(viewOnlyApp, PERMISSIONS_URL, body)
+        expect(res.status).toBe(HttpStatus.FORBIDDEN)
+        expect(mockUpdateTeamMemberPermissions).not.toHaveBeenCalled()
+      }
+    )
+
+    it('returns 403 when the use case rejects editing the creator', async () => {
+      mockUpdateTeamMemberPermissions.mockImplementation(async () => {
+        throw new AppError(
+          ErrorCode.Forbidden,
+          'Cannot edit the team creator permissions'
+        )
+      })
+
+      const res = await patch(app, PERMISSIONS_URL, body)
+
+      expect(res.status).toBe(HttpStatus.FORBIDDEN)
+    })
+
+    it('returns 403 when membership lacks manage permission', async () => {
+      mockTeamPermissions.mockImplementation(async () => [Permission.ViewTeams])
+
+      const res = await patch(app, PERMISSIONS_URL, body)
 
       expect(res.status).toBe(HttpStatus.FORBIDDEN)
       expect(mockUpdateTeamMemberPermissions).not.toHaveBeenCalled()
     })
 
-    it('should return error status when use case throws', async () => {
+    it('returns error status when use case throws', async () => {
       mockUpdateTeamMemberPermissions.mockImplementation(async () => {
         throw new Error('Member not found')
       })

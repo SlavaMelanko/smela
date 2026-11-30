@@ -8,7 +8,7 @@ import type { SearchParams, SearchResult, User } from './types'
 
 import { db } from '../../clients'
 import {
-  teamMembersTable,
+  membershipsTable,
   teamsTable,
   userRoleTable,
   usersTable
@@ -20,6 +20,7 @@ const selectUserBase = (executor: Database) =>
   executor
     .select({
       id: usersTable.id,
+      nickname: usersTable.nickname,
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
       email: usersTable.email,
@@ -37,6 +38,7 @@ const selectUserExtended = (executor: Database) => {
   return executor
     .select({
       id: usersTable.id,
+      nickname: usersTable.nickname,
       firstName: usersTable.firstName,
       lastName: usersTable.lastName,
       email: usersTable.email,
@@ -47,9 +49,9 @@ const selectUserExtended = (executor: Database) => {
       role: sql<Role>`COALESCE(${userRoleTable.role}, ${Role.User})`,
       team: sql<{ id: string; name: string } | null>`(
         SELECT JSON_BUILD_OBJECT('id', t.id, 'name', t.name)
-        FROM ${teamMembersTable} tm
-        JOIN ${teamsTable} t ON t.id = tm.team_id
-        WHERE tm.user_id = ${sql.raw('"users"."id"')}
+        FROM ${membershipsTable} m
+        JOIN ${teamsTable} t ON t.id = m.team_id
+        WHERE m.user_id = ${sql.raw('"users"."id"')}
         LIMIT 1
       )`
     })
@@ -124,7 +126,7 @@ const buildWhereConditions = ({ search, roles, statuses }: SearchParams) => {
   if (search && search.length > 0) {
     // Use concatenated expression to leverage GIN index (idx_users_search_trgm)
     conditions.push(
-      sql`(${usersTable.id}::text || ' ' || ${usersTable.firstName} || ' ' || COALESCE(${usersTable.lastName}, '') || ' ' || ${usersTable.email}) ILIKE ${`%${search}%`}`
+      sql`(${usersTable.id}::text || ' ' || ${usersTable.nickname} || ' ' || COALESCE(${usersTable.firstName}, '') || ' ' || COALESCE(${usersTable.lastName}, '') || ' ' || ${usersTable.email}) ILIKE ${`%${search}%`}`
     )
   }
 

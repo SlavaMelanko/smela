@@ -1,11 +1,8 @@
-// Keep in sync: @/errors/registry.ts (messages) and @/handlers/http-status-mapper.ts (HTTP status)
-enum ErrorCode {
-  AlreadyVerified = 'auth/already-verified',
+export enum ErrorCode {
   EmailAlreadyInUse = 'auth/email-already-in-use',
   Forbidden = 'auth/forbidden',
   InvalidCredentials = 'auth/invalid-credentials',
   InvalidPassword = 'auth/invalid-password',
-  SocialAuthOnly = 'auth/social-auth-only',
   Unauthorized = 'auth/unauthorized',
   GoogleEmailNotVerified = 'auth/google-email-not-verified',
   GoogleOAuthCancelled = 'auth/google-oauth-cancelled',
@@ -37,5 +34,3 @@ enum ErrorCode {
   ContentLengthMismatch = 'request/content-length-mismatch',
   BadRequest = 'request/bad'
 }
-
-export default ErrorCode

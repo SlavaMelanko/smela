@@ -83,7 +83,7 @@ export const TeamsPage = () => {
           createLabel={id => t(`table.teams.${id}`)}
         />
         {canManageTeams && (
-          <AddButton label={t('add')} onClick={openCreateTeamDialog} />
+          <AddButton label={t('team.add.cta')} onClick={openCreateTeamDialog} />
         )}
       </Toolbar>
 

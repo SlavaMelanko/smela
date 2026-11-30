@@ -1,18 +1,24 @@
 import { and, eq } from 'drizzle-orm'
 
 import { AppError, ErrorCode } from '@/errors'
+import { MembershipStatus } from '@/types'
 
 import type { Database } from '../../clients'
 import type {
+  CreateMembershipInput,
   CreateTeamInput,
-  CreateTeamMemberInput,
+  Membership,
   Team,
-  TeamMember,
   UpdateTeamInput
 } from './types'
 
 import { db } from '../../clients'
-import { teamMembersTable, teamsTable } from '../../schema'
+import {
+  membershipPermissionsTable,
+  membershipsTable,
+  teamsTable
+} from '../../schema'
+import { createPermissionLinks } from '../rbac'
 
 export const createTeam = async (
   input: CreateTeamInput,
@@ -49,14 +55,14 @@ export const updateTeam = async (
   return team
 }
 
-export const createTeamMember = async (
-  input: CreateTeamMemberInput,
+export const createMembership = async (
+  input: CreateMembershipInput,
   tx?: Database
-): Promise<TeamMember> => {
+): Promise<Membership> => {
   const executor = tx || db
 
   const [membership] = await executor
-    .insert(teamMembersTable)
+    .insert(membershipsTable)
     .values(input)
     .returning()
 
@@ -67,25 +73,25 @@ export const createTeamMember = async (
   return membership
 }
 
-export interface UpdateTeamMemberInput {
+export interface UpdateMembershipInput {
   position?: string | null
 }
 
-export const updateTeamMember = async (
+export const updateMembership = async (
   userId: string,
   teamId: string,
-  updates: UpdateTeamMemberInput,
+  updates: UpdateMembershipInput,
   tx?: Database
-): Promise<TeamMember> => {
+): Promise<Membership> => {
   const executor = tx || db
 
   const [membership] = await executor
-    .update(teamMembersTable)
+    .update(membershipsTable)
     .set(updates)
     .where(
       and(
-        eq(teamMembersTable.userId, userId),
-        eq(teamMembersTable.teamId, teamId)
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId)
       )
     )
     .returning()
@@ -97,7 +103,77 @@ export const updateTeamMember = async (
   return membership
 }
 
-export const deleteTeamMember = async (
+// Returns undefined when the user is not an active member of the team
+export const markMembershipLastActive = async (
+  userId: string,
+  teamId: string,
+  tx?: Database
+): Promise<Membership | undefined> => {
+  const executor = tx || db
+
+  const [membership] = await executor
+    .update(membershipsTable)
+    .set({ lastActiveAt: new Date() })
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId),
+        eq(membershipsTable.status, MembershipStatus.Active)
+      )
+    )
+    .returning()
+
+  return membership
+}
+
+// Accepting makes the team active. Returns undefined when there is no pending membership
+export const activateMembership = async (
+  userId: string,
+  teamId: string,
+  tx?: Database
+): Promise<Membership | undefined> => {
+  const executor = tx || db
+
+  const now = new Date()
+
+  const [membership] = await executor
+    .update(membershipsTable)
+    .set({ status: MembershipStatus.Active, joinedAt: now, lastActiveAt: now })
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId),
+        eq(membershipsTable.status, MembershipStatus.Pending)
+      )
+    )
+    .returning()
+
+  return membership
+}
+
+// Returns undefined when there is no pending membership
+export const deletePendingMembership = async (
+  userId: string,
+  teamId: string,
+  tx?: Database
+): Promise<Membership | undefined> => {
+  const executor = tx || db
+
+  const [membership] = await executor
+    .delete(membershipsTable)
+    .where(
+      and(
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId),
+        eq(membershipsTable.status, MembershipStatus.Pending)
+      )
+    )
+    .returning()
+
+  return membership
+}
+
+export const deleteMembership = async (
   userId: string,
   teamId: string,
   tx?: Database
@@ -105,11 +181,21 @@ export const deleteTeamMember = async (
   const executor = tx || db
 
   await executor
-    .delete(teamMembersTable)
+    .delete(membershipsTable)
     .where(
       and(
-        eq(teamMembersTable.userId, userId),
-        eq(teamMembersTable.teamId, teamId)
+        eq(membershipsTable.userId, userId),
+        eq(membershipsTable.teamId, teamId)
       )
     )
 }
+
+const membershipPermissionLinks = createPermissionLinks(
+  membershipPermissionsTable,
+  membershipPermissionsTable.membershipId,
+  (membershipId, permissionId) => ({ membershipId, permissionId })
+)
+
+export const grantInitialMembershipPermissions =
+  membershipPermissionLinks.grantInitial
+export const setMembershipPermissions = membershipPermissionLinks.set

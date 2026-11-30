@@ -3,17 +3,12 @@ import { Hono } from 'hono'
 import type { AppContext } from '@/context'
 
 import { AppError, ErrorCode } from '@/errors'
-import {
-  requirePermission,
-  requireSelfOrPermission,
-  requireTeamAccess,
-  validateBody,
-  validateParams
-} from '@/middleware'
+import { requireTeamAccess, validateBody, validateParams } from '@/middleware'
 import { HttpStatus } from '@/net/http'
-import { Permission } from '@/types'
+import { isAdmin, Permission } from '@/types'
 import {
   cancelMemberInvite,
+  getTeamMember,
   removeTeamMember,
   resendMemberInvite,
   updateTeamMember
@@ -29,12 +24,12 @@ teamsMemberByIdRoute.route('/permissions', teamMemberPermissionsRoute)
 teamsMemberByIdRoute.get(
   '/',
   validateParams(memberIdParamsSchema),
-  requirePermission(Permission.ViewTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ViewTeams),
   async c => {
     const targetMember = c.get('targetMember')!
+    const { role } = c.get('user')
 
-    return c.json({ member: targetMember }, HttpStatus.OK)
+    return c.json(getTeamMember(targetMember, role), HttpStatus.OK)
   }
 )
 
@@ -42,22 +37,28 @@ teamsMemberByIdRoute.patch(
   '/',
   validateParams(memberIdParamsSchema),
   validateBody(updateTeamMemberBodySchema),
-  requireSelfOrPermission(Permission.ManageTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ManageTeams, { allowSelf: true }),
   async c => {
     const { teamId, memberId } = c.req.valid('param')
     const body = c.req.valid('json')
-    const { id: currentUserId, permissions } = c.get('user')
+    const { id: currentUserId, role } = c.get('user')
 
     const isSelf = currentUserId === memberId
-    const canManage = permissions?.includes(Permission.ManageTeams) ?? false
+    const canManage =
+      c.get('teamPermissions')?.includes(Permission.ManageTeams) ?? false
 
     // Prevent self-updating users from changing membership fields (e.g. position)
     if (isSelf && !canManage && body.membership) {
       throw new AppError(ErrorCode.Forbidden)
     }
 
-    const result = await updateTeamMember(teamId, memberId, body)
+    // Member fields live on the global user row, so team managers must not touch them
+    const hasMemberChanges = Object.keys(body.member ?? {}).length > 0
+    if (hasMemberChanges && !isSelf && !isAdmin(role)) {
+      throw new AppError(ErrorCode.Forbidden)
+    }
+
+    const result = await updateTeamMember(teamId, memberId, body, role)
 
     return c.json(result, HttpStatus.OK)
   }
@@ -66,12 +67,14 @@ teamsMemberByIdRoute.patch(
 teamsMemberByIdRoute.delete(
   '/',
   validateParams(memberIdParamsSchema),
-  requirePermission(Permission.ManageTeams),
-  requireTeamAccess,
+  // Removing yourself means leaving the team, which any active member can do
+  requireTeamAccess(Permission.ManageTeams, { allowSelf: true }),
   async c => {
-    const { teamId, memberId } = c.req.valid('param')
+    const team = c.get('team')!
+    const targetMember = c.get('targetMember')!
+    const { role } = c.get('user')
 
-    const result = await removeTeamMember(teamId, memberId)
+    const result = await removeTeamMember(team, targetMember, role)
 
     return c.json(result, HttpStatus.OK)
   }
@@ -80,8 +83,7 @@ teamsMemberByIdRoute.delete(
 teamsMemberByIdRoute.post(
   '/resend-invite',
   validateParams(memberIdParamsSchema),
-  requirePermission(Permission.ManageTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ManageTeams),
   async c => {
     const team = c.get('team')!
     const targetMember = c.get('targetMember')!
@@ -96,12 +98,12 @@ teamsMemberByIdRoute.post(
 teamsMemberByIdRoute.post(
   '/cancel-invite',
   validateParams(memberIdParamsSchema),
-  requirePermission(Permission.ManageTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ManageTeams),
   async c => {
+    const { teamId } = c.req.valid('param')
     const targetMember = c.get('targetMember')!
 
-    const result = await cancelMemberInvite(targetMember)
+    const result = await cancelMemberInvite(teamId, targetMember)
 
     return c.json(result, HttpStatus.OK)
   }

@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
-import type { SearchResult, User } from '@/data'
+import type { Inviter, rbacRepo, SearchResult, User, userRepo } from '@/data'
 
 import { ModuleMocker, testUuids } from '@/__tests__'
-import AppError from '@/errors/app-error'
-import ErrorCode from '@/errors/codes'
+import { AppError, ErrorCode } from '@/errors'
 import { Role, UserStatus } from '@/types'
 
-import { getAdmin, getAdmins } from '..'
+import { getAdmin, getAdmins, updateAdmin } from '..'
 
 describe('getAdmins', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
@@ -15,14 +14,15 @@ describe('getAdmins', () => {
   const DEFAULT_PAGINATION = { page: 1, limit: 25 }
 
   let mockSearchResult: SearchResult
-  let mockUserRepoSearch: any
-  let mockFindInvites: any
+  let mockUserRepo: any
+  let mockRbacRepo: any
 
   beforeEach(async () => {
     mockSearchResult = {
       users: [
         {
           id: testUuids.ADMIN_1,
+          nickname: 'Admin',
           firstName: 'Admin',
           lastName: 'User',
           email: 'admin@example.com',
@@ -35,12 +35,16 @@ describe('getAdmins', () => {
       pagination: { page: 1, limit: 25, total: 1, totalPages: 1 }
     }
 
-    mockUserRepoSearch = mock(async () => mockSearchResult)
-    mockFindInvites = mock(async () => new Map())
+    mockUserRepo = {
+      search: mock(async () => mockSearchResult)
+    } satisfies Partial<typeof userRepo>
+    mockRbacRepo = {
+      findInviters: mock(async () => new Map<string, Inviter>())
+    } satisfies Partial<typeof rbacRepo>
 
     await moduleMocker.mock('@/data', () => ({
-      userRepo: { search: mockUserRepoSearch },
-      rbacRepo: { findInviters: mockFindInvites }
+      userRepo: mockUserRepo,
+      rbacRepo: mockRbacRepo
     }))
   })
 
@@ -48,16 +52,16 @@ describe('getAdmins', () => {
     await moduleMocker.clear()
   })
 
-  it('should always search with Admin role only', async () => {
+  it('always searches with Admin role only', async () => {
     await getAdmins({ roles: [Role.User] }, DEFAULT_PAGINATION)
 
-    expect(mockUserRepoSearch).toHaveBeenCalledWith(
+    expect(mockUserRepo.search).toHaveBeenCalledWith(
       { roles: [Role.Admin] },
       DEFAULT_PAGINATION
     )
   })
 
-  it('should return admins and pagination data', async () => {
+  it('returns admins and pagination data', async () => {
     const result = await getAdmins({ roles: [] }, DEFAULT_PAGINATION)
 
     expect(result).toEqual({
@@ -68,31 +72,32 @@ describe('getAdmins', () => {
     })
   })
 
-  it('should preserve statuses in search params', async () => {
+  it('preserves statuses in search params', async () => {
     await getAdmins(
       { roles: [], statuses: [UserStatus.Active] },
       DEFAULT_PAGINATION
     )
 
-    expect(mockUserRepoSearch).toHaveBeenCalledWith(
+    expect(mockUserRepo.search).toHaveBeenCalledWith(
       { roles: [Role.Admin], statuses: [UserStatus.Active] },
       DEFAULT_PAGINATION
     )
   })
 
-  it('should include invite info when available', async () => {
+  it('includes invite info when available', async () => {
     const inviteInfo = {
       id: testUuids.OWNER_1,
+      nickname: 'Owner',
       firstName: 'Owner',
       lastName: 'User'
     }
-    mockFindInvites.mockImplementation(
+    mockRbacRepo.findInviters.mockImplementation(
       async () => new Map([[testUuids.ADMIN_1, inviteInfo]])
     )
 
     const result = await getAdmins({ roles: [] }, DEFAULT_PAGINATION)
 
-    expect(mockFindInvites).toHaveBeenCalledWith([testUuids.ADMIN_1])
+    expect(mockRbacRepo.findInviters).toHaveBeenCalledWith([testUuids.ADMIN_1])
     expect(result.data.admins[0].inviter).toEqual(inviteInfo)
   })
 })
@@ -101,12 +106,13 @@ describe('getAdmin', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   let mockAdmin: User
-  let mockFindByIdExtended: any
-  let mockFindInvites: any
+  let mockUserRepo: any
+  let mockRbacRepo: any
 
   beforeEach(async () => {
     mockAdmin = {
       id: testUuids.ADMIN_1,
+      nickname: 'Admin',
       firstName: 'Admin',
       lastName: 'User',
       email: 'admin@example.com',
@@ -116,12 +122,16 @@ describe('getAdmin', () => {
       updatedAt: new Date('2024-01-01')
     }
 
-    mockFindByIdExtended = mock(async () => mockAdmin)
-    mockFindInvites = mock(async () => new Map())
+    mockUserRepo = {
+      findByIdExtended: mock(async (): Promise<User | undefined> => mockAdmin)
+    } satisfies Partial<typeof userRepo>
+    mockRbacRepo = {
+      findInviters: mock(async () => new Map<string, Inviter>())
+    } satisfies Partial<typeof rbacRepo>
 
     await moduleMocker.mock('@/data', () => ({
-      userRepo: { findByIdExtended: mockFindByIdExtended },
-      rbacRepo: { findInviters: mockFindInvites }
+      userRepo: mockUserRepo,
+      rbacRepo: mockRbacRepo
     }))
   })
 
@@ -129,31 +139,34 @@ describe('getAdmin', () => {
     await moduleMocker.clear()
   })
 
-  it('should return admin when found', async () => {
+  it('returns admin when found', async () => {
     const result = await getAdmin(testUuids.ADMIN_1)
 
-    expect(mockFindByIdExtended).toHaveBeenCalledWith(testUuids.ADMIN_1)
+    expect(mockUserRepo.findByIdExtended).toHaveBeenCalledWith(
+      testUuids.ADMIN_1
+    )
     expect(result).toEqual({ admin: { ...mockAdmin, inviter: undefined } })
   })
 
-  it('should include invite info when available', async () => {
+  it('includes invite info when available', async () => {
     const inviteInfo = {
       id: testUuids.OWNER_1,
+      nickname: 'Owner',
       firstName: 'Owner',
       lastName: 'User'
     }
-    mockFindInvites.mockImplementation(
+    mockRbacRepo.findInviters.mockImplementation(
       async () => new Map([[testUuids.ADMIN_1, inviteInfo]])
     )
 
     const result = await getAdmin(testUuids.ADMIN_1)
 
-    expect(mockFindInvites).toHaveBeenCalledWith([testUuids.ADMIN_1])
+    expect(mockRbacRepo.findInviters).toHaveBeenCalledWith([testUuids.ADMIN_1])
     expect(result.admin.inviter).toEqual(inviteInfo)
   })
 
-  it('should throw NotFound error when admin does not exist', async () => {
-    mockFindByIdExtended.mockImplementation(async () => undefined)
+  it('throws NotFound when admin is missing', async () => {
+    mockUserRepo.findByIdExtended.mockImplementation(async () => undefined)
 
     expect(getAdmin(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
     expect(getAdmin(testUuids.NON_EXISTENT)).rejects.toMatchObject({
@@ -162,8 +175,8 @@ describe('getAdmin', () => {
     })
   })
 
-  it('should throw NotFound error when user is not an Admin role', async () => {
-    mockFindByIdExtended.mockImplementation(async () => ({
+  it('throws NotFound when user is not Admin role', async () => {
+    mockUserRepo.findByIdExtended.mockImplementation(async () => ({
       ...mockAdmin,
       role: Role.User
     }))
@@ -175,8 +188,8 @@ describe('getAdmin', () => {
     })
   })
 
-  it('should throw NotFound error when user is Owner role', async () => {
-    mockFindByIdExtended.mockImplementation(async () => ({
+  it('throws NotFound when user is Owner role', async () => {
+    mockUserRepo.findByIdExtended.mockImplementation(async () => ({
       ...mockAdmin,
       role: Role.Owner
     }))
@@ -186,5 +199,62 @@ describe('getAdmin', () => {
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })
+  })
+})
+
+describe('updateAdmin', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  let mockAdmin: User
+  let mockUserRepo: any
+
+  beforeEach(async () => {
+    mockAdmin = {
+      id: testUuids.ADMIN_1,
+      nickname: 'Admin',
+      firstName: 'Admin',
+      lastName: 'User',
+      email: 'admin@example.com',
+      role: Role.Admin,
+      status: UserStatus.Active,
+      createdAt: new Date('2024-01-01'),
+      updatedAt: new Date('2024-01-01')
+    }
+
+    mockUserRepo = {
+      findById: mock(async (): Promise<User | undefined> => mockAdmin),
+      update: mock(async () => ({ ...mockAdmin, nickname: 'New' }))
+    } satisfies Partial<typeof userRepo>
+
+    await moduleMocker.mock('@/data', () => ({ userRepo: mockUserRepo }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('updates the admin and returns it', async () => {
+    const result = await updateAdmin(testUuids.ADMIN_1, { nickname: 'New' })
+
+    expect(mockUserRepo.update).toHaveBeenCalledWith(testUuids.ADMIN_1, {
+      nickname: 'New'
+    })
+    expect(result.admin.nickname).toBe('New')
+  })
+
+  it.each([
+    { kind: 'missing', user: undefined },
+    { kind: 'a regular user', user: { role: Role.User } }
+  ])('throws NotFound when target is $kind', async ({ user }) => {
+    mockUserRepo.findById.mockImplementation(
+      async () => user && { ...mockAdmin, ...user }
+    )
+
+    const error = await updateAdmin(testUuids.ADMIN_1, {
+      nickname: 'New'
+    }).catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ code: ErrorCode.NotFound })
+    expect(mockUserRepo.update).not.toHaveBeenCalled()
   })
 })

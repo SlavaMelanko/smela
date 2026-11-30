@@ -3,32 +3,45 @@ import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 
 import type { AppContext } from '@/context'
+import type { TeamMemberDetails } from '@/data'
+import type { Permission } from '@/types'
 
 import { teamRepo } from '@/data'
 import { AppError, ErrorCode } from '@/errors'
-import { isAdmin } from '@/types'
+import { isAdmin, MembershipStatus } from '@/types'
+import { resolveMembershipPermissionList } from '@/use-cases/resolve-permissions'
 
 /**
- * Team access middleware - ensures user has access to the team.
- *
- * IMPORTANT: Must be used in strict chain with requirePermission middleware:
- * 1. First: requirePermission with either Permission.ViewTeams or Permission.ManageTeams
- * 2. Then: requireTeamAccess (this middleware)
+ * Team access middleware - ensures user has access to the team and holds the permission.
  *
  * Logic:
  * - Always validates team existence
  * - For routes with memberId: validates target member exists in team
- * - For admins: only validates team/member existence (permissions already checked)
- * - For regular users: validates both current user AND target member access
+ * - For admins: only validates team/member existence; team permissions come from their claims
+ * - For regular users: validates both current user AND target member access;
+ *   team permissions come from the current user's membership. Only an active
+ *   membership grants access
+ * - Requires the permission in team permissions, unless allowSelf is set
+ *   and the caller targets their own member record
  *
- * Note: teamId is already validated by validateParams middleware
+ * Note: reads params validated by validateParams middleware, which must run first
  */
+
+interface TeamAccessOptions {
+  allowSelf?: boolean
+}
+
+interface TeamAccessInput {
+  out: { param: { teamId: string; memberId?: string } }
+}
 
 const handleAdminAccess = async (
   c: Context<AppContext>,
   teamId: string,
   memberId: string | undefined
 ) => {
+  c.set('teamPermissions', c.get('user').permissions ?? [])
+
   if (!memberId) {
     return
   }
@@ -40,6 +53,10 @@ const handleAdminAccess = async (
 
   c.set('targetMember', targetMember)
 }
+
+const isJoined = (
+  member: TeamMemberDetails | undefined
+): member is TeamMemberDetails => member?.status === MembershipStatus.Active
 
 const handleUserAccess = async (
   c: Context<AppContext>,
@@ -53,7 +70,7 @@ const handleUserAccess = async (
       teamRepo.findMember(teamId, memberId)
     ])
 
-    if (!currentUser) {
+    if (!isJoined(currentUser)) {
       throw new AppError(ErrorCode.Forbidden, 'Access denied to team')
     }
     if (!targetMember) {
@@ -64,18 +81,23 @@ const handleUserAccess = async (
     c.set('targetMember', targetMember)
   } else {
     const currentUser = await teamRepo.findMember(teamId, currentUserId)
-    if (!currentUser) {
+    if (!isJoined(currentUser)) {
       throw new AppError(ErrorCode.Forbidden, 'Access denied to team')
     }
 
     c.set('currentUser', currentUser)
   }
+
+  const { membershipId } = c.get('currentUser')!
+  c.set('teamPermissions', await resolveMembershipPermissionList(membershipId))
 }
 
-export const requireTeamAccess = createMiddleware<AppContext>(
-  async (c, next) => {
-    const teamId = c.req.param('teamId')!
-    const memberId = c.req.param('memberId')
+export const requireTeamAccess = (
+  permission: Permission,
+  { allowSelf = false }: TeamAccessOptions = {}
+) =>
+  createMiddleware<AppContext, string, TeamAccessInput>(async (c, next) => {
+    const { teamId, memberId } = c.req.valid('param')
     const { id: currentUserId, role } = c.get('user')
 
     const team = await teamRepo.find(teamId)
@@ -91,6 +113,10 @@ export const requireTeamAccess = createMiddleware<AppContext>(
       await handleUserAccess(c, teamId, currentUserId, memberId)
     }
 
+    const isSelf = allowSelf && memberId === currentUserId
+    if (!isSelf && !c.get('teamPermissions')!.includes(permission)) {
+      throw new AppError(ErrorCode.Forbidden)
+    }
+
     return next()
-  }
-)
+  })

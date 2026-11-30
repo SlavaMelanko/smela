@@ -2,15 +2,15 @@ import { Hono } from 'hono'
 
 import type { AppContext } from '@/context'
 
-import {
-  requirePermission,
-  requireTeamAccess,
-  validateBody,
-  validateParams
-} from '@/middleware'
+import { requireTeamAccess, validateBody, validateParams } from '@/middleware'
 import { HttpStatus } from '@/net/http'
 import { Permission } from '@/types'
-import { updateTeam } from '@/use-cases/user'
+import {
+  acceptTeamInvite,
+  declineTeamInvite,
+  switchTeam,
+  updateTeam
+} from '@/use-cases/user'
 
 import { teamsMembersRoute } from './members'
 import { teamIdParamsSchema, updateTeamBodySchema } from './schema'
@@ -20,8 +20,7 @@ export const teamByIdRoute = new Hono<AppContext>()
 teamByIdRoute.get(
   '/',
   validateParams(teamIdParamsSchema),
-  requirePermission(Permission.ViewTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ViewTeams),
   async c => {
     const team = c.get('team')
 
@@ -33,13 +32,50 @@ teamByIdRoute.patch(
   '/',
   validateParams(teamIdParamsSchema),
   validateBody(updateTeamBodySchema),
-  requirePermission(Permission.ManageTeams),
-  requireTeamAccess,
+  requireTeamAccess(Permission.ManageTeams),
   async c => {
     const { teamId } = c.req.valid('param')
     const body = c.req.valid('json')
 
     const result = await updateTeam(teamId, body)
+
+    return c.json(result, HttpStatus.OK)
+  }
+)
+
+// No requireTeamAccess: markMembershipLastActive only matches the caller's own membership row
+teamByIdRoute.post('/switch', validateParams(teamIdParamsSchema), async c => {
+  const { id: userId } = c.get('user')
+  const { teamId } = c.req.valid('param')
+
+  const result = await switchTeam(userId, teamId)
+
+  return c.json(result, HttpStatus.OK)
+})
+
+// No requireTeamAccess: a pending invite grants no team access,
+// and the use case only matches the caller's own pending membership
+teamByIdRoute.post(
+  '/accept-invite',
+  validateParams(teamIdParamsSchema),
+  async c => {
+    const { id: userId } = c.get('user')
+    const { teamId } = c.req.valid('param')
+
+    const result = await acceptTeamInvite(userId, teamId)
+
+    return c.json(result, HttpStatus.OK)
+  }
+)
+
+teamByIdRoute.post(
+  '/decline-invite',
+  validateParams(teamIdParamsSchema),
+  async c => {
+    const { id: userId } = c.get('user')
+    const { teamId } = c.req.valid('param')
+
+    const result = await declineTeamInvite(userId, teamId)
 
     return c.json(result, HttpStatus.OK)
   }

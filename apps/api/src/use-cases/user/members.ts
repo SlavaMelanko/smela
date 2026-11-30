@@ -1,21 +1,57 @@
-import type { PermissionsInput } from '@/types'
+import type { TeamMemberDetails, TeamWithMemberCount } from '@/data'
+import type { PermissionsInput, Role } from '@/types'
 
-import { db, rbacRepo, teamRepo, userRepo } from '@/data'
-import { getMemberBasePermissions, UserStatus } from '@/types'
-import { resolvePermissionMap } from '@/use-cases/resolve-permissions'
+import { teamRepo, userRepo } from '@/data'
+import { AppError, ErrorCode } from '@/errors'
+import { getMemberBasePermissions, isAdmin, MembershipStatus } from '@/types'
+import { resolveMembershipPermissionMap } from '@/use-cases/resolve-permissions'
 
-export const getTeamMembers = async (teamId: string) => {
+import { resolveNickname } from '../resolve-nickname'
+
+// Platform admins bypass creator protection. Other members can't change the active creator
+const isProtectedCreator = (
+  team: TeamWithMemberCount,
+  member: TeamMemberDetails,
+  role: Role
+) =>
+  !isAdmin(role) &&
+  member.status === MembershipStatus.Active &&
+  member.id === team.creator?.id
+
+// A pending invitee never accepted, so an existing account's profile and
+// activity stay private. Same placeholder as a freshly invited account.
+// Platform admins see everything
+const maskPendingMember = (
+  member: TeamMemberDetails,
+  role: Role
+): TeamMemberDetails =>
+  isAdmin(role) || member.status !== MembershipStatus.Pending
+    ? member
+    : {
+        ...member,
+        nickname: resolveNickname(member.email),
+        firstName: null,
+        lastName: null,
+        lastActive: null
+      }
+
+export const getTeamMembers = async (teamId: string, role: Role) => {
   const members = await teamRepo.findMembers(teamId)
 
-  return { members }
+  return { members: members.map(member => maskPendingMember(member, role)) }
 }
+
+export const getTeamMember = (member: TeamMemberDetails, role: Role) => ({
+  member: maskPendingMember(member, role)
+})
 
 export interface UpdateTeamMemberInput {
   membership?: {
     position?: string | null
   }
   member?: {
-    firstName?: string
+    nickname?: string
+    firstName?: string | null
     lastName?: string | null
   }
 }
@@ -23,12 +59,13 @@ export interface UpdateTeamMemberInput {
 export const updateTeamMember = async (
   teamId: string,
   memberId: string,
-  input: UpdateTeamMemberInput
+  input: UpdateTeamMemberInput,
+  role: Role
 ) => {
   const updates: Array<Promise<unknown>> = []
 
   if (input.membership) {
-    updates.push(teamRepo.updateMember(memberId, teamId, input.membership))
+    updates.push(teamRepo.updateMembership(memberId, teamId, input.membership))
   }
 
   if (input.member) {
@@ -39,12 +76,12 @@ export const updateTeamMember = async (
 
   const member = await teamRepo.findMember(teamId, memberId)
 
-  return { member }
+  return { member: member && maskPendingMember(member, role) }
 }
 
-export const getTeamMemberPermissions = async (memberId: string) => {
-  const permissions = await resolvePermissionMap(
-    memberId,
+export const getTeamMemberPermissions = async (membershipId: string) => {
+  const permissions = await resolveMembershipPermissionMap(
+    membershipId,
     getMemberBasePermissions()
   )
 
@@ -52,24 +89,34 @@ export const getTeamMemberPermissions = async (memberId: string) => {
 }
 
 export const updateTeamMemberPermissions = async (
-  memberId: string,
+  team: TeamWithMemberCount,
+  member: TeamMemberDetails,
+  role: Role,
   permissions: PermissionsInput
 ) => {
-  await rbacRepo.setUserPermissions(memberId, permissions)
+  if (isProtectedCreator(team, member, role)) {
+    throw new AppError(
+      ErrorCode.Forbidden,
+      'Cannot edit the team creator permissions'
+    )
+  }
 
-  const updated = await resolvePermissionMap(
-    memberId,
-    getMemberBasePermissions()
-  )
+  await teamRepo.setMembershipPermissions(member.membershipId, permissions)
 
-  return { permissions: updated }
+  return getTeamMemberPermissions(member.membershipId)
 }
 
-export const removeTeamMember = async (teamId: string, memberId: string) => {
-  await db.transaction(async tx => {
-    await teamRepo.deleteMember(memberId, teamId, tx)
-    await userRepo.update(memberId, { status: UserStatus.Archived }, tx)
-  })
+// Removes only the membership. The account and other memberships stay intact
+export const removeTeamMember = async (
+  team: TeamWithMemberCount,
+  member: TeamMemberDetails,
+  role: Role
+) => {
+  if (isProtectedCreator(team, member, role)) {
+    throw new AppError(ErrorCode.Forbidden, 'Cannot remove the team creator')
+  }
+
+  await teamRepo.deleteMembership(member.id, team.id)
 
   return { success: true }
 }
