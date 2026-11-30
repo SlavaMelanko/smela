@@ -27,5 +27,5 @@ provider token to `.env`, then run `bun run infra <name> init`.
 Run on every deploy, before the new API revision takes traffic:
 
 ```bash
-bun run db:migrate && bun run db:migrate:custom   # in apps/api, with POSTGRES_* of the target env
+bun run db:migrate:prod   # reads POSTGRES_* from the database output, asks to confirm
 ```
