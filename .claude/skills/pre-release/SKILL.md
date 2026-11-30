@@ -9,7 +9,8 @@ disable-model-invocation: true
 
 # Pre-release checks
 
-Read-only. Fix nothing. Report what a release needs.
+Read-only. Fix nothing. Report what a release needs. The only write is the
+draft release, and only after the user says yes (see "Draft the release").
 
 ## Run
 
@@ -58,6 +59,41 @@ Not on the list, summarized in the report line only:
 - `knip` unused exports and types
 
 Nothing high priority: say "Nothing to fix before release".
+
+## Draft the release
+
+After the report, ask: "Draft the release?". Do nothing until the user says yes.
+
+On yes, create one draft with `gh release create --draft`:
+
+- Tag and title: `web/YYYY.MM.DD`, using today's date.
+- If a release with that tag already exists, do not touch it. Say so and stop:
+  the user adds screenshots to drafts in the browser.
+- Find the previous release with `gh release list`. Read its body as the format
+  reference.
+
+Body, in this order:
+
+1. One-line intro placeholder.
+2. `## 📝 What's Changed`: a numbered list of the PRs merged into `dev` since the
+   previous release (`gh pr list --state merged --base dev`), grouped by theme
+   as in the previous release, each line ending `by @SlavaMelanko in #1, #2`.
+   Skip themes with no PRs.
+3. `Full changelog:` compare link from the previous tag to the new tag.
+4. `## 📋 Checklist`, all unticked: `/pre-release`, `bun run check`,
+   `bun run e2e`, `cd packages/emails && bun run dev`,
+   `cd packages/ui && bun run stories`.
+5. `## ✅ Quality Gate`: the previous release's headings and placeholders for
+   the SonarCloud screenshots and the apps and packages details table.
+6. `### ** Code Coverage` table with `api` and `ui` rows and a placeholder.
+7. `## 📦 Bundle Size` table (Bundle Size, Initial JS) with a placeholder and
+   the RelativeCI dashboard link.
+
+Leave screenshots, Sonar numbers, coverage and bundle values as
+`_Add ... before publishing._` placeholders. Do not invent numbers.
+
+End by printing the draft URL. When editing the draft later, fetch the live
+body first and patch it.
 
 ## Out of scope
 
