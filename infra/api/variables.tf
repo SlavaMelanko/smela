@@ -16,15 +16,9 @@ variable "budget_usd" {
   default = 20
 }
 
-# Placeholder until CI deploys the first real image. Cloud Run needs
-# an image to exist at creation time
+# Placeholder until the first real deploy. Cloud Run needs an image
+# to exist at creation time
 variable "image" {
   type    = string
   default = "us-docker.pkg.dev/cloudrun/container/hello"
-}
-
-# Non-secret API env vars, see apps/api/src/env
-variable "app_env" {
-  type    = map(string)
-  default = {}
 }

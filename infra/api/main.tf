@@ -16,42 +16,12 @@ provider "google" {
   billing_project       = var.project_id
 }
 
-# Reads the local state of the database root. Switch the backend here
-# when state moves to a remote bucket
-data "terraform_remote_state" "database" {
-  backend = "local"
-  config = {
-    path = "../database/terraform.tfstate"
-  }
-}
-
 data "google_project" "this" {}
-
-locals {
-  database = data.terraform_remote_state.database.outputs.connection
-
-  # Values are added by hand, so they never enter the state:
-  #   printf '%s' "$VALUE" | gcloud secrets versions add NAME --data-file=-
-  manual_secrets = toset([
-    "JWT_SECRET",
-    "CAPTCHA_SECRET_KEY",
-    "EMAIL_RESEND_API_KEY",
-    "GOOGLE_CLIENT_SECRET",
-  ])
-
-  plain_env = merge(
-    nonsensitive({ for key, value in local.database : key => tostring(value) if key != "POSTGRES_PASSWORD" }),
-    var.app_env,
-  )
-
-  secret_names = setunion(local.manual_secrets, ["POSTGRES_PASSWORD"])
-}
 
 resource "google_project_service" "apis" {
   for_each = toset([
     "run.googleapis.com",
     "artifactregistry.googleapis.com",
-    "secretmanager.googleapis.com",
     "billingbudgets.googleapis.com",
   ])
 
@@ -90,31 +60,6 @@ resource "google_service_account" "api" {
   depends_on = [google_project_service.apis]
 }
 
-resource "google_secret_manager_secret" "app" {
-  for_each = local.secret_names
-
-  secret_id = each.key
-  replication {
-    auto {}
-  }
-
-  depends_on = [google_project_service.apis]
-}
-
-# The database password comes from the database root, the rest is manual
-resource "google_secret_manager_secret_version" "postgres_password" {
-  secret      = google_secret_manager_secret.app["POSTGRES_PASSWORD"].id
-  secret_data = local.database["POSTGRES_PASSWORD"]
-}
-
-resource "google_secret_manager_secret_iam_member" "api_reads" {
-  for_each = local.secret_names
-
-  secret_id = google_secret_manager_secret.app[each.key].id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${google_service_account.api.email}"
-}
-
 resource "google_cloud_run_v2_service" "api" {
   name                = "smela-api"
   location            = var.region
@@ -138,43 +83,21 @@ resource "google_cloud_run_v2_service" "api" {
         }
         cpu_idle = true # bill CPU only while handling requests
       }
-
-      dynamic "env" {
-        for_each = local.plain_env
-        content {
-          name  = env.key
-          value = env.value
-        }
-      }
-
-      dynamic "env" {
-        for_each = local.secret_names
-        content {
-          name = env.key
-          value_source {
-            secret_key_ref {
-              secret  = google_secret_manager_secret.app[env.key].secret_id
-              version = "latest"
-            }
-          }
-        }
-      }
     }
   }
 
-  # CI owns deploys, so it changes the image and its own metadata
+  # The deploy step owns the image and all env vars, so one source
+  # (a local file now, CI variables and secrets later) holds the config
   lifecycle {
     ignore_changes = [
       template[0].containers[0].image,
+      template[0].containers[0].env,
       client,
       client_version,
     ]
   }
 
-  depends_on = [
-    google_secret_manager_secret_version.postgres_password,
-    google_secret_manager_secret_iam_member.api_reads,
-  ]
+  depends_on = [google_project_service.apis]
 }
 
 resource "google_cloud_run_v2_service_iam_member" "public" {
