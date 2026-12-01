@@ -23,6 +23,7 @@ import {
 import {
   adminRoutes,
   authPublicRoutes,
+  healthRoute,
   ownerRoutes,
   userRoutesAllowNew,
   userRoutesVerifiedOnly
@@ -54,6 +55,7 @@ class Server {
   }
 
   private setupRoutes() {
+    this.app.route('/health', healthRoute)
     this.createRouteGroup('/api/v1/auth', authPublicRoutes, [
       authRequestSizeLimiter,
       authRateLimiter
