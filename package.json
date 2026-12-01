@@ -22,7 +22,9 @@
     "e2e:web": "bash scripts/e2e.sh --web",
     "e2e:web:ui": "bash scripts/e2e.sh --web --ui",
     "e2e:admin": "bash scripts/e2e.sh --admin",
-    "e2e:admin:ui": "bash scripts/e2e.sh --admin --ui"
+    "e2e:admin:ui": "bash scripts/e2e.sh --admin --ui",
+    "infra": "bash infra/run.sh",
+    "db:migrate:prod": "bash scripts/migrate-prod.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

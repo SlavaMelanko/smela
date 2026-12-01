@@ -16,6 +16,7 @@ export const dbEnvVars = {
   POSTGRES_HOST: z.string().min(5).default('localhost'),
   POSTGRES_PORT: z.coerce.number().int().min(1).max(65535).default(5432),
   POSTGRES_DB: z.string().min(5),
+  POSTGRES_SSLMODE: z.enum(['disable', 'require']).default('disable'),
   POSTGRES_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(10).default(4)
 }
 
@@ -26,6 +27,7 @@ export const createDbUrl = ({
   POSTGRES_PASSWORD,
   POSTGRES_HOST,
   POSTGRES_PORT,
-  POSTGRES_DB
+  POSTGRES_DB,
+  POSTGRES_SSLMODE
 }: DbEnv): string =>
-  `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}`
+  `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=${POSTGRES_SSLMODE}`

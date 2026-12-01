@@ -12,7 +12,8 @@ const createDbUrl = () => {
     POSTGRES_PASSWORD,
     POSTGRES_HOST,
     POSTGRES_PORT = '5432',
-    POSTGRES_DB
+    POSTGRES_DB,
+    POSTGRES_SSLMODE = 'disable'
     // eslint-disable-next-line node/no-process-env
   } = process.env
 
@@ -20,7 +21,11 @@ const createDbUrl = () => {
     throw new Error('Missing required POSTGRES_* environment variable')
   }
 
-  return `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}`
+  if (!['disable', 'require'].includes(POSTGRES_SSLMODE)) {
+    throw new Error('POSTGRES_SSLMODE must be "disable" or "require"')
+  }
+
+  return `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=${POSTGRES_SSLMODE}`
 }
 
 export default defineConfig({
