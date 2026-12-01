@@ -1,0 +1,41 @@
+# Context is the repo root, so patterns need **/ to match nested paths
+
+# Dependencies
+**/node_modules
+
+# Git
+.git
+.github
+
+# Environment files
+**/.env*
+
+# Documentation
+**/*.md
+**/postman.json
+
+# OS and editors
+**/.DS_Store
+.vscode
+.idea
+
+# Logs
+**/*.log
+
+# Build output and caches
+**/dist
+**/.cache
+**/.eslintcache
+
+# Tests and coverage
+**/*.test.ts
+**/*.spec.ts
+**/coverage
+**/e2e
+
+# Apps and infra the api image doesn't need
+apps/web
+apps/admin
+packages/ui
+packages/e2e
+infra
