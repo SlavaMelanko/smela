@@ -12,8 +12,11 @@ import {
   signupRoute,
   verifyEmailRoute
 } from './auth'
+import { healthRoute } from './health'
 import { ownerAdminsRoute } from './owner'
 import { meRoute, teamsRoute } from './user'
+
+export { healthRoute }
 
 export const authPublicRoutes = [
   acceptInviteRoute,
