@@ -9,7 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:custom": "bun src/data/migrations/custom/run.ts",
-    "db:seed": "bun src/data/scripts/seed.ts",
+    "db:seed": "bun --env-file=src/data/scripts/.env src/data/scripts/seed.ts",
     "db:init": "bun run db:generate && bun run db:migrate && bun run db:migrate:custom && bun run db:seed",
     "db:dev:up": "docker compose -f docker-compose-dev.yml --env-file .env.development up -d --wait",
     "db:dev:down": "docker compose -f docker-compose-dev.yml --env-file .env.development down -v",

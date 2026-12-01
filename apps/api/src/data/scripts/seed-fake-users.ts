@@ -5,17 +5,17 @@
  *
  * Usage (Unix/macOS/Linux):
  *   # Seed 5000 users (default)
- *   NODE_ENV=development bun src/data/scripts/seed-fake-users.ts
+ *   NODE_ENV=development bun --env-file=src/data/scripts/.env src/data/scripts/seed-fake-users.ts
  *
  *   # Seed custom count
- *   NODE_ENV=development bun src/data/scripts/seed-fake-users.ts 10000
+ *   NODE_ENV=development bun --env-file=src/data/scripts/.env src/data/scripts/seed-fake-users.ts 10000
  *
  * Usage (Windows PowerShell):
  *   # Seed 5000 users (default)
- *   $env:NODE_ENV="development"; bun src/data/scripts/seed-fake-users.ts
+ *   $env:NODE_ENV="development"; bun --env-file=src/data/scripts/.env src/data/scripts/seed-fake-users.ts
  *
  *   # Seed custom count
- *   $env:NODE_ENV="development"; bun src/data/scripts/seed-fake-users.ts 10000
+ *   $env:NODE_ENV="development"; bun --env-file=src/data/scripts/.env src/data/scripts/seed-fake-users.ts 10000
  */
 
 import { faker } from '@faker-js/faker'
@@ -50,7 +50,9 @@ const MAX_TEAM_SIZE = 10
 const SEED_USER_PASSWORD = process.env['SEED_USER_PASSWORD']
 
 if (!SEED_USER_PASSWORD) {
-  console.error('❌ SEED_USER_PASSWORD is not set')
+  console.error(
+    '❌ SEED_USER_PASSWORD is not set, see src/data/scripts/.env.example'
+  )
   process.exit(1)
 }
 
