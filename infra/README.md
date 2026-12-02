@@ -29,11 +29,11 @@ bun run infra api apply
 
 OpenTofu owns the infrastructure. The deploy step owns the image and all env
 vars, secrets included, so one source holds the config:
-`infra/api/.env.production` (gitignored) now, CI variables and secrets later.
+`apps/api/.env.production` (gitignored) now, CI variables and secrets later.
 The service starts on a placeholder image and ignores later image and env
 changes.
 
-Fill `infra/api/.env.production` with every var from `apps/api/.env.example`,
+Fill `apps/api/.env.production` with every var from `apps/api/.env.example`,
 one `KEY=value` per line, without quotes or inline comments. Take `POSTGRES_*`
 from `bun run infra database output -json connection`. Then deploy. `jq` turns
 the file into JSON, which gcloud reads as YAML:
@@ -47,7 +47,7 @@ docker push "$IMAGE"
 
 ENV_FILE="$(mktemp)"
 jq -Rn '[inputs | select(test("^[A-Z_0-9]+=")) | capture("^(?<k>[A-Z_0-9]+)=(?<v>.*)$") | {(.k): .v}] | add' \
-  infra/api/.env.production > "$ENV_FILE"
+  apps/api/.env.production > "$ENV_FILE"
 gcloud run deploy smela-api --region europe-west3 --image "$IMAGE" --env-vars-file "$ENV_FILE"
 rm "$ENV_FILE"
 ```
