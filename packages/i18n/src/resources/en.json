@@ -300,6 +300,44 @@
     },
     "label": "Position"
   },
+  "privacyPolicy": {
+    "sections": [
+      {
+        "text": "When you create an account, we store your name, email address, and a hashed password. If you sign in with Google, we receive your name and email address from Google. We also store basic device information (browser and IP address) to keep sessions secure.",
+        "title": "What we collect"
+      },
+      {
+        "text": "We use your data only to run the service: to sign you in, verify your email, protect your account, and send messages you need, such as email verification and password reset. We do not sell your data and we do not show ads.",
+        "title": "How we use it"
+      },
+      {
+        "text": "We rely on trusted providers to run the service: Google (sign-in and reCAPTCHA spam protection), Resend (email delivery), Sentry (error reports), Neon (database), Google Cloud (API hosting), and Cloudflare (network and web app hosting). They process data only on our behalf.",
+        "title": "Services we use"
+      },
+      {
+        "text": "We use one cookie that keeps you signed in, plus a short-lived one while you sign in with Google. Neither is used for tracking or advertising. Google reCAPTCHA may set its own cookies to detect bots.",
+        "title": "Cookies"
+      },
+      {
+        "text": "We keep your data while your account is active. To delete your account and data, email us and we will remove it.",
+        "title": "Retention and deletion"
+      },
+      {
+        "text": "Passwords are stored as hashes, and sessions use short-lived tokens. No system is perfectly secure, but we work to protect your data.",
+        "title": "Security"
+      },
+      {
+        "text": "We may update this policy. The date at the top shows the latest version.",
+        "title": "Changes"
+      },
+      {
+        "text": "Questions or requests: admin@smela.me.",
+        "title": "Contact"
+      }
+    ],
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 2, 2026"
+  },
   "processing": "Processing...",
   "profile": {
     "label": "Profile",
@@ -472,6 +510,48 @@
     "prefix": "By creating an account, you agree with our",
     "privacy": "Privacy Policy",
     "terms": "Terms"
+  },
+  "termsOfService": {
+    "sections": [
+      {
+        "text": "By creating an account or using smela, you agree to these terms. If you do not agree, do not use the service.",
+        "title": "Using the service"
+      },
+      {
+        "text": "You are responsible for your account and for keeping your password secure. Give accurate information and tell us if you suspect unauthorized access.",
+        "title": "Your account"
+      },
+      {
+        "text": "Do not misuse the service: no illegal activity, no attempts to break or overload it, no access to other people's accounts or data, and no automated abuse.",
+        "title": "Acceptable use"
+      },
+      {
+        "text": "You keep ownership of the content you add. You allow us to store and process it only to provide the service to you.",
+        "title": "Your content"
+      },
+      {
+        "text": "We work to keep the service running, but we do not guarantee that it is always available or error-free. We may change or stop features.",
+        "title": "Availability"
+      },
+      {
+        "text": "You can stop using the service and delete your account at any time. We may suspend or close accounts that break these terms.",
+        "title": "Ending access"
+      },
+      {
+        "text": "The service is provided \"as is\", without warranties. To the extent the law allows, we are not liable for indirect damages or lost data.",
+        "title": "No warranty and limited liability"
+      },
+      {
+        "text": "We may update these terms. If you keep using the service after an update, you accept the new terms.",
+        "title": "Changes"
+      },
+      {
+        "text": "Questions: admin@smela.me.",
+        "title": "Contact"
+      }
+    ],
+    "title": "Terms of Service",
+    "updated": "Last updated: December 2, 2026"
   },
   "tryAgain": "Try again",
   "updatedAt": "Updated at",

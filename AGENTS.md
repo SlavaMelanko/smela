@@ -91,6 +91,11 @@ plugin. If it's installed, its suggestions must follow them.
 
 ## Dev Notes
 
+- The Privacy Policy and Terms of Service text (`privacyPolicy` and
+  `termsOfService` in `packages/i18n/src/resources`) is starter content for
+  smela. It names the product, the contact email, and the services in use.
+  Replace it when you copy the kit.
+
 - Keep the React version in sync across `packages/ui`, `packages/emails`,
   `apps/web`, and `apps/admin`. When upgrading React, update all of them
   together, then update the `version` field in `packages/eslint/src/react.js` →
