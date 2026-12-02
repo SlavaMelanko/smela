@@ -22,6 +22,7 @@ resource "google_project_service" "apis" {
   for_each = toset([
     "run.googleapis.com",
     "artifactregistry.googleapis.com",
+    "iam.googleapis.com",
     "billingbudgets.googleapis.com",
   ])
 
