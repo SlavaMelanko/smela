@@ -303,7 +303,7 @@
   "privacyPolicy": {
     "sections": [
       {
-        "text": "When you create an account, we store your name, email address, and a hashed password. If you sign in with Google, we receive your name and email address from Google. We also store basic device information (browser and IP address) to keep sessions secure.",
+        "text": "When you create an account, we store your name, email address, and a hashed password. If you sign in with Google, we receive your name and email address from Google. We also store your browser information and IP address to keep sessions secure.",
         "title": "What we collect"
       },
       {
@@ -311,19 +311,19 @@
         "title": "How we use it"
       },
       {
-        "text": "We rely on trusted providers to run the service: Google (sign-in and reCAPTCHA spam protection), Resend (email delivery), Sentry (error reports), Neon (database), Google Cloud (API hosting), and Cloudflare (network and web app hosting). They process data only on our behalf.",
+        "text": "We rely on trusted providers to run the service: Google (sign-in and reCAPTCHA spam protection), Resend (email delivery), Sentry (error reports), Neon (database), Google Cloud (API hosting), and Cloudflare (network and web app hosting). Each one receives only the data it needs for its role.",
         "title": "Services we use"
       },
       {
-        "text": "We use one cookie that keeps you signed in, plus a short-lived one while you sign in with Google. Neither is used for tracking or advertising. Google reCAPTCHA may set its own cookies to detect bots.",
+        "text": "We use a session cookie to keep you signed in, plus a short-lived one while you sign in with Google. Neither is used for tracking or advertising. Google reCAPTCHA may set its own cookies to detect bots.",
         "title": "Cookies"
       },
       {
-        "text": "We keep your data while your account is active. To delete your account and data, email us and we will remove it.",
+        "text": "We keep your data while your account is active. To request deletion of your account and data, email us. Some copies may stay in backups and logs for a limited time.",
         "title": "Retention and deletion"
       },
       {
-        "text": "Passwords are stored as hashes, and sessions use short-lived tokens. No system is perfectly secure, but we work to protect your data.",
+        "text": "We take measures to protect your account and personal data. No system is perfectly secure.",
         "title": "Security"
       },
       {
@@ -522,7 +522,7 @@
         "title": "Your account"
       },
       {
-        "text": "Do not misuse the service: no illegal activity, no attempts to break or overload it, no access to other people's accounts or data, and no automated abuse.",
+        "text": "Do not misuse the service: no illegal activity, no attempts to break or overload it, no accessing accounts or data without permission, and no automated abuse.",
         "title": "Acceptable use"
       },
       {
@@ -534,7 +534,7 @@
         "title": "Availability"
       },
       {
-        "text": "You can stop using the service and delete your account at any time. We may suspend or close accounts that break these terms.",
+        "text": "You can stop using the service and request deletion of your account at any time. We may suspend or close accounts that break these terms.",
         "title": "Ending access"
       },
       {
@@ -542,7 +542,7 @@
         "title": "No warranty and limited liability"
       },
       {
-        "text": "We may update these terms. If you keep using the service after an update, you accept the new terms.",
+        "text": "We may update these terms. The date at the top shows the latest version. If you keep using the service after an update, you accept the new terms.",
         "title": "Changes"
       },
       {
