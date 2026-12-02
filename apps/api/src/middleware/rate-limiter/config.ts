@@ -31,7 +31,7 @@ export interface RateLimiterConfig {
 
   /**
    * Function to generate unique keys for rate limiting.
-   * @default getClientIp - extracts client IP from request headers
+   * @default getClientIp from @/net/http, or "unknown-ip" when it is unknown
    */
   keyGenerator?: (c: Context) => string
 

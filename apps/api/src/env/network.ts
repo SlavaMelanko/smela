@@ -31,6 +31,9 @@ export const networkEnvVars = (nodeEnv?: string) => {
       .default(refreshTokenExpiration(nodeEnv)),
     COOKIE_REFRESH_TOKEN_DOMAIN: z.string().optional(), // domain for cookies in production/staging
 
+    // Shared with the edge proxy, which then vouches for the client IP
+    EDGE_SECRET: z.string().min(32).optional(),
+
     // CORS: Required for staging/production, optional for dev/test
     ALLOWED_ORIGINS: isStagingOrProd(nodeEnv)
       ? z
