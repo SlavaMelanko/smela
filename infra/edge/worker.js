@@ -1,0 +1,14 @@
+// Forwards every request to the API and vouches for the real client IP,
+// which the API can't see behind Cloudflare
+export default {
+  fetch(request, env) {
+    const url = new URL(request.url)
+    url.hostname = env.ORIGIN_HOST
+
+    const upstream = new Request(url, request)
+    upstream.headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP'))
+    upstream.headers.set('X-Edge-Secret', env.EDGE_SECRET)
+
+    return fetch(upstream)
+  }
+}
