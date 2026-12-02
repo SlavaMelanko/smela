@@ -29,13 +29,12 @@ bun run infra api apply
 
 OpenTofu owns the infrastructure. The deploy step owns the image and all env
 vars, secrets included, so one source holds the config:
-`apps/api/.env.production` (gitignored) now, CI variables and secrets later.
-The service starts on a placeholder image and ignores later image and env
-changes.
+`apps/api/.env.production` (gitignored) now, CI variables and secrets later. The
+service starts on a placeholder image and ignores later image and env changes.
 
-Fill `apps/api/.env.production` with every var from `apps/api/.env.example`,
-one `KEY=value` per line, without quotes or inline comments. Take `POSTGRES_*`
-from `bun run infra database output -json connection`. Then deploy:
+Fill `apps/api/.env.production` with every var from `apps/api/.env.example`, one
+`KEY=value` per line, without quotes or inline comments. Take `POSTGRES_*` from
+`bun run infra database output -json connection`. Then deploy:
 
 ```bash
 bash scripts/deploy-api.sh

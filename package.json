@@ -5,6 +5,9 @@
     "apps/*",
     "packages/*"
   ],
+  "lint-staged": {
+    "infra/**/*.{md,json}": "prettier --ignore-unknown --write"
+  },
   "engines": {
     "bun": ">=1.4.2"
   },
