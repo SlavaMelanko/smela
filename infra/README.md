@@ -35,25 +35,18 @@ changes.
 
 Fill `apps/api/.env.production` with every var from `apps/api/.env.example`,
 one `KEY=value` per line, without quotes or inline comments. Take `POSTGRES_*`
-from `bun run infra database output -json connection`. Then deploy. `jq` turns
-the file into JSON, which gcloud reads as YAML:
+from `bun run infra database output -json connection`. Then deploy:
 
 ```bash
-gcloud auth configure-docker europe-west3-docker.pkg.dev
-
-IMAGE="$(bun run infra api output -raw registry)/api:$(git rev-parse --short HEAD)"
-docker build --platform linux/amd64 -f apps/api/Dockerfile -t "$IMAGE" .
-docker push "$IMAGE"
-
-ENV_FILE="$(mktemp)"
-jq -Rn '[inputs | select(test("^[A-Z_0-9]+=")) | capture("^(?<k>[A-Z_0-9]+)=(?<v>.*)$") | {(.k): .v}] | add' \
-  apps/api/.env.production > "$ENV_FILE"
-gcloud run deploy smela-api --region europe-west3 --image "$IMAGE" --env-vars-file "$ENV_FILE"
-rm "$ENV_FILE"
+bash scripts/deploy-api.sh
 ```
 
-`--platform linux/amd64` is needed on Apple Silicon, otherwise Cloud Run can't
-start the image.
+The script refuses a dirty working tree (the image tag is the commit) and empty
+values in the env file. It logs Docker in to the registry, builds with
+`--platform linux/amd64` (needed on Apple Silicon, otherwise Cloud Run can't
+start the image), pushes, checks that the registry has the image, then runs
+`gcloud run deploy`. `jq` turns the env file into JSON, which gcloud reads as
+YAML.
 
 ## Add a component
 
