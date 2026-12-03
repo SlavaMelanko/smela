@@ -13,9 +13,8 @@ export const LegalDocument = ({ name }) => {
 
       {/* A stale locale copy returns the key string, not a list */}
       {Array.isArray(sections) &&
-        sections.map(({ title, text }, index) => (
-          // The list is static, and translated titles are not guaranteed unique
-          <section key={index} className='space-y-2'>
+        sections.map(({ title, text }) => (
+          <section key={title} className='space-y-2'>
             <h2 className='text-lg font-medium'>{title}</h2>
             <p className='text-muted-foreground'>{text}</p>
           </section>
