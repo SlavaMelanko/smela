@@ -35,9 +35,9 @@ export const PasswordConstraint = {
   // bcrypt truncates at 72 bytes; capped below that so no two distinct
   // passwords are ever accepted and hashed identically
   MAX_LENGTH: 64,
-  // Requires at least one uppercase letter, one digit, and one special character
+  // Requires at least one uppercase letter, one digit, and one symbol (any non-alphanumeric, non-space character)
   // Length is owned by MIN_LENGTH/MAX_LENGTH, not baked into this regex
-  STRONG: /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&])[A-Z\d@$!%*#?&]+$/i
+  STRONG: /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Z\d\s])\S+$/i
 }
 
 export const EmailConstraint = {
