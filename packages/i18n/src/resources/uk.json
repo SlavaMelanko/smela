@@ -180,22 +180,7 @@
   "invitedAt": "Запрошено",
   "invitedBy": "Запросив",
   "joinedAt": "Приєднався",
-  "lastActive": {
-    "day_few": "{{count}} дні тому",
-    "day_many": "{{count}} днів тому",
-    "day_one": "{{count}} день тому",
-    "day_other": "{{count}} днів тому",
-    "hour_few": "{{count}} години тому",
-    "hour_many": "{{count}} годин тому",
-    "hour_one": "{{count}} годину тому",
-    "hour_other": "{{count}} годин тому",
-    "justNow": "Щойно",
-    "label": "Остання активність",
-    "minute_few": "{{count}} хвилини тому",
-    "minute_many": "{{count}} хвилин тому",
-    "minute_one": "{{count}} хвилину тому",
-    "minute_other": "{{count}} хвилин тому"
-  },
+  "lastActive": "Остання активність",
   "lastName": {
     "error": {
       "max": "Прізвище не може бути довше 50 символів.",
@@ -431,7 +416,7 @@
       "id": "ID",
       "invitedBy": "$t(invitedBy)",
       "joinedAt": "$t(joinedAt)",
-      "lastActive": "$t(lastActive.label)",
+      "lastActive": "$t(lastActive)",
       "nickname": "Нікнейм",
       "position": "$t(position.label)",
       "status": "$t(status.name)"
@@ -458,7 +443,7 @@
       "id": "ID",
       "invitedAt": "$t(invitedAt)",
       "invitedBy": "$t(invitedBy)",
-      "lastActive": "$t(lastActive.label)",
+      "lastActive": "$t(lastActive)",
       "nickname": "Нікнейм",
       "status": "$t(status.name)",
       "team": "$t(team.name.label2)",
@@ -558,6 +543,13 @@
     ],
     "title": "Умови використання",
     "updated": "Останнє оновлення: 2 грудня 2026"
+  },
+  "timeAgo": {
+    "day": "{{count}} дн тому",
+    "hour": "{{count}} год тому",
+    "justNow": "щойно",
+    "minute": "{{count}} хв тому",
+    "yesterday": "вчора"
   },
   "tryAgain": "Спробувати знову",
   "updatedAt": "Оновлено",

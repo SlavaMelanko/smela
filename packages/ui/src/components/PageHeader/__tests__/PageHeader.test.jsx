@@ -199,7 +199,7 @@ describe('UserPageHeader', () => {
       <UserPageHeader user={{ ...OTHER, lastActive: '2025-01-01T00:00:00Z' }} />
     )
 
-    expect(screen.getByText(`${en.lastActive.label}:`)).toBeInTheDocument()
+    expect(screen.getByText(`${en.lastActive}:`)).toBeInTheDocument()
   })
 
   it('does not show last active when viewing own profile', () => {
@@ -207,16 +207,12 @@ describe('UserPageHeader', () => {
       <UserPageHeader user={{ ...ME, lastActive: '2025-01-01T00:00:00Z' }} />
     )
 
-    expect(
-      screen.queryByText(`${en.lastActive.label}:`)
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText(`${en.lastActive}:`)).not.toBeInTheDocument()
   })
 
   it('does not show last active when user.lastActive is absent', () => {
     renderHeader(<UserPageHeader user={{ ...OTHER, lastActive: null }} />)
 
-    expect(
-      screen.queryByText(`${en.lastActive.label}:`)
-    ).not.toBeInTheDocument()
+    expect(screen.queryByText(`${en.lastActive}:`)).not.toBeInTheDocument()
   })
 })
