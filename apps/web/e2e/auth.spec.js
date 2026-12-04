@@ -783,9 +783,16 @@ test('Authentication: signs up with a nickname and edits profile names through t
     page.getByRole('heading', { name: 'Слава 🌻', exact: true })
   ).toBeVisible()
 
-  await expect(
-    page.getByRole('button', { name: t.profile.label, exact: true })
-  ).toHaveText('С')
+  const profileButton = page.getByRole('button', {
+    name: t.profile.label,
+    exact: true
+  })
+
+  await expect(profileButton.locator('[data-slot=avatar-fallback]')).toHaveText(
+    'С'
+  )
+
+  await expect(profileButton).toHaveAttribute('title', 'Слава 🌻')
 
   await expect(firstName).toHaveValue('')
   await expect(lastName).toHaveValue('')
@@ -827,9 +834,11 @@ test('Authentication: signs up with a nickname and edits profile names through t
     page.getByRole('heading', { name: 'Updated 🌻', exact: true })
   ).toBeVisible()
 
-  await expect(
-    page.getByRole('button', { name: t.profile.label, exact: true })
-  ).toHaveText('U')
+  await expect(profileButton.locator('[data-slot=avatar-fallback]')).toHaveText(
+    'U'
+  )
+
+  await expect(profileButton).toHaveAttribute('title', 'Updated 🌻')
 
   await firstName.fill('  ')
   await lastName.fill('')
