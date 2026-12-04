@@ -11,6 +11,7 @@ import { LocaleProvider } from '../src/contexts/LocaleContext'
 import { ModalProvider } from '../src/contexts/ModalContext'
 import { NotificationProvider } from '../src/contexts/NotificationContext'
 import { ThemeProvider } from '../src/contexts/ThemeContext'
+import { ToastProvider } from '../src/contexts/ToastContext'
 
 // Initialize i18n with static translations (HttpBackend won't work in Storybook)
 i18next.use(initReactI18next).init({
@@ -88,11 +89,13 @@ const preview = {
           <ThemeProvider>
             <LocaleProvider i18n={i18next}>
               <NotificationProvider>
-                <ModalProvider>
-                  <SidebarProvider>
-                    <Story />
-                  </SidebarProvider>
-                </ModalProvider>
+                <ToastProvider>
+                  <ModalProvider>
+                    <SidebarProvider>
+                      <Story />
+                    </SidebarProvider>
+                  </ModalProvider>
+                </ToastProvider>
               </NotificationProvider>
             </LocaleProvider>
           </ThemeProvider>
