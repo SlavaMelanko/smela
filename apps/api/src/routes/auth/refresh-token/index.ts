@@ -6,6 +6,7 @@ import {
   getDeviceInfo,
   getRefreshCookie,
   HttpStatus,
+  isAdminOrigin,
   setRefreshCookie
 } from '@/net/http'
 import { refreshAuthTokens } from '@/use-cases/auth'
@@ -16,7 +17,10 @@ refreshTokenRoute.post('/refresh-token', async c => {
   const refreshToken = getRefreshCookie(c)
   const deviceInfo = getDeviceInfo(c)
 
-  const result = await refreshAuthTokens({ refreshToken }, deviceInfo)
+  const result = await refreshAuthTokens(
+    { refreshToken, adminOnly: isAdminOrigin(c) },
+    deviceInfo
+  )
 
   setRefreshCookie(c, result.refreshToken)
 

@@ -69,6 +69,7 @@ describe('auth /login', () => {
         NOT_FOUND: 404
       },
       setRefreshCookie: mockSetRefreshCookie,
+      isAdminOrigin: mock(() => false),
       getDeviceInfo: mock(() => ({ ipAddress: null, userAgent: null }))
     }))
 
@@ -119,7 +120,11 @@ describe('auth /login', () => {
         })
       )
       expect(mockLogInWithEmail).toHaveBeenCalledWith(
-        { email: 'test@example.com', password: 'ValidPass123!' },
+        {
+          email: 'test@example.com',
+          password: 'ValidPass123!',
+          adminOnly: false
+        },
         { ipAddress: null, userAgent: null }
       )
     })
