@@ -547,7 +547,7 @@
   "timeAgo": {
     "day": "{{count}}d ago",
     "hour": "{{count}}h ago",
-    "justNow": "Just now",
+    "justNow": "just now",
     "minute": "{{count}}m ago",
     "yesterday": "yesterday"
   },

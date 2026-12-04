@@ -24,7 +24,7 @@ export const TimeAgo = {
     <table className='border-separate border-spacing-y-2 text-sm'>
       <tbody>
         {[
-          { label: 'Just now (30s)', date: ago(30) },
+          { label: 'just now (30s)', date: ago(30) },
           { label: '1 minute', date: ago(MINUTE) },
           { label: '5 minutes', date: ago(5 * MINUTE) },
           { label: '1 hour', date: ago(HOUR) },

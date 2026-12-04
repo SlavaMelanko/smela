@@ -547,7 +547,7 @@
   "timeAgo": {
     "day": "{{count}} дн тому",
     "hour": "{{count}} год тому",
-    "justNow": "Щойно",
+    "justNow": "щойно",
     "minute": "{{count}} хв тому",
     "yesterday": "вчора"
   },
