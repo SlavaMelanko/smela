@@ -199,6 +199,41 @@
     "noun": "Вийти",
     "verb": "Вийти"
   },
+  "match": {
+    "advancedStats": "Розширена статистика",
+    "assists": {
+      "abbr": "A",
+      "label": "Асисти"
+    },
+    "damage": {
+      "abbr": "DMG",
+      "label": "Шкода"
+    },
+    "deaths": {
+      "abbr": "D",
+      "label": "Смерті"
+    },
+    "duration": "{{count}} хв",
+    "empty": "Матчів ще немає",
+    "headshotPercent": {
+      "abbr": "HS%",
+      "label": "Відсоток хедшотів"
+    },
+    "kda": "K/D/A",
+    "kills": {
+      "abbr": "K",
+      "label": "Вбивства"
+    },
+    "mvp": "MVP",
+    "player": "Гравець",
+    "result": {
+      "draw": "Нічия",
+      "loss": "Поразка",
+      "win": "Перемога"
+    },
+    "server": "Сервер",
+    "toggle": "Показати деталі матчу"
+  },
   "membership": "Членство",
   "moreActions": "Більше дій",
   "name": {
