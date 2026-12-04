@@ -21,8 +21,10 @@ const createDbUrl = () => {
     throw new Error('Missing required POSTGRES_* environment variable')
   }
 
-  if (!['disable', 'require'].includes(POSTGRES_SSLMODE)) {
-    throw new Error('POSTGRES_SSLMODE must be "disable" or "require"')
+  if (!['disable', 'require', 'verify-full'].includes(POSTGRES_SSLMODE)) {
+    throw new Error(
+      'POSTGRES_SSLMODE must be "disable", "require" or "verify-full"'
+    )
   }
 
   return `postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=${POSTGRES_SSLMODE}`
