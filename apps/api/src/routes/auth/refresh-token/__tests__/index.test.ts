@@ -59,7 +59,7 @@ describe('auth /refresh-token', () => {
 
       expect(res.status).toBe(HttpStatus.OK)
       expect(mockRefreshAuthTokens).toHaveBeenCalledWith(
-        { refreshToken: REFRESH_TOKEN },
+        { refreshToken: REFRESH_TOKEN, adminOnly: false },
         { ipAddress: null, userAgent: null }
       )
 
@@ -81,6 +81,21 @@ describe('auth /refresh-token', () => {
       )
     })
 
+    it('flags admin-only refresh for the admin origin', async () => {
+      const adminCookie = `admin-${env.COOKIE_REFRESH_TOKEN_NAME}=${REFRESH_TOKEN}`
+
+      const res = await post(app, REFRESH_TOKEN_URL, undefined, {
+        Origin: env.FE_ADMIN_URL,
+        Cookie: adminCookie
+      })
+
+      expect(res.status).toBe(HttpStatus.OK)
+      expect(mockRefreshAuthTokens).toHaveBeenCalledWith(
+        { refreshToken: REFRESH_TOKEN, adminOnly: true },
+        { ipAddress: null, userAgent: null }
+      )
+    })
+
     it('passes device info from request headers to use case', async () => {
       const res = await post(app, REFRESH_TOKEN_URL, undefined, {
         ...cookieHeader,
@@ -90,7 +105,7 @@ describe('auth /refresh-token', () => {
 
       expect(res.status).toBe(HttpStatus.OK)
       expect(mockRefreshAuthTokens).toHaveBeenCalledWith(
-        { refreshToken: REFRESH_TOKEN },
+        { refreshToken: REFRESH_TOKEN, adminOnly: false },
         { ipAddress: '192.168.1.1', userAgent: 'Mozilla/5.0 (Test)' }
       )
     })
@@ -100,7 +115,7 @@ describe('auth /refresh-token', () => {
 
       expect(res.status).toBe(HttpStatus.OK)
       expect(mockRefreshAuthTokens).toHaveBeenCalledWith(
-        { refreshToken: undefined },
+        { refreshToken: undefined, adminOnly: false },
         { ipAddress: null, userAgent: null }
       )
     })

@@ -5,7 +5,7 @@ import { db, refreshTokenRepo, userRepo } from '@/data'
 import { AppError, ErrorCode } from '@/errors'
 import { logger } from '@/logging'
 import { hashToken } from '@/security/token'
-import { isNewOrActive } from '@/types'
+import { isAdmin, isNewOrActive } from '@/types'
 import { seconds } from '@/utils/chrono'
 
 import { resolvePermissionList } from '../resolve-permissions'
@@ -77,10 +77,11 @@ const validateDevice = (
 
 export interface RefreshAuthTokensInput {
   refreshToken: string | undefined
+  adminOnly?: boolean
 }
 
 export const refreshAuthTokens = async (
-  { refreshToken }: RefreshAuthTokensInput,
+  { refreshToken, adminOnly }: RefreshAuthTokensInput,
   deviceInfo: DeviceInfo
 ) => {
   const { storedToken, hashedToken } = await validateToken(refreshToken)
@@ -91,6 +92,11 @@ export const refreshAuthTokens = async (
   ])
 
   if (!user || !isNewOrActive(user.status)) {
+    throw new AppError(ErrorCode.InvalidRefreshToken)
+  }
+
+  // Covers every flow that issues the admin cookie and demoted admins
+  if (adminOnly && !isAdmin(user.role)) {
     throw new AppError(ErrorCode.InvalidRefreshToken)
   }
 
