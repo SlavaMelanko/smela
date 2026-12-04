@@ -548,7 +548,8 @@
     "day": "{{count}}d ago",
     "hour": "{{count}}h ago",
     "justNow": "Just now",
-    "minute": "{{count}}m ago"
+    "minute": "{{count}}m ago",
+    "yesterday": "yesterday"
   },
   "tryAgain": "Try again",
   "updatedAt": "Updated at",

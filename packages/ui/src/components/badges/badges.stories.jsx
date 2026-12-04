@@ -29,7 +29,7 @@ export const TimeAgo = {
           { label: '5 minutes', date: ago(5 * MINUTE) },
           { label: '1 hour', date: ago(HOUR) },
           { label: '3 hours', date: ago(3 * HOUR) },
-          { label: '1 day', date: ago(DAY) },
+          { label: '1 day (yesterday)', date: ago(DAY) },
           { label: '7 days', date: ago(7 * DAY) },
           { label: '31 days (date fallback)', date: ago(31 * DAY) },
           { label: 'null', date: null }

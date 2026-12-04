@@ -548,7 +548,8 @@
     "day": "{{count}} дн тому",
     "hour": "{{count}} год тому",
     "justNow": "Щойно",
-    "minute": "{{count}} хв тому"
+    "minute": "{{count}} хв тому",
+    "yesterday": "вчора"
   },
   "tryAgain": "Спробувати знову",
   "updatedAt": "Оновлено",

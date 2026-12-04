@@ -16,6 +16,10 @@ const getTranslationKey = date => {
     return { key: 'timeAgo.hour', count: hours }
   }
 
+  if (days === 1) {
+    return { key: 'timeAgo.yesterday' }
+  }
+
   if (days < 30) {
     return { key: 'timeAgo.day', count: days }
   }
