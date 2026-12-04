@@ -180,16 +180,7 @@
   "invitedAt": "Invited at",
   "invitedBy": "Invited by",
   "joinedAt": "Joined at",
-  "lastActive": {
-    "day_one": "{{count}} day ago",
-    "day_other": "{{count}} days ago",
-    "hour_one": "{{count}} hour ago",
-    "hour_other": "{{count}} hours ago",
-    "justNow": "Just now",
-    "label": "Last active",
-    "minute_one": "{{count}} minute ago",
-    "minute_other": "{{count}} minutes ago"
-  },
+  "lastActive": "Last active",
   "lastName": {
     "error": {
       "max": "Last name can't be longer than 50 characters.",
@@ -425,7 +416,7 @@
       "id": "ID",
       "invitedBy": "$t(invitedBy)",
       "joinedAt": "$t(joinedAt)",
-      "lastActive": "$t(lastActive.label)",
+      "lastActive": "$t(lastActive)",
       "nickname": "Nickname",
       "position": "$t(position.label)",
       "status": "$t(status.name)"
@@ -452,7 +443,7 @@
       "id": "ID",
       "invitedAt": "$t(invitedAt)",
       "invitedBy": "$t(invitedBy)",
-      "lastActive": "$t(lastActive.label)",
+      "lastActive": "$t(lastActive)",
       "nickname": "Nickname",
       "status": "$t(status.name)",
       "team": "$t(team.name.label2)",
@@ -552,6 +543,12 @@
     ],
     "title": "Terms of Service",
     "updated": "Last updated: December 2, 2026"
+  },
+  "timeAgo": {
+    "day": "{{count}}d ago",
+    "hour": "{{count}}h ago",
+    "justNow": "Just now",
+    "minute": "{{count}}m ago"
   },
   "tryAgain": "Try again",
   "updatedAt": "Updated at",

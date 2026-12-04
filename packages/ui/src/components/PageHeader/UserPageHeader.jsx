@@ -1,4 +1,4 @@
-import { LastActiveBadge, YouBadge } from '@ui/components/badges'
+import { TimeAgoBadge, YouBadge } from '@ui/components/badges'
 import { BackButton } from '@ui/components/buttons'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
@@ -19,10 +19,8 @@ const LastActiveInfo = ({ date }) => {
 
   return (
     <div className='flex gap-1'>
-      <span className='text-sm text-muted-foreground'>
-        {t('lastActive.label')}:
-      </span>
-      <LastActiveBadge date={date} className='text-sm text-muted-foreground' />
+      <span className='text-sm text-muted-foreground'>{t('lastActive')}:</span>
+      <TimeAgoBadge date={date} className='text-sm text-muted-foreground' />
     </div>
   )
 }
