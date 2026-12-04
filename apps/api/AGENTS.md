@@ -67,6 +67,11 @@ Security decisions that aren't obvious from the code:
   [README.md](README.md#-jwt-secret-rotation).
 - **Token storage**: refresh and one-time tokens are stored as SHA-256 hashes
   only, so a leaked database can't be used to redeem them.
+- **Separate sessions**: the refresh cookie name follows the request `Origin`.
+  `FE_ADMIN_URL` gets `admin-<COOKIE_REFRESH_TOKEN_NAME>`, everything else gets
+  `COOKIE_REFRESH_TOKEN_NAME`, so each app has its own cookie, rotation chain,
+  and logout. Login from the admin origin rejects non-admin roles. `Origin`
+  can't be set by page scripts and CORS limits it to `ALLOWED_ORIGINS`.
 - **Email enumeration**: login and password reset return the same response and
   take the same time whether or not the account exists (login compares against a
   dummy bcrypt hash on a miss). Signup still returns `EmailAlreadyInUse`;

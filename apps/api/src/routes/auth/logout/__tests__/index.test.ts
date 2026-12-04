@@ -54,6 +54,28 @@ describe('auth /logout', () => {
       expect(setCookie).toContain('Max-Age=0')
     })
 
+    it('reads and deletes the admin cookie for the admin origin', async () => {
+      const adminCookieName = `admin-${env.COOKIE_REFRESH_TOKEN_NAME}`
+
+      const res = await post(app, LOGOUT_URL, undefined, {
+        Origin: env.FE_ADMIN_URL,
+        Cookie: `${adminCookieName}=${REFRESH_TOKEN}`
+      })
+
+      expect(res.status).toBe(HttpStatus.NO_CONTENT)
+      expect(mockLogout).toHaveBeenCalledWith(REFRESH_TOKEN)
+      expect(res.headers.get('set-cookie')).toContain(`${adminCookieName}=`)
+    })
+
+    it('ignores the user cookie for the admin origin', async () => {
+      await post(app, LOGOUT_URL, undefined, {
+        ...cookieHeader,
+        Origin: env.FE_ADMIN_URL
+      })
+
+      expect(mockLogout).not.toHaveBeenCalledWith(REFRESH_TOKEN)
+    })
+
     it('logs out when no refresh token exists', async () => {
       const res = await post(app, LOGOUT_URL)
 
