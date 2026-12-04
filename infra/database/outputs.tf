@@ -9,6 +9,6 @@ output "connection" {
     POSTGRES_DB       = neon_project.main.database_name
     POSTGRES_USER     = neon_project.main.database_user
     POSTGRES_PASSWORD = neon_project.main.database_password
-    POSTGRES_SSLMODE  = "require"
+    POSTGRES_SSLMODE  = "verify-full"
   }
 }
