@@ -1,10 +1,9 @@
 import type { ErrorHandler } from 'hono'
-import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import { HTTPException } from 'hono/http-exception'
 
 import { isDevEnv } from '@/env'
-import { APP_ERROR_NAME, AppError, ErrorCode, ErrorRegistry } from '@/errors'
+import { AppError, ErrorCode, ErrorRegistry, toErrorResponse } from '@/errors'
 import { logger } from '@/logging'
 import { HttpStatus } from '@/net/http'
 import { getErrorTracker } from '@/services'
@@ -37,16 +36,8 @@ export const onError: ErrorHandler = (err, c) => {
   getErrorTracker().captureError(err)
 
   const { code, message } = toPublicError(err)
-  const { status } = ErrorRegistry[code]
+  const { body, status } = toErrorResponse(code, message)
   const stack = isDevEnv() ? err.stack : undefined
 
-  return c.json(
-    {
-      name: APP_ERROR_NAME,
-      code,
-      error: message,
-      stack
-    },
-    status as ContentfulStatusCode
-  )
+  return c.json({ ...body, stack }, status)
 }

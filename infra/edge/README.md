@@ -3,8 +3,9 @@
 Serves the API at `api.smela.me`, because Cloud Run domain mappings are not
 available in `europe-west3`. The Worker forwards requests to the `run.app` URL
 and tells the API the real client IP (`X-Client-IP`), vouching for it with a
-shared secret (`EDGE_SECRET`). The browser sees one site, so the refresh cookie
-works for the frontends on `smela.me`.
+shared secret (`EDGE_SECRET`). The API rejects any request without that secret,
+so the `run.app` URL can't be used to skip the edge. The browser sees one site,
+so the refresh cookie works for the frontends on `smela.me`.
 
 Add `CLOUDFLARE_API_TOKEN` to `infra/.env` (Cloudflare dashboard -> My Profile
 -> API Tokens, custom token `smela-infra`). It needs Workers Scripts edit and
@@ -21,3 +22,8 @@ bun run infra edge output -raw edge_secret   # set as EDGE_SECRET in apps/api/.e
 
 [Redeploy the API](../api/README.md#deploy) after setting `EDGE_SECRET`. The
 state holds the secret, same as the database state.
+
+The Worker and the API each hold a copy of the secret, and the API rejects any
+request whose secret doesn't match. Changing it (e.g. replacing
+`random_password.edge_secret`) means the API answers 403 until it is redeployed
+with the new value, so expect a few minutes of downtime.
