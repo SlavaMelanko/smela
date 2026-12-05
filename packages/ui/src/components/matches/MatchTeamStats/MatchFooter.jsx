@@ -1,8 +1,6 @@
 import { Button } from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
-import { ChartColumn, Clock, Server } from 'lucide-react'
-
-import { durationMinutes } from '../match'
+import { ChartColumn, Server } from 'lucide-react'
 
 const FooterItem = ({ icon: Icon, children }) => (
   <span className='inline-flex items-center gap-1.5'>
@@ -18,21 +16,6 @@ const ServerInfo = ({ server }) => {
     <span title={t('match.server')}>
       <FooterItem icon={Server}>{server.address ?? server.name}</FooterItem>
     </span>
-  )
-}
-
-const MatchDuration = ({ startedAt, endedAt }) => {
-  const { t } = useLocale()
-  const minutes = durationMinutes(startedAt, endedAt)
-
-  if (minutes === null) {
-    return null
-  }
-
-  return (
-    <FooterItem icon={Clock}>
-      {t('match.duration', { count: minutes })}
-    </FooterItem>
   )
 }
 
@@ -52,7 +35,6 @@ export const MatchFooter = ({ match }) => (
   <div className='flex flex-wrap items-center justify-between gap-3'>
     <div className='flex flex-wrap items-center gap-4 text-sm text-muted-foreground'>
       <ServerInfo server={match.server} />
-      <MatchDuration startedAt={match.startedAt} endedAt={match.endedAt} />
     </div>
     <AdvancedStatsButton />
   </div>

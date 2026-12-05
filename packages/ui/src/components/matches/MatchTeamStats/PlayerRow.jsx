@@ -20,8 +20,8 @@ export const PlayerRow = ({ player }) => {
         <div className='flex items-center gap-2'>
           <PlayerAvatar player={player} />
           <PlayerName player={player} />
-          {player.isOwner && <YouBadge className='m-0 text-sm' />}
           <MvpCount count={player.mvp} />
+          {player.isOwner && <YouBadge className='m-0 text-sm' />}
         </div>
       </TableCell>
       <StatCell>{player.kills}</StatCell>
