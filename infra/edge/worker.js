@@ -6,7 +6,12 @@ export default {
     url.hostname = env.ORIGIN_HOST
 
     const upstream = new Request(url, request)
-    upstream.headers.set('X-Client-IP', request.headers.get('CF-Connecting-IP'))
+    const clientIp = request.headers.get('CF-Connecting-IP')
+
+    if (clientIp) {
+      upstream.headers.set('X-Client-IP', clientIp)
+    }
+
     upstream.headers.set('X-Edge-Secret', env.EDGE_SECRET)
 
     return fetch(upstream)

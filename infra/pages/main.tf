@@ -37,7 +37,7 @@ resource "cloudflare_dns_record" "app" {
   zone_id = var.zone_id
   name    = each.value
   type    = "CNAME"
-  content = "${cloudflare_pages_project.app[each.key].name}.pages.dev"
+  content = cloudflare_pages_project.app[each.key].subdomain # may carry a random suffix if the name is taken
   proxied = true
   ttl     = 1 # automatic
 }
