@@ -199,6 +199,41 @@
     "noun": "Logout",
     "verb": "Log out"
   },
+  "match": {
+    "advancedStats": "Advanced stats",
+    "assists": {
+      "abbr": "A",
+      "label": "Assists"
+    },
+    "damage": {
+      "abbr": "DMG",
+      "label": "Damage"
+    },
+    "deaths": {
+      "abbr": "D",
+      "label": "Deaths"
+    },
+    "duration": "{{count}} min",
+    "empty": "No matches yet",
+    "headshotPercent": {
+      "abbr": "HS%",
+      "label": "Headshot percentage"
+    },
+    "kda": "K/D/A",
+    "kills": {
+      "abbr": "K",
+      "label": "Kills"
+    },
+    "mvp": "MVP",
+    "player": "Player",
+    "result": {
+      "draw": "Draw",
+      "loss": "Loss",
+      "win": "Win"
+    },
+    "server": "Server",
+    "toggle": "Toggle match details"
+  },
   "membership": "Membership",
   "moreActions": "More actions",
   "name": {
