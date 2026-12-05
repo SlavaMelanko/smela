@@ -2,6 +2,12 @@
 // which the API can't see behind Cloudflare
 export default {
   fetch(request, env) {
+    // The API rejects requests without the secret, so fail loudly here
+    if (!env.EDGE_SECRET) {
+      console.error('EDGE_SECRET binding is missing')
+      return new Response('Edge misconfigured', { status: 500 })
+    }
+
     const url = new URL(request.url)
     url.hostname = env.ORIGIN_HOST
 

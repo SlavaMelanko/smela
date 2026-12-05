@@ -9,6 +9,8 @@ export { verifyCaptcha } from './captcha/captcha'
 
 export { cors } from './cors'
 
+export { createEdgeGuard, edgeGuard } from './edge-guard'
+
 export { requestLogger } from './logger'
 
 export {
