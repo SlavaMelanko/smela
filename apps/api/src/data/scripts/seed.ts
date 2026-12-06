@@ -7,7 +7,7 @@
  * Non-production only: teams and test users
  *
  * Usage:
- *   bun run db:seed
+ *   bun run db:seed (needs src/data/scripts/.env, see .env.example)
  */
 
 import { faker } from '@faker-js/faker'
@@ -50,7 +50,9 @@ faker.seed(42)
 const SEED_USER_PASSWORD = process.env['SEED_USER_PASSWORD']
 
 if (!SEED_USER_PASSWORD) {
-  console.error('❌ SEED_USER_PASSWORD is not set')
+  console.error(
+    '❌ SEED_USER_PASSWORD is not set, see src/data/scripts/.env.example'
+  )
   process.exit(1)
 }
 

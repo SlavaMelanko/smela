@@ -4,8 +4,9 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 
 import { env, isDevOrTestEnv } from '@/env'
 
+import { isAdminOrigin } from '../origin'
+
 const options = {
-  name: env.COOKIE_REFRESH_TOKEN_NAME,
   maxAge: env.COOKIE_REFRESH_TOKEN_EXPIRATION,
   domain:
     env.COOKIE_REFRESH_TOKEN_DOMAIN && !isDevOrTestEnv()
@@ -17,12 +18,18 @@ const options = {
   path: '/'
 }
 
+// Each frontend gets its own cookie, so user and admin sessions stay separate
+const getCookieName = (c: Context) =>
+  isAdminOrigin(c)
+    ? `admin-${env.COOKIE_REFRESH_TOKEN_NAME}`
+    : env.COOKIE_REFRESH_TOKEN_NAME
+
 export const getRefreshCookie = (c: Context): string | undefined => {
-  return getCookie(c, options.name)
+  return getCookie(c, getCookieName(c))
 }
 
 export const setRefreshCookie = (c: Context, token: string): void => {
-  setCookie(c, options.name, token, {
+  setCookie(c, getCookieName(c), token, {
     httpOnly: options.httpOnly,
     secure: options.secure,
     sameSite: options.sameSite,
@@ -33,7 +40,7 @@ export const setRefreshCookie = (c: Context, token: string): void => {
 }
 
 export const deleteRefreshCookie = (c: Context): void => {
-  deleteCookie(c, options.name, {
+  deleteCookie(c, getCookieName(c), {
     path: options.path,
     ...(options.domain && { domain: options.domain })
   })

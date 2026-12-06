@@ -11,6 +11,7 @@ import {
   authRateLimiter,
   authRequestSizeLimiter,
   cors,
+  edgeGuard,
   generalRateLimiter,
   generalRequestSizeLimiter,
   requestLogger,
@@ -23,6 +24,7 @@ import {
 import {
   adminRoutes,
   authPublicRoutes,
+  healthRoute,
   ownerRoutes,
   userRoutesAllowNew,
   userRoutesVerifiedOnly
@@ -43,9 +45,12 @@ class Server {
   }
 
   private setupMiddleware() {
+    // Edge guard runs right after CORS, so requests that bypass the edge cost
+    // almost no work, yet a browser still sees its 403, not a CORS error
     this.app
       .use(secureHeaders)
       .use(cors)
+      .use(edgeGuard)
       .use(requestId())
       .use(requestLogger)
       .use(generalRequestSizeLimiter)
@@ -54,6 +59,7 @@ class Server {
   }
 
   private setupRoutes() {
+    this.app.route('/health', healthRoute)
     this.createRouteGroup('/api/v1/auth', authPublicRoutes, [
       authRequestSizeLimiter,
       authRateLimiter

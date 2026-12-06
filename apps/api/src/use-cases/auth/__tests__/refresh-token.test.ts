@@ -126,6 +126,25 @@ describe('refreshAuthTokens', () => {
     expect(result.data.user).toEqual(mockUser)
   })
 
+  it('rejects a plain user when adminOnly is set', async () => {
+    expect(
+      refreshAuthTokens(
+        { refreshToken: mockRefreshToken, adminOnly: true },
+        mockDeviceInfo
+      )
+    ).rejects.toMatchObject({ code: ErrorCode.InvalidRefreshToken })
+  })
+
+  it('refreshes an admin when adminOnly is set', async () => {
+    mockUser = { ...mockUser, role: Role.Admin }
+
+    const result = await refreshAuthTokens(
+      { refreshToken: mockRefreshToken, adminOnly: true },
+      mockDeviceInfo
+    )
+    expect(result.data.user.role).toBe(Role.Admin)
+  })
+
   it('revokes old refresh token after successful refresh', async () => {
     await refreshAuthTokens({ refreshToken: mockRefreshToken }, mockDeviceInfo)
 

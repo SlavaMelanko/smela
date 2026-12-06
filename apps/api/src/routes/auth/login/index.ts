@@ -3,7 +3,12 @@ import { Hono } from 'hono'
 import type { AppContext } from '@/context'
 
 import { validateBody, verifyCaptcha } from '@/middleware'
-import { getDeviceInfo, HttpStatus, setRefreshCookie } from '@/net/http'
+import {
+  getDeviceInfo,
+  HttpStatus,
+  isAdminOrigin,
+  setRefreshCookie
+} from '@/net/http'
 import { logInWithEmail } from '@/use-cases/auth/login'
 
 import { loginBodySchema } from './schema'
@@ -18,7 +23,10 @@ loginRoute.post(
     const { email, password } = c.req.valid('json')
     const deviceInfo = getDeviceInfo(c)
 
-    const result = await logInWithEmail({ email, password }, deviceInfo)
+    const result = await logInWithEmail(
+      { email, password, adminOnly: isAdminOrigin(c) },
+      deviceInfo
+    )
 
     setRefreshCookie(c, result.refreshToken)
 

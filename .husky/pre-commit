@@ -3,3 +3,4 @@
 set -e
 
 bun run --filter '*' --sequential lint:staged
+bun lint-staged

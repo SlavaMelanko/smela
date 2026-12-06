@@ -52,7 +52,10 @@ describe('PasswordConstraint.STRONG', () => {
     ['NOLOWER1!', true],
     ['NoDigits!', false],
     ['NoSpecial1', false],
-    ['Ab1!', true]
+    ['Ab1!', true],
+    ['Pa\\ss/w0rd', true],
+    ['Pa-ss_w0rd~', true],
+    ['Pass w0rd!', false]
   ])('%s -> %s', (value, expected) => {
     expect(PasswordConstraint.STRONG.test(value)).toBe(expected)
   })

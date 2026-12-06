@@ -178,6 +178,28 @@ describe('logInWithEmail', () => {
     expect(result.data.user.role).toBe(Role.Admin)
   })
 
+  it('rejects a plain user when adminOnly is set', async () => {
+    expect(
+      logInWithEmail({ ...mockLoginParams, adminOnly: true }, mockDeviceInfo)
+    ).rejects.toMatchObject({
+      name: 'AppError',
+      code: ErrorCode.InvalidCredentials
+    })
+  })
+
+  it('logs in an admin when adminOnly is set', async () => {
+    mockUserRepo.findByEmail.mockImplementation(async () => ({
+      ...mockUser,
+      role: Role.Admin
+    }))
+
+    const result = await logInWithEmail(
+      { ...mockLoginParams, adminOnly: true },
+      mockDeviceInfo
+    )
+    expect(result.data.user.role).toBe(Role.Admin)
+  })
+
   it('throws InvalidCredentials when user does not exist', async () => {
     mockUserRepo.findByEmail.mockImplementation(async () => null)
 

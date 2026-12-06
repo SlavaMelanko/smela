@@ -20,12 +20,18 @@ export const ProfileDropdown = ({ nickname, status, menu }) => {
           <Button
             variant='ghost'
             size='icon'
-            className='rounded-full'
+            className='rounded-full md:w-auto md:gap-2 md:pr-3 md:pl-1.5'
             aria-label={t('profile.label')}
+            title={nickname}
           />
         }
       >
         <UserAvatar nickname={nickname} status={status} />
+        {nickname && (
+          <span className='hidden max-w-28 truncate text-sm font-medium md:inline'>
+            {nickname}
+          </span>
+        )}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align='end'>

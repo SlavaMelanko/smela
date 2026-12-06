@@ -20,6 +20,11 @@ multi-tenancy, role-based access control, and permission-based access.
 - `apps/admin` — Admin interface (see
   [apps/admin/AGENTS.md](apps/admin/AGENTS.md))
 
+### Infrastructure
+
+- `infra` — OpenTofu, one root per component with its own state (see
+  [infra/README.md](infra/README.md))
+
 ### Packages
 
 - `packages/contracts` — Shared API/web contracts (roles, user statuses,
@@ -39,6 +44,9 @@ multi-tenancy, role-based access control, and permission-based access.
   (`packages/ui`) and the `react-email` dev server (`packages/emails`)
 - [tmux](https://github.com/tmux/tmux/wiki)
 - [Docker](https://www.docker.com/) for running PostgreSQL
+- [OpenTofu](https://opentofu.org/) (optional) — only for managing cloud
+  infrastructure in `infra/`
+- [jq](https://jqlang.org/) (optional) — only for `bun run db:migrate:prod`
 
 ## Coding Standards
 
@@ -82,6 +90,11 @@ plugin. If it's installed, its suggestions must follow them.
   `packages/ui`; don't replace them with native equivalents.
 
 ## Dev Notes
+
+- The Privacy Policy and Terms of Service text (`privacyPolicy` and
+  `termsOfService` in `packages/i18n/src/resources`) is starter content for
+  smela. It names the product, the contact email, and the services in use.
+  Replace it when you copy the kit.
 
 - Keep the React version in sync across `packages/ui`, `packages/emails`,
   `apps/web`, and `apps/admin`. When upgrading React, update all of them

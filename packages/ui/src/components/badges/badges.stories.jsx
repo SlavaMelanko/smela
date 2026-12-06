@@ -1,4 +1,4 @@
-import { LastActiveBadge } from './LastActiveBadge'
+import { TimeAgoBadge } from './TimeAgoBadge'
 import { YouBadge } from './YouBadge'
 
 const ago = seconds => new Date(Date.now() - seconds * 1000).toISOString()
@@ -19,25 +19,25 @@ export default {
   parameters: { layout: 'centered' }
 }
 
-export const LastActive = {
+export const TimeAgo = {
   render: () => (
     <table className='border-separate border-spacing-y-2 text-sm'>
       <tbody>
         {[
-          { label: 'Just now (30s ago)', date: ago(30) },
-          { label: '1 minute ago', date: ago(MINUTE) },
-          { label: '5 minutes ago', date: ago(5 * MINUTE) },
-          { label: '1 hour ago', date: ago(HOUR) },
-          { label: '3 hours ago', date: ago(3 * HOUR) },
-          { label: '1 day ago', date: ago(DAY) },
-          { label: '7 days ago', date: ago(7 * DAY) },
-          { label: '31 days ago (date fallback)', date: ago(31 * DAY) },
+          { label: 'just now (30s)', date: ago(30) },
+          { label: '1 minute', date: ago(MINUTE) },
+          { label: '5 minutes', date: ago(5 * MINUTE) },
+          { label: '1 hour', date: ago(HOUR) },
+          { label: '3 hours', date: ago(3 * HOUR) },
+          { label: '1 day (yesterday)', date: ago(DAY) },
+          { label: '7 days', date: ago(7 * DAY) },
+          { label: '31 days (date fallback)', date: ago(31 * DAY) },
           { label: 'null', date: null }
         ].map(({ label, date }) => (
           <tr key={label}>
             <td className='pr-8 text-muted-foreground'>{label}</td>
             <td>
-              <LastActiveBadge date={date} />
+              <TimeAgoBadge date={date} />
             </td>
           </tr>
         ))}

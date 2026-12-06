@@ -1,4 +1,4 @@
-import { LastActiveBadge } from '@ui/components/badges'
+import { TimeAgoBadge } from '@ui/components/badges'
 import { StatusBadge } from '@ui/components/UserStatus'
 import { getFullName } from '@ui/lib/format/user'
 
@@ -51,7 +51,7 @@ export const getColumns = (t, formatDate) => {
     {
       accessorKey: 'lastActive',
       header: label('lastActive'),
-      cell: info => <LastActiveBadge date={info.getValue()} />,
+      cell: info => <TimeAgoBadge date={info.getValue()} />,
       hidden: true
     }
   ]

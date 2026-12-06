@@ -6,6 +6,7 @@ import {
   comparePasswordHashes,
   getDummyPasswordHash
 } from '@/security/password'
+import { isAdmin } from '@/types'
 
 import { resolvePermissionList } from '../resolve-permissions'
 import { resolveUserTeams } from '../resolve-team'
@@ -14,10 +15,11 @@ import { createAuthTokens } from '../tokens'
 export interface LoginInput {
   email: string
   password: string
+  adminOnly?: boolean
 }
 
 export const logInWithEmail = async (
-  { email, password }: LoginInput,
+  { email, password, adminOnly }: LoginInput,
   deviceInfo: DeviceInfo
 ) => {
   const user = await userRepo.findByEmail(email)
@@ -29,6 +31,11 @@ export const logInWithEmail = async (
   const isPasswordValid = await comparePasswordHashes(password, passwordHash)
 
   if (!user || !auth?.passwordHash || !isPasswordValid) {
+    throw new AppError(ErrorCode.InvalidCredentials)
+  }
+
+  // A plain user must not get a session on the admin app
+  if (adminOnly && !isAdmin(user.role)) {
     throw new AppError(ErrorCode.InvalidCredentials)
   }
 

@@ -7,8 +7,8 @@ multiple configurations, IP detection, and environment-aware defaults.
 
 - 🚦 **Flexible Rate Limiting**: Configure limits, windows, and behaviors per
   endpoint
-- 🌍 **Smart IP Detection**: Supports X-Forwarded-For, X-Real-IP, and
-  CF-Connecting-IP headers
+- 🌍 **Spoof-Safe IP Detection**: Trusts only the platform's X-Forwarded-For
+  entry or the edge proxy's X-Client-IP
 - 🎯 **Predefined Presets**: Ready-to-use configurations for common scenarios
 - 🧪 **Test-Friendly**: High limits in development/test environments
 - 📊 **Standard Headers**: RFC-compliant rate limit headers
@@ -130,15 +130,18 @@ const advancedLimiter = createRateLimiter({
 
 ## IP Detection
 
-The middleware automatically detects client IPs from various headers:
+The middleware keys requests by `getClientIp` from `@/net/http`:
 
-1. **X-Forwarded-For** (takes first IP if multiple)
-2. **X-Real-IP**
-3. **CF-Connecting-IP** (Cloudflare)
-4. **Fallback**: `'unknown-ip'`
+1. **X-Client-IP**, only when `X-Edge-Secret` matches `EDGE_SECRET`
+2. **X-Forwarded-For**, the last entry (the platform appends it; earlier entries
+   come from the client)
+3. **Fallback**: `'unknown-ip'`
+
+`X-Real-IP` and `CF-Connecting-IP` are ignored, because any client can send
+them.
 
 ```typescript
-import { getClientIp } from '@/middleware/rate-limiter'
+import { getClientIp } from '@/net/http'
 
 app.use('*', (c, next) => {
   const clientIp = getClientIp(c)
@@ -250,7 +253,6 @@ bun test src/middleware/rate-limiter/__tests__/
 # Run specific test files
 bun test src/middleware/rate-limiter/__tests__/core.test.ts
 bun test src/middleware/rate-limiter/__tests__/presets.test.ts
-bun test src/middleware/rate-limiter/__tests__/utils.test.ts
 ```
 
 ## Module Structure
@@ -259,12 +261,10 @@ bun test src/middleware/rate-limiter/__tests__/utils.test.ts
 src/middleware/rate-limiter/
 ├── README.md          # This documentation
 ├── config.ts          # Type definitions and interfaces
-├── utils.ts           # Utility functions (IP detection)
 ├── core.ts            # Core rate limiter creation logic
 ├── presets.ts         # Predefined rate limiters
 ├── index.ts           # Main exports
 └── __tests__/         # Comprehensive test suite
-    ├── utils.test.ts
     ├── core.test.ts
     └── presets.test.ts
 ```

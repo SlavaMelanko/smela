@@ -14,6 +14,12 @@ export const networkEnvVars = (nodeEnv?: string) => {
   // HMAC keys must be at least as long as the hash output (RFC 7518 §3.2),
   // otherwise a single issued token lets attackers brute-force the secret offline
   const jwtSecretSchema = z.string().min(32)
+  // Header values lose surrounding whitespace in transit, so a secret with
+  // spaces or control characters would never match what the edge sends
+  const edgeSecretSchema = z
+    .string()
+    .min(32)
+    .regex(/^[\x21-\x7E]+$/, 'Use printable ASCII without spaces')
 
   return {
     // JWT configuration
@@ -30,6 +36,13 @@ export const networkEnvVars = (nodeEnv?: string) => {
       .positive()
       .default(refreshTokenExpiration(nodeEnv)),
     COOKIE_REFRESH_TOKEN_DOMAIN: z.string().optional(), // domain for cookies in production/staging
+
+    // Shared with the edge proxy. Requests without it are rejected, and the
+    // edge vouches for the client IP. Required for staging/production, so the
+    // guard can't be switched off by a missing value
+    EDGE_SECRET: isStagingOrProd(nodeEnv)
+      ? edgeSecretSchema
+      : edgeSecretSchema.optional(),
 
     // CORS: Required for staging/production, optional for dev/test
     ALLOWED_ORIGINS: isStagingOrProd(nodeEnv)

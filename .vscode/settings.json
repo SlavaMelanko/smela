@@ -11,5 +11,9 @@
     "**/playwright-report": true,
     "**/test-results": true
   },
-  "cSpell.words": ["anthropics", "smela"]
+  "[opentofu]": {
+    "editor.defaultFormatter": "opentofu.vscode-opentofu",
+    "editor.formatOnSave": true
+  },
+  "cSpell.words": ["anthropics", "opentofu", "smela", "tfvars"]
 }

@@ -16,6 +16,8 @@ describe('validateEnvVars', () => {
   let consoleErrorSpy: ReturnType<typeof spyOn>
   let processExitMock: ReturnType<typeof mock>
 
+  const edgeSecret = 'e'.repeat(32)
+
   const createBaseEnv = (nodeEnv: string = 'development'): typeof Bun.env => ({
     NODE_ENV: nodeEnv,
     POSTGRES_USER: 'testuser',
@@ -84,7 +86,7 @@ describe('validateEnvVars', () => {
 
     // POSTGRES_URL construction
     expect(devEnv.POSTGRES_URL).toBe(
-      'postgresql://testuser:TestPass123!@localhost:5432/test_db'
+      'postgresql://testuser:TestPass123!@localhost:5432/test_db?sslmode=disable'
     )
   })
 
@@ -131,12 +133,14 @@ describe('validateEnvVars', () => {
     const stagingEnv = {
       ...createBaseEnv('staging'),
       ALLOWED_ORIGINS: 'https://staging.example.com',
-      EMAIL_RESEND_API_KEY: 'test-resend-key'
+      EMAIL_RESEND_API_KEY: 'test-resend-key',
+      EDGE_SECRET: edgeSecret
     }
     const prodEnv = {
       ...createBaseEnv('production'),
       ALLOWED_ORIGINS: 'https://example.com,https://www.example.com',
-      EMAIL_RESEND_API_KEY: 'test-resend-key'
+      EMAIL_RESEND_API_KEY: 'test-resend-key',
+      EDGE_SECRET: edgeSecret
     }
 
     const validStaging = validateEnvVars(stagingEnv)
@@ -164,7 +168,8 @@ describe('validateEnvVars', () => {
   test('defaults refresh token lifetime to 30 days in production only', () => {
     const remoteEnv = {
       ALLOWED_ORIGINS: 'https://example.com',
-      EMAIL_RESEND_API_KEY: 'test-key'
+      EMAIL_RESEND_API_KEY: 'test-key',
+      EDGE_SECRET: edgeSecret
     }
 
     const prodEnv = validateEnvVars({
@@ -196,7 +201,8 @@ describe('validateEnvVars', () => {
     processExitMock.mockClear()
     validateEnvVars({
       ...createBaseEnv('staging'),
-      ALLOWED_ORIGINS: 'https://staging.example.com'
+      ALLOWED_ORIGINS: 'https://staging.example.com',
+      EDGE_SECRET: edgeSecret
     })
     expect(processExitMock).toHaveBeenCalledWith(1)
 
@@ -204,7 +210,8 @@ describe('validateEnvVars', () => {
     processExitMock.mockClear()
     validateEnvVars({
       ...createBaseEnv('production'),
-      ALLOWED_ORIGINS: 'https://example.com'
+      ALLOWED_ORIGINS: 'https://example.com',
+      EDGE_SECRET: edgeSecret
     })
     expect(processExitMock).toHaveBeenCalledWith(1)
 
@@ -213,7 +220,8 @@ describe('validateEnvVars', () => {
     const validStagingEnv = validateEnvVars({
       ...createBaseEnv('staging'),
       ALLOWED_ORIGINS: 'https://staging.example.com',
-      EMAIL_RESEND_API_KEY: 'test-key'
+      EMAIL_RESEND_API_KEY: 'test-key',
+      EDGE_SECRET: edgeSecret
     })
     expect(validStagingEnv.EMAIL_RESEND_API_KEY).toBe('test-key')
     expect(processExitMock).not.toHaveBeenCalled()
@@ -223,11 +231,47 @@ describe('validateEnvVars', () => {
     const validProdEnv = validateEnvVars({
       ...createBaseEnv('production'),
       ALLOWED_ORIGINS: 'https://example.com',
-      EMAIL_RESEND_API_KEY: 'test-key'
+      EMAIL_RESEND_API_KEY: 'test-key',
+      EDGE_SECRET: edgeSecret
     })
     expect(validProdEnv.EMAIL_RESEND_API_KEY).toBe('test-key')
     expect(processExitMock).not.toHaveBeenCalled()
   })
+
+  test('requires EDGE_SECRET in staging and production only', () => {
+    const remoteEnv = {
+      ALLOWED_ORIGINS: 'https://example.com',
+      EMAIL_RESEND_API_KEY: 'test-key'
+    }
+
+    const devEnv = validateEnvVars(createBaseEnv('development'))
+    expect(devEnv.EDGE_SECRET).toBeUndefined()
+    expect(processExitMock).not.toHaveBeenCalled()
+
+    validateEnvVars({ ...createBaseEnv('staging'), ...remoteEnv })
+    expect(processExitMock).toHaveBeenCalledWith(1)
+
+    processExitMock.mockClear()
+    validateEnvVars({ ...createBaseEnv('production'), ...remoteEnv })
+    expect(processExitMock).toHaveBeenCalledWith(1)
+
+    processExitMock.mockClear()
+    const prodEnv = validateEnvVars({
+      ...createBaseEnv('production'),
+      ...remoteEnv,
+      EDGE_SECRET: edgeSecret
+    })
+    expect(prodEnv.EDGE_SECRET).toBe(edgeSecret)
+    expect(processExitMock).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    { value: `${'e'.repeat(32)} `, desc: 'trailing space' },
+    { value: `e e${'e'.repeat(32)}`, desc: 'inner space' },
+    { value: `${'e'.repeat(32)}\n`, desc: 'newline' }
+  ])('rejects EDGE_SECRET with $desc', ({ value }) =>
+    expectInvalidField('EDGE_SECRET', value)
+  )
 
   test.each([
     { field: 'POSTGRES_USER', value: undefined, desc: 'missing user' },

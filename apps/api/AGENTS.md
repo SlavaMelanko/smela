@@ -67,6 +67,11 @@ Security decisions that aren't obvious from the code:
   [README.md](README.md#-jwt-secret-rotation).
 - **Token storage**: refresh and one-time tokens are stored as SHA-256 hashes
   only, so a leaked database can't be used to redeem them.
+- **Separate sessions**: the refresh cookie name follows the request `Origin`.
+  `FE_ADMIN_URL` gets `admin-<COOKIE_REFRESH_TOKEN_NAME>`, everything else gets
+  `COOKIE_REFRESH_TOKEN_NAME`, so each app has its own cookie, rotation chain,
+  and logout. Login from the admin origin rejects non-admin roles. `Origin`
+  can't be set by page scripts and CORS limits it to `ALLOWED_ORIGINS`.
 - **Email enumeration**: login and password reset return the same response and
   take the same time whether or not the account exists (login compares against a
   dummy bcrypt hash on a miss). Signup still returns `EmailAlreadyInUse`;
@@ -83,8 +88,13 @@ Security decisions that aren't obvious from the code:
   than 30s after revocation revokes all of the user's sessions.
 - **One-time tokens**: consume them through `consumeOneTimeToken`, which marks a
   `Pending` token used atomically, so concurrent requests can't redeem it twice.
-- **Secrets**: `JWT_SECRET` and `JWT_SECRET_PREVIOUS` need at least 32
-  characters.
+- **Edge only**: in staging and production every request must carry
+  `X-Edge-Secret` matching `EDGE_SECRET`, otherwise `edgeGuard` returns 403
+  before any other middleware runs. Cloud Run is public, so this stops clients
+  from skipping the Cloudflare edge via the `run.app` URL. Without `EDGE_SECRET`
+  (local development, tests) the guard is off.
+- **Secrets**: `JWT_SECRET`, `JWT_SECRET_PREVIOUS` and `EDGE_SECRET` need at
+  least 32 characters.
 - **Logging**: request logs record method and path only, never headers, since
   they carry bearer tokens and refresh cookies.
 - **Team members**: `member.*` (global profile) on the team member route is
