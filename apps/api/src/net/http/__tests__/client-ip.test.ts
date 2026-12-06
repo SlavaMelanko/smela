@@ -5,10 +5,7 @@ import { getClientIp } from '../client-ip'
 
 const edgeSecret = 'a'.repeat(32)
 
-const getIp = async (
-  headers: Record<string, string>,
-  secret: string | undefined = edgeSecret
-) => {
+const getIp = async (headers: Record<string, string>, secret = edgeSecret) => {
   const app = new Hono()
   app.get('/', c => c.json({ ip: getClientIp(c, secret) }))
 
@@ -64,7 +61,7 @@ describe('getClientIp', () => {
   it('ignores X-Client-IP when no edge secret is configured', async () => {
     const ip = await getIp(
       { 'X-Edge-Secret': '', 'X-Client-IP': '6.6.6.6' },
-      undefined
+      ''
     )
 
     expect(ip).toBeNull()

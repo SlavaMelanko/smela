@@ -14,5 +14,10 @@ variable "hostname" {
 
 variable "origin_host" {
   type        = string
-  description = "Cloud Run host, without scheme (infra/api output url)"
+  description = "Cloud Run host, without scheme (infra/api output host)"
+
+  validation {
+    condition     = !strcontains(var.origin_host, "/")
+    error_message = "Use the bare host, e.g. smela-api-xyz.a.run.app, without scheme or path."
+  }
 }

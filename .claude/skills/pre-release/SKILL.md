@@ -14,7 +14,7 @@ draft release, and only after the user says yes (see "Draft the release").
 
 ## Run
 
-Run all five from the repo root, in this order. Do not stop when one fails:
+Run all steps from the repo root, in this order. Do not stop when one fails:
 every step runs so the report shows the full picture.
 
 1. `bun outdated`
@@ -22,9 +22,20 @@ every step runs so the report shows the full picture.
 3. `bun audit`
 4. `bunx knip`
 5. `docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact`
+6. `tofu fmt -check -recursive infra`
+7. `tofu -chdir=infra/<root> validate` for each root in `infra/`
+8. `docker run --rm -v "$PWD/infra:/infra:ro" aquasec/trivy:latest config --quiet --skip-files '**/terraform.tfstate*' /infra`
+9. Provider versions: compare each `version` in `infra/*/.terraform.lock.hcl`
+   with the latest stable release from
+   `https://registry.opentofu.org/v1/providers/<namespace>/<type>/versions`
 
-Gitleaks runs in Docker, so nothing needs installing. If Docker is not
-running, mark step 5 "skipped" and say why. Do not treat it as a failure.
+Gitleaks and Trivy run in Docker, so nothing needs installing. If Docker is not
+running, mark steps 5 and 8 "skipped" and say why. Do not treat it as a
+failure.
+
+`tofu validate` needs an initialized root. If a root has no `.terraform`
+folder, mark it "skipped (not initialized)". Do not run `tofu init`: it writes
+to the repo.
 
 Keep command output out of the chat. `bun audit` is long: read only the package
 lines, the `high` and `critical` advisory lines, and the totals.
@@ -39,6 +50,10 @@ syncpack   ok
 audit      45 vulnerabilities (6 high, 37 moderate, 2 low)
 knip       2 unused files, 1 unused dependency, 30 unused exports
 gitleaks   0 leaks
+tofu fmt   ok
+validate   4/4 roots valid
+trivy      0 misconfigurations
+providers  1 outdated (cloudflare 5.29.0 -> 5.30.0)
 ```
 
 Then a **Fix before release** list. High priority only, each item with the
@@ -51,11 +66,14 @@ High priority:
 - any `syncpack` issue
 - `knip` unused files or unused dependencies
 - an outdated package, only if it is also in the high or critical audit list
+- any `tofu fmt` or `tofu validate` failure
+- `trivy` findings rated high or critical
 
 Not on the list, summarized in the report line only:
 
-- medium and low `bun audit` findings
+- medium and low `bun audit` and `trivy` findings
 - outdated packages that are not in the audit list
+- outdated providers
 - `knip` unused exports and types
 
 Nothing high priority: say "Nothing to fix before release".

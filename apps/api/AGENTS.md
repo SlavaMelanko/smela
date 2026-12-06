@@ -88,8 +88,13 @@ Security decisions that aren't obvious from the code:
   than 30s after revocation revokes all of the user's sessions.
 - **One-time tokens**: consume them through `consumeOneTimeToken`, which marks a
   `Pending` token used atomically, so concurrent requests can't redeem it twice.
-- **Secrets**: `JWT_SECRET` and `JWT_SECRET_PREVIOUS` need at least 32
-  characters.
+- **Edge only**: in staging and production every request must carry
+  `X-Edge-Secret` matching `EDGE_SECRET`, otherwise `edgeGuard` returns 403
+  before any other middleware runs. Cloud Run is public, so this stops clients
+  from skipping the Cloudflare edge via the `run.app` URL. Without `EDGE_SECRET`
+  (local development, tests) the guard is off.
+- **Secrets**: `JWT_SECRET`, `JWT_SECRET_PREVIOUS` and `EDGE_SECRET` need at
+  least 32 characters.
 - **Logging**: request logs record method and path only, never headers, since
   they carry bearer tokens and refresh cookies.
 - **Team members**: `member.*` (global profile) on the team member route is
