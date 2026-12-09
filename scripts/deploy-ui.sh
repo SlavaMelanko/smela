@@ -48,6 +48,8 @@ CLOUDFLARE_ACCOUNT_ID="$(sed -En 's/^account_id *= *"(.*)"/\1/p' "$root/infra/pa
 export CLOUDFLARE_ACCOUNT_ID
 
 if [[ "$dry_run" == false ]]; then
+  # Locales are gitignored copies of packages/i18n, synced only on install
+  bun run --filter @smela/i18n sync
   bun run --filter "@smela/$app" build
 
   # Production is the branch set in infra/pages, so pass it explicitly
