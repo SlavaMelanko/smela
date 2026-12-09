@@ -1,6 +1,5 @@
 import { TimeAgoBadge } from '@ui/components/badges'
 
-import { ExpandToggle } from './ExpandToggle'
 import { MapName } from './MapName'
 import { MapThumb } from './MapThumb'
 import { MatchScore } from './MatchScore'
@@ -13,12 +12,9 @@ export const MatchHeader = ({ match }) => (
       <MapName map={match.map} />
     </div>
     <MatchScore match={match} />
-    <div className='flex items-center justify-end gap-4'>
-      <TimeAgoBadge
-        date={match.endedAt}
-        className='whitespace-nowrap text-sm text-muted-foreground'
-      />
-      <ExpandToggle />
-    </div>
+    <TimeAgoBadge
+      date={match.endedAt}
+      className='justify-self-end whitespace-nowrap text-sm text-muted-foreground'
+    />
   </div>
 )

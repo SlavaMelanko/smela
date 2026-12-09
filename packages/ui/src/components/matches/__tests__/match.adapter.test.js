@@ -5,7 +5,7 @@ import { lossOnWorkshopMap, matchesPage, winWithBots } from '../matches.mock'
 const OWNER = matchesPage.account_id
 
 describe('toMatch', () => {
-  it('maps map, server, score and timing', () => {
+  it('maps map, score and timing', () => {
     const match = toMatch(lossOnWorkshopMap, OWNER)
 
     expect(match).toMatchObject({
@@ -16,7 +16,6 @@ describe('toMatch', () => {
         url: lossOnWorkshopMap.map.url,
         imageUrl: null
       },
-      server: { name: 'Counter-Strike 2', address: '185.25.182.77:27015' },
       score: { ct: 13, t: 9 },
       startedAt: lossOnWorkshopMap.started_at,
       endedAt: lossOnWorkshopMap.ended_at

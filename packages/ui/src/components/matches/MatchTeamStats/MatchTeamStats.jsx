@@ -1,4 +1,3 @@
-import { MatchFooter } from './MatchFooter'
 import { TeamScoreboard } from './TeamScoreboard'
 
 export const MatchTeamStats = ({ match }) => (
@@ -6,6 +5,5 @@ export const MatchTeamStats = ({ match }) => (
     {match.teams.map(team => (
       <TeamScoreboard key={team.side} team={team} />
     ))}
-    <MatchFooter match={match} />
   </div>
 )

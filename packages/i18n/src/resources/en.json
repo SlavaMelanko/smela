@@ -200,7 +200,6 @@
     "verb": "Log out"
   },
   "match": {
-    "advancedStats": "Advanced stats",
     "assists": {
       "abbr": "A",
       "label": "Assists"
@@ -231,7 +230,6 @@
       "loss": "Loss",
       "win": "Win"
     },
-    "server": "Server",
     "toggle": "Toggle match details"
   },
   "membership": "Membership",

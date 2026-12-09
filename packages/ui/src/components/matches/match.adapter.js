@@ -45,10 +45,6 @@ export const toMatch = (raw, ownerAccountId) => {
       url: raw.map.url,
       imageUrl: raw.map.image_url
     },
-    server: {
-      name: raw.server.name,
-      address: raw.server.address
-    },
     score: { ct: raw.score_ct, t: raw.score_t },
     startedAt: raw.started_at,
     endedAt: raw.ended_at,

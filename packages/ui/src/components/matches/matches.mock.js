@@ -62,7 +62,6 @@ export const winWithBots = {
   score_t: 2,
   score_ct: 3,
   map: { id: 'de_dust2', name: 'Dust II', url: null, image_url: null },
-  server: { name: 'Counter-Strike 2', address: 'gachi.gg' },
   ...timing(1 * HOUR, 14),
   players: toPlayers([
     owner(CT, [15, 2, 0, 1348.0, 33.33, 2]),
@@ -91,7 +90,6 @@ export const lossOnWorkshopMap = {
     url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3070284539',
     image_url: null
   },
-  server: { name: 'Counter-Strike 2', address: '185.25.182.77:27015' },
   ...timing(5 * HOUR, 38),
   players: toPlayers([
     owner(T, [18, 17, 4, 2210.7, 44.44, 3]),
@@ -114,7 +112,6 @@ export const draw = {
   score_t: 12,
   score_ct: 12,
   map: { id: 'de_mirage', name: 'Mirage', url: null, image_url: null },
-  server: { name: 'Counter-Strike 2', address: '10.0.0.12:27015' },
   ...timing(DAY + 2 * HOUR, 46),
   players: toPlayers([
     owner(CT, [20, 18, 5, 2398.0, 45, 4]),
@@ -138,7 +135,6 @@ export const winOnAimMap = {
     url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3121217565',
     image_url: null
   },
-  server: { name: 'Counter-Strike 2', address: 'aim.gachi.gg' },
   ...timing(3 * DAY, 9),
   players: toPlayers([
     owner(T, [31, 9, 2, 3104.0, 61.29, 9]),
