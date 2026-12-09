@@ -30,11 +30,12 @@ const handleError = error => {
     return
   }
 
+  // Don't clear the cache: the full page load drops it, and clearing refetches
+  // mounted queries into a refresh loop
   if (
     error?.status === HttpStatus.BAD_REQUEST &&
     error?.code === 'refresh-token/missing'
   ) {
-    queryClient.clear()
     redirectToLogin({ info: error.code })
 
     return
