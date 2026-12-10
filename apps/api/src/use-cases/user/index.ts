@@ -12,6 +12,13 @@ export {
 } from './members'
 
 export {
+  completeSteamConnect,
+  disconnectSteam,
+  getSteamAccount,
+  startSteamConnect
+} from './steam'
+
+export {
   acceptTeamInvite,
   createTeam,
   declineTeamInvite,

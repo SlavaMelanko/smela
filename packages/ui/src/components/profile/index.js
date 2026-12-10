@@ -1,6 +1,8 @@
 export { MembershipSection } from './MembershipSection'
 export { PermissionsSection } from './PermissionsSection'
 export { ProfileSection } from './ProfileSection'
+export { SteamAccountCard } from './SteamAccountCard'
+export { SteamConnectCard } from './SteamConnectCard'
 export {
   getAdminTabs,
   getAdminTabValues,

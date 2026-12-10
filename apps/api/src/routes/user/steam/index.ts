@@ -1,0 +1,33 @@
+import { Hono } from 'hono'
+
+import type { AppContext } from '@/context'
+
+import {
+  disconnectSteam,
+  getSteamAccount,
+  startSteamConnect
+} from '@/use-cases/user'
+
+export const steamRoute = new Hono<AppContext>()
+
+steamRoute.get('/me/steam', async c => {
+  const user = c.get('user')
+
+  return c.json(await getSteamAccount(user.id))
+})
+
+// Browser navigation can't carry the bearer token, so the client asks for the
+// Steam URL here and redirects itself
+steamRoute.post('/me/steam/connect', async c => {
+  const user = c.get('user')
+
+  return c.json(await startSteamConnect(user.id))
+})
+
+steamRoute.delete('/me/steam', async c => {
+  const user = c.get('user')
+
+  await disconnectSteam(user.id)
+
+  return c.json({ success: true })
+})

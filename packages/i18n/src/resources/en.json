@@ -12,6 +12,10 @@
     "auth/google-oauth-invalid-state": "Something went wrong. Please try again.",
     "auth/invalid-credentials": "Invalid email or password.",
     "auth/invalid-password": "Current password is incorrect.",
+    "auth/steam-account-already-linked": "This Steam account is already linked to another user.",
+    "auth/steam-connect-cancelled": "Steam connection was cancelled. Please try again.",
+    "auth/steam-connect-failed": "Could not connect to Steam. Please try again.",
+    "auth/steam-connect-invalid-state": "Something went wrong. Please try again.",
     "auth/unauthorized": "Access denied. Please try logging in again.",
     "captcha/invalid-token": "Security verification failed. Please try again.",
     "captcha/validation-failed": "Security verification failed. Please try again.",
@@ -383,6 +387,24 @@
       "trial": "Trial",
       "verified": "Verified"
     }
+  },
+  "steam": {
+    "accountCreatedAt": "Account created",
+    "connect": "Connect Steam",
+    "connected": "Steam account connected.",
+    "connectedAt": "Connected",
+    "copyId": "Copy Steam ID",
+    "description": "See your personal stats from CS2 games with friends.",
+    "disconnect": {
+      "cta": "Disconnect",
+      "description": "Are you sure you want to disconnect your Steam account? You can connect it again anytime.",
+      "success": "Steam account disconnected.",
+      "title": "Disconnect Steam"
+    },
+    "name": "Steam",
+    "notConnected": "Steam not connected",
+    "profile": "Steam profile",
+    "sync": "Sync now"
   },
   "support": "Support",
   "svg": {

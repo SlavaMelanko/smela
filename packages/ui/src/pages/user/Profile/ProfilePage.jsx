@@ -15,6 +15,7 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { AppearanceTab } from './AppearanceTab'
 import { ProfileTab } from './ProfileTab'
 import { SecurityTab } from './SecurityTab'
+import { SteamTab } from './SteamTab'
 
 export const ProfilePage = () => {
   const { t } = useLocale()
@@ -40,6 +41,9 @@ export const ProfilePage = () => {
         <TabsLine tabs={getProfileTabs(t)} />
         <TabsContent value={Tab.PERSONAL}>
           <ProfileTab user={me} />
+        </TabsContent>
+        <TabsContent value={Tab.STEAM}>
+          <SteamTab />
         </TabsContent>
         <TabsContent value={Tab.APPEARANCE}>
           <AppearanceTab />

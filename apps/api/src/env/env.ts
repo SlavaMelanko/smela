@@ -5,7 +5,12 @@ import { coreEnvVars } from './core'
 import { createDbUrl, dbEnvVars } from './db'
 import { emailEnvVars } from './email'
 import { networkEnvVars } from './network'
-import { captchaEnvVars, googleOAuthEnvVars, sentryEnvVars } from './services'
+import {
+  captchaEnvVars,
+  googleOAuthEnvVars,
+  sentryEnvVars,
+  steamEnvVars
+} from './services'
 
 // eslint-disable-next-line node/no-process-env
 export const validateEnvVars = (envVars: NodeJS.ProcessEnv = process.env) => {
@@ -19,7 +24,8 @@ export const validateEnvVars = (envVars: NodeJS.ProcessEnv = process.env) => {
     ...companyEnvVars,
     ...captchaEnvVars,
     ...sentryEnvVars,
-    ...googleOAuthEnvVars
+    ...googleOAuthEnvVars,
+    ...steamEnvVars
   })
 
   const result = envSchema.safeParse(envVars)

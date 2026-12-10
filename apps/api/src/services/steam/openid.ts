@@ -1,0 +1,54 @@
+import { env } from '@/env'
+
+const OPENID_URL = 'https://steamcommunity.com/openid/login'
+const OPENID_NS = 'http://specs.openid.net/auth/2.0'
+const IDENTIFIER_SELECT = `${OPENID_NS}/identifier_select`
+const CLAIMED_ID_PATTERN =
+  /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/
+
+// The state ties the Steam round trip to the user who started it
+const buildReturnTo = (state: string) => {
+  const url = new URL(env.STEAM_REDIRECT_URI)
+  url.searchParams.set('state', state)
+
+  return url.toString()
+}
+
+export const buildAuthUrl = (state: string): string => {
+  const params = new URLSearchParams({
+    'openid.ns': OPENID_NS,
+    'openid.mode': 'checkid_setup',
+    'openid.return_to': buildReturnTo(state),
+    'openid.realm': new URL(env.STEAM_REDIRECT_URI).origin,
+    'openid.identity': IDENTIFIER_SELECT,
+    'openid.claimed_id': IDENTIFIER_SELECT
+  })
+
+  return `${OPENID_URL}?${params}`
+}
+
+// Steam signs the assertion. Ask Steam to confirm it, then read the SteamID64.
+// Returns undefined when the assertion is invalid
+export const verifyAssertion = async (
+  query: Record<string, string>,
+  state: string
+): Promise<string | undefined> => {
+  const claimedId = CLAIMED_ID_PATTERN.exec(query['openid.claimed_id'] ?? '')
+
+  if (!claimedId || query['openid.return_to'] !== buildReturnTo(state)) {
+    return undefined
+  }
+
+  const res = await fetch(OPENID_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      ...query,
+      'openid.mode': 'check_authentication'
+    })
+  })
+
+  const body = await res.text()
+
+  return res.ok && /^is_valid:true$/m.test(body) ? claimedId[1] : undefined
+}
