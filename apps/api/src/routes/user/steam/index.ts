@@ -5,7 +5,8 @@ import type { AppContext } from '@/context'
 import {
   disconnectSteam,
   getSteamAccount,
-  startSteamConnect
+  startSteamConnect,
+  syncSteamAccount
 } from '@/use-cases/user'
 
 export const steamRoute = new Hono<AppContext>()
@@ -22,6 +23,12 @@ steamRoute.post('/me/steam/connect', async c => {
   const user = c.get('user')
 
   return c.json(await startSteamConnect(user.id))
+})
+
+steamRoute.post('/me/steam/sync', async c => {
+  const user = c.get('user')
+
+  return c.json(await syncSteamAccount(user.id))
 })
 
 steamRoute.delete('/me/steam', async c => {

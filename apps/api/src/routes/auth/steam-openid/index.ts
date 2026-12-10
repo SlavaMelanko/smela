@@ -19,8 +19,6 @@ const buildProfileUrl = (param: 'steam' | 'steam_error', value: string) => {
   const url = new URL(`${env.FE_USER_URL}/profile`)
   url.searchParams.set(param, value)
 
-  url.hash = 'steam'
-
   return url.toString()
 }
 

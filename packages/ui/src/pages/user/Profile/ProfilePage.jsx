@@ -15,7 +15,6 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { AppearanceTab } from './AppearanceTab'
 import { ProfileTab } from './ProfileTab'
 import { SecurityTab } from './SecurityTab'
-import { SteamTab } from './SteamTab'
 
 export const ProfilePage = () => {
   const { t } = useLocale()
@@ -23,7 +22,7 @@ export const ProfilePage = () => {
 
   const [activeTab, setActiveTab] = useHashTab(
     getProfileTabValues(),
-    Tab.PERSONAL
+    Tab.PROFILE
   )
 
   if (isError) {
@@ -39,11 +38,8 @@ export const ProfilePage = () => {
       <ProfilePageHeader user={me} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsLine tabs={getProfileTabs(t)} />
-        <TabsContent value={Tab.PERSONAL}>
+        <TabsContent value={Tab.PROFILE}>
           <ProfileTab user={me} />
-        </TabsContent>
-        <TabsContent value={Tab.STEAM}>
-          <SteamTab />
         </TabsContent>
         <TabsContent value={Tab.APPEARANCE}>
           <AppearanceTab />

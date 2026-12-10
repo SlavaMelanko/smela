@@ -1,4 +1,5 @@
 {
+  "account": "Account",
   "add": "Add",
   "alreadyHaveAccount": "Already have an account?",
   "appearance": "Appearance",
@@ -389,10 +390,9 @@
     }
   },
   "steam": {
-    "accountCreatedAt": "Account created",
     "connect": "Connect Steam",
     "connected": "Steam account connected.",
-    "connectedAt": "Connected",
+    "connectedAt": "Connected at",
     "copyId": "Copy Steam ID",
     "description": "See your personal stats from CS2 games with friends.",
     "disconnect": {
@@ -403,8 +403,8 @@
     },
     "name": "Steam",
     "notConnected": "Steam not connected",
-    "profile": "Steam profile",
-    "sync": "Sync now"
+    "sync": "Sync now",
+    "synced": "Steam profile synced."
   },
   "support": "Support",
   "svg": {

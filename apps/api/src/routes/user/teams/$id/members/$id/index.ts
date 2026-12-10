@@ -8,6 +8,7 @@ import { HttpStatus } from '@/net/http'
 import { isAdmin, Permission } from '@/types'
 import {
   cancelMemberInvite,
+  getSteamAccount,
   getTeamMember,
   removeTeamMember,
   resendMemberInvite,
@@ -30,6 +31,18 @@ teamsMemberByIdRoute.get(
     const { role } = c.get('user')
 
     return c.json(getTeamMember(targetMember, role), HttpStatus.OK)
+  }
+)
+
+// Read-only: connecting, syncing and disconnecting stay on /me/steam
+teamsMemberByIdRoute.get(
+  '/steam',
+  validateParams(memberIdParamsSchema),
+  requireTeamAccess(Permission.ViewTeams),
+  async c => {
+    const { memberId } = c.req.valid('param')
+
+    return c.json(await getSteamAccount(memberId), HttpStatus.OK)
   }
 )
 

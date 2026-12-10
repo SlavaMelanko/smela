@@ -1,11 +1,9 @@
-import { Gamepad2, Key, Lock, Palette, User, Users } from 'lucide-react'
+import { Key, Lock, Palette, User, Users } from 'lucide-react'
 
 export const ProfileTab = {
   PROFILE: 'profile',
-  PERSONAL: 'personal',
   APPEARANCE: 'appearance',
   SECURITY: 'security',
-  STEAM: 'steam',
   MEMBERSHIP: 'membership',
   PERMISSIONS: 'permissions'
 }
@@ -58,14 +56,9 @@ export const getUserTabValues = (hasMembership, canManageTeams) =>
 
 export const getProfileTabs = t => [
   {
-    value: ProfileTab.PERSONAL,
+    value: ProfileTab.PROFILE,
     icon: User,
-    label: () => t('personal')
-  },
-  {
-    value: ProfileTab.STEAM,
-    icon: Gamepad2,
-    label: () => t('steam.name')
+    label: () => t('profile.title')
   },
   {
     value: ProfileTab.APPEARANCE,

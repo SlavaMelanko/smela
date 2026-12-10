@@ -72,6 +72,27 @@ export const getSteamAccount = async (userId: string) => {
   return { steam: account ? toSteamView(account) : null }
 }
 
+// Silent refresh: the Steam ID is already ours, and the profile lookup needs no Steam sign-in
+export const syncSteamAccount = async (userId: string) => {
+  const account = await steamAccountRepo.findByUserId(userId)
+
+  if (!account) {
+    throw new AppError(ErrorCode.NotFound, 'Steam account is not connected')
+  }
+
+  const profile = await fetchProfile(account.steamId)
+
+  const synced = await steamAccountRepo.sync({
+    userId,
+    steamId: account.steamId,
+    personaName: profile.personaName,
+    avatarHash: profile.avatarHash,
+    accountCreatedAt: profile.accountCreatedAt
+  })
+
+  return { steam: toSteamView(synced) }
+}
+
 export const disconnectSteam = async (userId: string) => {
   await steamAccountRepo.delete(userId)
 }

@@ -15,7 +15,8 @@ export {
   completeSteamConnect,
   disconnectSteam,
   getSteamAccount,
-  startSteamConnect
+  startSteamConnect,
+  syncSteamAccount
 } from './steam'
 
 export {

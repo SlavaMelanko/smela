@@ -3,6 +3,7 @@ import {
   ME_PATH,
   STEAM_CONNECT_PATH,
   STEAM_PATH,
+  STEAM_SYNC_PATH,
   UPDATE_PASSWORD_PATH
 } from './paths'
 
@@ -25,6 +26,10 @@ export const userApi = {
 
   connectSteam() {
     return apiClient.post(STEAM_CONNECT_PATH)
+  },
+
+  syncSteam() {
+    return apiClient.post(STEAM_SYNC_PATH)
   },
 
   disconnectSteam() {

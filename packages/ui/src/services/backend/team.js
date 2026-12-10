@@ -10,6 +10,7 @@ import {
   TEAM_MEMBER_PATH,
   TEAM_MEMBER_PERMISSIONS_PATH,
   TEAM_MEMBER_RESEND_INVITE_PATH,
+  TEAM_MEMBER_STEAM_PATH,
   TEAM_MEMBERS_DEFAULT_PERMISSIONS_PATH,
   TEAM_MEMBERS_PATH,
   TEAM_PATH,
@@ -88,6 +89,12 @@ export const teamApi = {
 
   getMember(teamId, memberId) {
     const path = buildPath(TEAM_MEMBER_PATH, { teamId, memberId })
+
+    return apiClient.get(path)
+  },
+
+  getMemberSteam(teamId, memberId) {
+    const path = buildPath(TEAM_MEMBER_STEAM_PATH, { teamId, memberId })
 
     return apiClient.get(path)
   },

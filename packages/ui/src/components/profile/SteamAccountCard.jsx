@@ -1,5 +1,12 @@
 import { FormField, FormReadOnly, FormRow } from '@ui/components/form'
 import {
+  PageHeader,
+  PageHeaderContent,
+  PageHeaderGroup,
+  PageHeaderTitle,
+  PageHeaderWebsite
+} from '@ui/components/PageHeader/PageHeader'
+import {
   CopyIdMenuItem,
   PageHeaderMenu
 } from '@ui/components/PageHeader/PageHeaderMenu'
@@ -11,11 +18,13 @@ import {
   DropdownMenuSeparator
 } from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
-import { ExternalLink, RefreshCw, Unlink } from 'lucide-react'
+import { RefreshCw, Unlink } from 'lucide-react'
 
+// Sync and disconnect belong to the owner, so without handlers only copy stays
 export const SteamAccountCard = ({
   steam,
   onSync,
+  isSyncing,
   onDisconnect,
   isDisconnecting
 }) => {
@@ -23,47 +32,47 @@ export const SteamAccountCard = ({
 
   return (
     <Card>
-      <div className='flex items-center gap-4 pb-6'>
-        <Avatar className='size-[72px]'>
-          <AvatarImage
-            src={steam.avatarUrl}
-            alt={steam.personaName}
-            className='rounded-full'
-          />
-        </Avatar>
-        <div className='flex min-w-0 flex-1 flex-col gap-1'>
-          <h2 className='truncate text-2xl font-semibold leading-8'>
-            {steam.personaName}
-          </h2>
-          <a
-            href={steam.profileUrl}
-            target='_blank'
-            rel='noopener noreferrer'
-            className='inline-flex items-center gap-1 self-start text-sm text-muted-foreground underline'
-          >
-            {t('steam.profile')}
-            <ExternalLink className='size-3.5' />
-          </a>
-        </div>
-        <PageHeaderMenu>
-          <CopyIdMenuItem id={steam.steamId} label={t('steam.copyId')} />
-          <DropdownMenuItem onClick={onSync}>
-            <RefreshCw />
-            {t('steam.sync')}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant='destructive'
-            disabled={isDisconnecting}
-            onClick={onDisconnect}
-          >
-            <Unlink />
-            {t('steam.disconnect.title')}
-          </DropdownMenuItem>
-        </PageHeaderMenu>
+      <div className='pb-6'>
+        <PageHeader>
+          <PageHeaderGroup>
+            <Avatar className='size-14'>
+              <AvatarImage
+                src={steam.avatarUrl}
+                alt={steam.personaName}
+                className='rounded-full'
+              />
+            </Avatar>
+            <PageHeaderContent>
+              <PageHeaderTitle>{steam.personaName}</PageHeaderTitle>
+              <PageHeaderWebsite url={steam.profileUrl} />
+            </PageHeaderContent>
+          </PageHeaderGroup>
+          <PageHeaderMenu>
+            <CopyIdMenuItem id={steam.steamId} label={t('steam.copyId')} />
+            {onSync && (
+              <DropdownMenuItem disabled={isSyncing} onClick={onSync}>
+                <RefreshCw />
+                {t('steam.sync')}
+              </DropdownMenuItem>
+            )}
+            {onDisconnect && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant='destructive'
+                  disabled={isDisconnecting}
+                  onClick={onDisconnect}
+                >
+                  <Unlink />
+                  {t('steam.disconnect.title')}
+                </DropdownMenuItem>
+              </>
+            )}
+          </PageHeaderMenu>
+        </PageHeader>
       </div>
       <FormRow forceColumns>
-        <FormField label={t('steam.accountCreatedAt')} optional>
+        <FormField label={t('createdAt')} optional>
           <FormReadOnly>
             {steam.accountCreatedAt ? formatDate(steam.accountCreatedAt) : '-'}
           </FormReadOnly>

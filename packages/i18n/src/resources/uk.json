@@ -1,4 +1,5 @@
 {
+  "account": "Обліковий запис",
   "add": "Додати",
   "alreadyHaveAccount": "Вже свій?",
   "appearance": "Вигляд",
@@ -389,7 +390,6 @@
     }
   },
   "steam": {
-    "accountCreatedAt": "Акаунт створено",
     "connect": "Підключити Steam",
     "connected": "Акаунт Steam підключено.",
     "connectedAt": "Підключено",
@@ -403,8 +403,8 @@
     },
     "name": "Steam",
     "notConnected": "Steam не підключено",
-    "profile": "Профіль Steam",
-    "sync": "Синхронізувати"
+    "sync": "Синхронізувати",
+    "synced": "Профіль Steam синхронізовано."
   },
   "support": "Підтримка",
   "svg": {

@@ -12,7 +12,7 @@ export const useSteamAccount = () =>
     select: data => data.steam
   })
 
-// Hands the browser over to Steam. The API redirects back to /profile#steam
+// Hands the browser over to Steam. The API redirects back to /profile
 export const useConnectSteam = () =>
   useMutation({
     mutationFn: userApi.connectSteam,
@@ -20,6 +20,15 @@ export const useConnectSteam = () =>
       window.location.href = url
     }
   })
+
+export const useSyncSteam = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: userApi.syncSteam,
+    onSuccess: data => queryClient.setQueryData(steamKeys.all(), data)
+  })
+}
 
 export const useDisconnectSteam = () => {
   const queryClient = useQueryClient()

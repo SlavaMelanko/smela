@@ -18,7 +18,7 @@ export const UserProfileDropdown = ({ user }) => {
 
   const menu = [
     {
-      label: 'profile.title',
+      label: 'account',
       icon: <User className='size-4' />,
       onClick: () => {
         navigate('/profile')
