@@ -35,7 +35,7 @@ export const SteamAccountCard = ({
       <div className='pb-6'>
         <PageHeader>
           <PageHeaderGroup>
-            <Avatar className='size-14'>
+            <Avatar className='size-14 shrink-0'>
               <AvatarImage
                 src={steam.avatarUrl}
                 alt={steam.personaName}
