@@ -54,7 +54,7 @@ export const getUserTabs = (hasMembership, canManageTeams, t) => {
 export const getUserTabValues = (hasMembership, canManageTeams) =>
   getUserTabs(hasMembership, canManageTeams, null).map(tab => tab.value)
 
-export const getProfileTabs = t => [
+export const getAccountTabs = t => [
   {
     value: ProfileTab.PROFILE,
     icon: User,
@@ -72,5 +72,5 @@ export const getProfileTabs = t => [
   }
 ]
 
-export const getProfileTabValues = () =>
-  getProfileTabs(null).map(tab => tab.value)
+export const getAccountTabValues = () =>
+  getAccountTabs(null).map(tab => tab.value)

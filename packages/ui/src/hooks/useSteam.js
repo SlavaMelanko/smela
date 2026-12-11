@@ -12,7 +12,7 @@ export const useSteamAccount = () =>
     select: data => data.steam
   })
 
-// Hands the browser over to Steam. The API redirects back to /profile
+// Hands the browser over to Steam. The API redirects back to /account
 export const useConnectSteam = () =>
   useMutation({
     mutationFn: userApi.connectSteam,

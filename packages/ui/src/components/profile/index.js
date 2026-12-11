@@ -4,10 +4,10 @@ export { ProfileSection } from './ProfileSection'
 export { SteamAccountCard } from './SteamAccountCard'
 export { SteamConnectCard } from './SteamConnectCard'
 export {
+  getAccountTabs,
+  getAccountTabValues,
   getAdminTabs,
   getAdminTabValues,
-  getProfileTabs,
-  getProfileTabValues,
   getUserTabs,
   getUserTabValues,
   ProfileTab

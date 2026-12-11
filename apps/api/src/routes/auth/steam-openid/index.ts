@@ -15,8 +15,8 @@ const redirect = (c: Context<AppContext>, url: string) =>
   c.redirect(url, HttpStatus.MOVED_TEMPORARILY)
 
 // The frontend turns the query param into a toast
-const buildProfileUrl = (param: 'steam' | 'steam_error', value: string) => {
-  const url = new URL(`${env.FE_USER_URL}/profile`)
+const buildAccountUrl = (param: 'steam' | 'steam_error', value: string) => {
+  const url = new URL(`${env.FE_USER_URL}/account`)
   url.searchParams.set(param, value)
 
   return url.toString()
@@ -35,21 +35,21 @@ steamOpenIdRoute.get('/steam/callback', async c => {
 
     return redirect(
       c,
-      buildProfileUrl('steam_error', ErrorCode.SteamConnectCancelled)
+      buildAccountUrl('steam_error', ErrorCode.SteamConnectCancelled)
     )
   }
 
   if (!state) {
     return redirect(
       c,
-      buildProfileUrl('steam_error', ErrorCode.SteamConnectInvalidState)
+      buildAccountUrl('steam_error', ErrorCode.SteamConnectInvalidState)
     )
   }
 
   try {
     await completeSteamConnect(state, query)
 
-    return redirect(c, buildProfileUrl('steam', 'connected'))
+    return redirect(c, buildAccountUrl('steam', 'connected'))
   } catch (err) {
     // Past this redirect the failure is silent to us, so always capture
     getErrorTracker().captureError(
@@ -59,6 +59,6 @@ steamOpenIdRoute.get('/steam/callback', async c => {
     const errorCode =
       err instanceof AppError ? err.code : ErrorCode.SteamConnectFailed
 
-    return redirect(c, buildProfileUrl('steam_error', errorCode))
+    return redirect(c, buildAccountUrl('steam_error', errorCode))
   }
 })

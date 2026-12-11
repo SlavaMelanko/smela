@@ -135,7 +135,7 @@ test.describe('Read-Only Admin: Profile', () => {
       { label: t.format.date.values.numeric, pattern: /^\d{2}\/\d{2}\/\d{4}$/ } // 09/10/2026
     ]
 
-    await page.goto('/profile')
+    await page.goto('/account')
 
     for (const { label, pattern } of formats) {
       await page.getByRole('tab', { name: t.appearance }).click()

@@ -1,6 +1,7 @@
 import { env } from '@/env'
 
 const OPENID_URL = 'https://steamcommunity.com/openid/login'
+// Namespace identifier fixed by the OpenID 2.0 spec, not a request URL. Must stay http
 const OPENID_NS = 'http://specs.openid.net/auth/2.0'
 const IDENTIFIER_SELECT = `${OPENID_NS}/identifier_select`
 const CLAIMED_ID_PATTERN =

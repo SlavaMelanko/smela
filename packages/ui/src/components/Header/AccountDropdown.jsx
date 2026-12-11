@@ -10,7 +10,7 @@ import { useLocale } from '@ui/hooks/useLocale'
 
 import { UserAvatar } from './UserAvatar'
 
-export const ProfileDropdown = ({ nickname, status, menu }) => {
+export const AccountDropdown = ({ nickname, status, menu }) => {
   const { t } = useLocale()
 
   return (
@@ -21,7 +21,7 @@ export const ProfileDropdown = ({ nickname, status, menu }) => {
             variant='ghost'
             size='icon'
             className='rounded-full md:w-auto md:gap-2 md:pr-3 md:pl-1.5'
-            aria-label={t('profile.label')}
+            aria-label={t('account')}
             title={nickname}
           />
         }

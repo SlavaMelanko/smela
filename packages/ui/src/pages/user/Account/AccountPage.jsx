@@ -1,8 +1,8 @@
 import { PageContent } from '@ui/components/PageContent'
-import { ProfilePageHeader } from '@ui/components/PageHeader'
+import { AccountPageHeader } from '@ui/components/PageHeader'
 import {
-  getProfileTabs,
-  getProfileTabValues,
+  getAccountTabs,
+  getAccountTabValues,
   ProfileTab as Tab
 } from '@ui/components/profile'
 import { Spinner } from '@ui/components/Spinner'
@@ -16,12 +16,12 @@ import { AppearanceTab } from './AppearanceTab'
 import { ProfileTab } from './ProfileTab'
 import { SecurityTab } from './SecurityTab'
 
-export const ProfilePage = () => {
+export const AccountPage = () => {
   const { t } = useLocale()
   const { user: me, isPending, isError, error } = useCurrentUser()
 
   const [activeTab, setActiveTab] = useHashTab(
-    getProfileTabValues(),
+    getAccountTabValues(),
     Tab.PROFILE
   )
 
@@ -35,9 +35,9 @@ export const ProfilePage = () => {
 
   return (
     <PageContent>
-      <ProfilePageHeader user={me} />
+      <AccountPageHeader user={me} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsLine tabs={getProfileTabs(t)} />
+        <TabsLine tabs={getAccountTabs(t)} />
         <TabsContent value={Tab.PROFILE}>
           <ProfileTab user={me} />
         </TabsContent>
