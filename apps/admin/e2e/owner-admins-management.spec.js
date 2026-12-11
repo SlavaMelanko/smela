@@ -317,17 +317,15 @@ test.describe.serial('Owner: Invite admin with full access', () => {
   }) => {
     await login({ email: newAdmin.email, password: newAdmin.password })
 
-    // Open profile menu and navigate to Profile
-    await page
-      .getByRole('button', { name: t.profile.label, exact: true })
-      .click()
+    // Open account menu and navigate to Account
+    await page.getByRole('button', { name: t.account, exact: true }).click()
 
-    await page.getByRole('menuitem', { name: t.profile.title }).click()
+    await page.getByRole('menuitem', { name: t.account }).click()
 
-    await page.waitForURL('**/profile*')
+    await page.waitForURL('**/account*')
 
-    // Personal tab should be active by default — verify it is visible
-    await expect(page.getByRole('tab', { name: t.personal })).toBeVisible()
+    // Profile tab should be active by default — verify it is visible
+    await expect(page.getByRole('tab', { name: t.profile.title })).toBeVisible()
 
     // Switch to Security tab
     await page.getByRole('tab', { name: t.security }).click()

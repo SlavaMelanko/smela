@@ -2,9 +2,9 @@ import { useLogout } from '@ui/hooks/useAuth'
 import { useNavigate } from '@ui/hooks/useRouter'
 import { LogOut, MessageCircleQuestion, User } from 'lucide-react'
 
-import { ProfileDropdown } from './ProfileDropdown'
+import { AccountDropdown } from './AccountDropdown'
 
-export const UserProfileDropdown = ({ user }) => {
+export const UserAccountDropdown = ({ user }) => {
   const navigate = useNavigate()
   const { mutate: logOut } = useLogout()
 
@@ -18,10 +18,10 @@ export const UserProfileDropdown = ({ user }) => {
 
   const menu = [
     {
-      label: 'profile.title',
+      label: 'account',
       icon: <User className='size-4' />,
       onClick: () => {
-        navigate('/profile')
+        navigate('/account')
       }
     },
     {
@@ -41,7 +41,7 @@ export const UserProfileDropdown = ({ user }) => {
   ]
 
   return (
-    <ProfileDropdown
+    <AccountDropdown
       nickname={user?.nickname}
       status={user?.status}
       menu={menu}

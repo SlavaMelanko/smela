@@ -117,7 +117,7 @@ test.describe('Read-Only Admin: Profile', () => {
     await logOut(page, t)
   })
 
-  test('Date format picked on Appearance tab applies to Personal tab dates', async ({
+  test('Date format picked on Appearance tab applies to Profile tab dates', async ({
     page,
     t
   }) => {
@@ -135,12 +135,12 @@ test.describe('Read-Only Admin: Profile', () => {
       { label: t.format.date.values.numeric, pattern: /^\d{2}\/\d{2}\/\d{4}$/ } // 09/10/2026
     ]
 
-    await page.goto('/profile')
+    await page.goto('/account')
 
     for (const { label, pattern } of formats) {
       await page.getByRole('tab', { name: t.appearance }).click()
       await page.getByRole('radio', { name: label }).click()
-      await page.getByRole('tab', { name: t.personal }).click()
+      await page.getByRole('tab', { name: t.profile.title }).click()
 
       for (const field of dateFields) {
         await expect(page.locator(field)).toHaveText(pattern)
@@ -174,7 +174,7 @@ test.describe('Read-Only Admin: Teams', () => {
     // Open first team row
     await page.getByRole('row').nth(1).click()
 
-    // Personal tab: fields must be read-only, Save button hidden
+    // Profile tab: fields must be read-only, Save button hidden
     for (const label of [t.name.label, t.website.label, t.description.label]) {
       await expect(page.getByLabel(label)).toHaveAttribute('readonly', '')
     }

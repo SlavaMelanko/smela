@@ -6,7 +6,7 @@ import { SidebarTrigger } from '@ui/components/ui'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useNotifications } from '@ui/hooks/useNotifications'
 
-import { UserProfileDropdown } from './UserProfileDropdown'
+import { UserAccountDropdown } from './UserAccountDropdown'
 
 export const Header = () => {
   const { user: me } = useCurrentUser()
@@ -30,7 +30,7 @@ export const Header = () => {
           <LanguageDropdown />
         </div>
 
-        <UserProfileDropdown user={me} />
+        <UserAccountDropdown user={me} />
       </nav>
     </header>
   )

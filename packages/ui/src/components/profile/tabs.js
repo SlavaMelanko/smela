@@ -2,7 +2,6 @@ import { Key, Lock, Palette, User, Users } from 'lucide-react'
 
 export const ProfileTab = {
   PROFILE: 'profile',
-  PERSONAL: 'personal',
   APPEARANCE: 'appearance',
   SECURITY: 'security',
   MEMBERSHIP: 'membership',
@@ -55,11 +54,11 @@ export const getUserTabs = (hasMembership, canManageTeams, t) => {
 export const getUserTabValues = (hasMembership, canManageTeams) =>
   getUserTabs(hasMembership, canManageTeams, null).map(tab => tab.value)
 
-export const getProfileTabs = t => [
+export const getAccountTabs = t => [
   {
-    value: ProfileTab.PERSONAL,
+    value: ProfileTab.PROFILE,
     icon: User,
-    label: () => t('personal')
+    label: () => t('profile.title')
   },
   {
     value: ProfileTab.APPEARANCE,
@@ -73,5 +72,5 @@ export const getProfileTabs = t => [
   }
 ]
 
-export const getProfileTabValues = () =>
-  getProfileTabs(null).map(tab => tab.value)
+export const getAccountTabValues = () =>
+  getAccountTabs(null).map(tab => tab.value)

@@ -1,4 +1,5 @@
 {
+  "account": "Обліковий запис",
   "add": "Додати",
   "alreadyHaveAccount": "Вже свій?",
   "appearance": "Вигляд",
@@ -12,6 +13,11 @@
     "auth/google-oauth-invalid-state": "Щось пішло не так. Спробуйте ще раз.",
     "auth/invalid-credentials": "Невірна електронна адреса або пароль.",
     "auth/invalid-password": "Поточний пароль невірний.",
+    "auth/steam-account-already-linked": "Цей акаунт Steam уже підключено до іншого користувача.",
+    "auth/steam-connect-cancelled": "Підключення Steam скасовано. Спробуйте ще раз.",
+    "auth/steam-connect-failed": "Не вдалося підключити Steam. Спробуйте ще раз.",
+    "auth/steam-connect-invalid-state": "Щось пішло не так. Спробуйте ще раз.",
+    "auth/steam-not-configured": "Підключення Steam зараз недоступне.",
     "auth/unauthorized": "Доступ заборонено. Увійдіть щоб продовжити.",
     "captcha/invalid-token": "Помилка перевірки безпеки. Спробуйте ще раз.",
     "captcha/validation-failed": "Помилка перевірки безпеки. Спробуйте ще раз.",
@@ -383,6 +389,23 @@
       "trial": "Тріал",
       "verified": "Підтверджений"
     }
+  },
+  "steam": {
+    "connect": "Підключити Steam",
+    "connected": "Акаунт Steam підключено.",
+    "connectedAt": "Підключено",
+    "copyId": "Копіювати Steam ID",
+    "description": "Дивіться свою персональну статистику ігор CS2 з друзями.",
+    "disconnect": {
+      "cta": "Відключити",
+      "description": "Ви впевнені, що хочете відключити свій акаунт Steam? Його можна підключити знову будь-коли.",
+      "success": "Акаунт Steam відключено.",
+      "title": "Відключити Steam"
+    },
+    "name": "Steam",
+    "notConnected": "Steam не підключено",
+    "sync": "Синхронізувати",
+    "synced": "Профіль Steam синхронізовано."
   },
   "support": "Підтримка",
   "svg": {

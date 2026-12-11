@@ -1,11 +1,15 @@
 export { MembershipSection } from './MembershipSection'
 export { PermissionsSection } from './PermissionsSection'
 export { ProfileSection } from './ProfileSection'
+export { SteamAccountCard } from './SteamAccountCard'
+export { SteamConnectCard } from './SteamConnectCard'
+export { SteamReadOnlySection } from './SteamReadOnlySection'
+export { SteamSection } from './SteamSection'
 export {
+  getAccountTabs,
+  getAccountTabValues,
   getAdminTabs,
   getAdminTabValues,
-  getProfileTabs,
-  getProfileTabValues,
   getUserTabs,
   getUserTabValues,
   ProfileTab

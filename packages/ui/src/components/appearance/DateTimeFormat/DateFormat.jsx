@@ -1,9 +1,8 @@
+import { TextSeparator } from '@ui/components/Separator'
 import { useLocale } from '@ui/hooks/useLocale'
 import { datePreset } from '@ui/lib/format/date'
-import { Calendar } from 'lucide-react'
 
 import {
-  AppearanceLabel,
   AppearanceOption,
   AppearanceOptions,
   AppearanceSection
@@ -14,8 +13,8 @@ export const DateFormat = ({ value, onChange }) => {
 
   return (
     <AppearanceSection>
-      <AppearanceLabel icon={Calendar}>{t('format.date.name')}</AppearanceLabel>
-      <AppearanceOptions>
+      <TextSeparator text={t('format.date.name')} align='left' />
+      <AppearanceOptions aria-label={t('format.date.name')}>
         {Object.entries(datePreset).map(([key, options]) => (
           <AppearanceOption
             key={key}

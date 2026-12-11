@@ -7,7 +7,7 @@ export const DateTimeFormat = () => {
   const { formatPreferences, changeFormatPreference } = useLocale()
 
   return (
-    <div className='flex flex-col gap-6 lg:gap-8'>
+    <div className='flex flex-col gap-6'>
       <DateFormat
         value={formatPreferences.date}
         onChange={value => changeFormatPreference('date', value)}

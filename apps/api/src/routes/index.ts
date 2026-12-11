@@ -10,10 +10,11 @@ import {
   resendVerificationEmailRoute,
   resetPasswordRoute,
   signupRoute,
+  steamOpenIdRoute,
   verifyEmailRoute
 } from './auth'
 import { ownerAdminsRoute } from './owner'
-import { meRoute, teamsRoute } from './user'
+import { meRoute, steamRoute, teamsRoute } from './user'
 
 export { healthRoute } from './health'
 
@@ -25,6 +26,7 @@ export const authPublicRoutes = [
   logoutRoute,
   refreshTokenRoute,
   signupRoute,
+  steamOpenIdRoute,
   verifyEmailRoute,
   resendVerificationEmailRoute,
   requestPasswordResetRoute,
@@ -33,7 +35,7 @@ export const authPublicRoutes = [
 
 export const userRoutesAllowNew = [meRoute]
 
-export const userRoutesVerifiedOnly = [teamsRoute]
+export const userRoutesVerifiedOnly = [steamRoute, teamsRoute]
 
 export const adminRoutes = [adminSystemRoute, adminTeamsRoute, adminUsersRoute]
 

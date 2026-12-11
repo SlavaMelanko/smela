@@ -1,8 +1,8 @@
 import { PageContent } from '@ui/components/PageContent'
-import { ProfilePageHeader } from '@ui/components/PageHeader'
+import { AccountPageHeader } from '@ui/components/PageHeader'
 import {
-  getProfileTabs,
-  getProfileTabValues,
+  getAccountTabs,
+  getAccountTabValues,
   ProfileTab as Tab
 } from '@ui/components/profile'
 import { Spinner } from '@ui/components/Spinner'
@@ -15,14 +15,17 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { AppearanceTab } from './AppearanceTab'
 import { ProfileTab } from './ProfileTab'
 import { SecurityTab } from './SecurityTab'
+import { useSteamToast } from './useSteamToast'
 
-export const ProfilePage = () => {
+export const AccountPage = () => {
   const { t } = useLocale()
   const { user: me, isPending, isError, error } = useCurrentUser()
 
+  useSteamToast()
+
   const [activeTab, setActiveTab] = useHashTab(
-    getProfileTabValues(),
-    Tab.PERSONAL
+    getAccountTabValues(),
+    Tab.PROFILE
   )
 
   if (isError) {
@@ -35,10 +38,10 @@ export const ProfilePage = () => {
 
   return (
     <PageContent>
-      <ProfilePageHeader user={me} />
+      <AccountPageHeader user={me} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsLine tabs={getProfileTabs(t)} />
-        <TabsContent value={Tab.PERSONAL}>
+        <TabsLine tabs={getAccountTabs(t)} />
+        <TabsContent value={Tab.PROFILE}>
           <ProfileTab user={me} />
         </TabsContent>
         <TabsContent value={Tab.APPEARANCE}>

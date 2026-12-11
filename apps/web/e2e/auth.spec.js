@@ -771,7 +771,7 @@ test('Authentication: signs up with a nickname and edits profile names through t
 
   await page.goto(link)
   await page.waitForURL('/home')
-  await page.goto('/profile')
+  await page.goto('/account')
 
   const nickname = page.getByLabel(t.nickname.label)
   const firstName = page.getByLabel(t.firstName.label)
@@ -783,16 +783,16 @@ test('Authentication: signs up with a nickname and edits profile names through t
     page.getByRole('heading', { name: 'Слава 🌻', exact: true })
   ).toBeVisible()
 
-  const profileButton = page.getByRole('button', {
-    name: t.profile.label,
+  const accountButton = page.getByRole('button', {
+    name: t.account,
     exact: true
   })
 
-  await expect(profileButton.locator('[data-slot=avatar-fallback]')).toHaveText(
+  await expect(accountButton.locator('[data-slot=avatar-fallback]')).toHaveText(
     'С'
   )
 
-  await expect(profileButton).toHaveAttribute('title', 'Слава 🌻')
+  await expect(accountButton).toHaveAttribute('title', 'Слава 🌻')
 
   await expect(firstName).toHaveValue('')
   await expect(lastName).toHaveValue('')
@@ -834,11 +834,11 @@ test('Authentication: signs up with a nickname and edits profile names through t
     page.getByRole('heading', { name: 'Updated 🌻', exact: true })
   ).toBeVisible()
 
-  await expect(profileButton.locator('[data-slot=avatar-fallback]')).toHaveText(
+  await expect(accountButton.locator('[data-slot=avatar-fallback]')).toHaveText(
     'U'
   )
 
-  await expect(profileButton).toHaveAttribute('title', 'Updated 🌻')
+  await expect(accountButton).toHaveAttribute('title', 'Updated 🌻')
 
   await firstName.fill('  ')
   await lastName.fill('')

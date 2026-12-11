@@ -9,6 +9,7 @@ import { isAdmin, Permission } from '@/types'
 import {
   cancelMemberInvite,
   getTeamMember,
+  getTeamMemberSteam,
   removeTeamMember,
   resendMemberInvite,
   updateTeamMember
@@ -30,6 +31,19 @@ teamsMemberByIdRoute.get(
     const { role } = c.get('user')
 
     return c.json(getTeamMember(targetMember, role), HttpStatus.OK)
+  }
+)
+
+// Read-only: connecting, syncing and disconnecting stay on /me/steam
+teamsMemberByIdRoute.get(
+  '/steam',
+  validateParams(memberIdParamsSchema),
+  requireTeamAccess(Permission.ViewTeams),
+  async c => {
+    const targetMember = c.get('targetMember')!
+    const { role } = c.get('user')
+
+    return c.json(await getTeamMemberSteam(targetMember, role), HttpStatus.OK)
   }
 )
 

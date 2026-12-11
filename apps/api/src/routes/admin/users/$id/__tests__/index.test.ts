@@ -28,6 +28,7 @@ describe('admin /users/:id', () => {
   let mockUser: User
   let mockGetUser: any
   let mockUpdateUser: any
+  let mockGetSteamAccount: any
 
   const buildApp = (permissions: string[]) =>
     createTestApp('/api/v1/admin', adminUsersRoute, [
@@ -44,6 +45,11 @@ describe('admin /users/:id', () => {
     mockGetUser = mock(async () => ({ user: mockUser }))
     mockUpdateUser = mock(async () => ({ user: mockUser }))
 
+    mockGetSteamAccount = mock(async () => ({ steam: null }))
+
+    await moduleMocker.mock('@/use-cases/user', () => ({
+      getSteamAccount: mockGetSteamAccount
+    }))
     await moduleMocker.mock('@/use-cases/admin', () => ({
       getUser: mockGetUser,
       updateUser: mockUpdateUser
@@ -54,6 +60,26 @@ describe('admin /users/:id', () => {
 
   afterEach(async () => {
     await moduleMocker.clear()
+  })
+
+  describe('GET /users/:id/steam', () => {
+    it('returns the Steam account of the user', async () => {
+      const res = await get(app, `${USER_URL}/steam`)
+
+      expect(res.status).toBe(HttpStatus.OK)
+      expect(mockGetSteamAccount).toHaveBeenCalledWith(testUuids.USER_1)
+      expect(await res.json()).toEqual({ steam: null })
+    })
+
+    it('returns 403 when claims lack view permission', async () => {
+      const res = await get(
+        buildApp([Permission.ManageUsers]),
+        `${USER_URL}/steam`
+      )
+
+      expect(res.status).toBe(HttpStatus.FORBIDDEN)
+      expect(mockGetSteamAccount).not.toHaveBeenCalled()
+    })
   })
 
   describe('GET /users/:id', () => {

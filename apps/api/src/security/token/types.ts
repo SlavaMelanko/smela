@@ -4,7 +4,8 @@ export enum TokenType {
   EmailVerification = 'email_verification',
   PasswordReset = 'password_reset',
   RefreshToken = 'refresh_token',
-  UserInvite = 'user_invite'
+  UserInvite = 'user_invite',
+  SteamConnect = 'steam_connect'
 }
 
 export { InviteKind }
