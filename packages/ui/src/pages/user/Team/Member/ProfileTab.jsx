@@ -4,7 +4,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useUpdateTeamMember } from '@ui/hooks/useTeam'
 
-import { SteamTab } from '../../Profile/SteamTab'
+import { SteamTab } from '../../Account/SteamTab'
 import { MemberSteam } from './MemberSteam'
 
 export const ProfileTab = ({ team, member, canManageUsers = false }) => {
