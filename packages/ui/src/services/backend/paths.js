@@ -15,13 +15,14 @@ export const LOGOUT_PATH = '/api/v1/auth/logout'
 // User endpoints
 export const ME_PATH = '/api/v1/user/me'
 export const UPDATE_PASSWORD_PATH = '/api/v1/user/me/password'
-export const STEAM_PATH = '/api/v1/user/me/steam'
+export const STEAM_PATH = '/api/v1/user/verified/me/steam'
 export const STEAM_CONNECT_PATH = `${STEAM_PATH}/connect`
 export const STEAM_SYNC_PATH = `${STEAM_PATH}/sync`
 
 // Admin endpoints
 export const ADMIN_USERS_PATH = '/api/v1/admin/users'
 export const ADMIN_USER_PATH = `${ADMIN_USERS_PATH}/:userId`
+export const ADMIN_USER_STEAM_PATH = `${ADMIN_USER_PATH}/steam`
 export const ADMIN_TEAMS_PATH = '/api/v1/admin/teams'
 export const ADMIN_SYSTEM_PATH = '/api/v1/admin/system'
 export const ADMIN_EMAIL_SENDER_PROFILES_PATH = `${ADMIN_SYSTEM_PATH}/email-sender-profiles`

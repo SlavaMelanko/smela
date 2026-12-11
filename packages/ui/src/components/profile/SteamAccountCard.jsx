@@ -20,9 +20,11 @@ import {
 import { useLocale } from '@ui/hooks/useLocale'
 import { RefreshCw, Unlink } from 'lucide-react'
 
-// Sync and disconnect belong to the owner, so without handlers only copy stays
+// Sync and disconnect belong to the owner, so without handlers only copy stays.
+// With readOnly they stay visible but disabled
 export const SteamAccountCard = ({
   steam,
+  readOnly = false,
   onSync,
   isSyncing,
   onDisconnect,
@@ -49,18 +51,21 @@ export const SteamAccountCard = ({
           </PageHeaderGroup>
           <PageHeaderMenu>
             <CopyIdMenuItem id={steam.steamId} label={t('steam.copyId')} />
-            {onSync && (
-              <DropdownMenuItem disabled={isSyncing} onClick={onSync}>
+            {(onSync || readOnly) && (
+              <DropdownMenuItem
+                disabled={readOnly || isSyncing}
+                onClick={onSync}
+              >
                 <RefreshCw />
                 {t('steam.sync')}
               </DropdownMenuItem>
             )}
-            {onDisconnect && (
+            {(onDisconnect || readOnly) && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant='destructive'
-                  disabled={isDisconnecting}
+                  disabled={readOnly || isDisconnecting}
                   onClick={onDisconnect}
                 >
                   <Unlink />

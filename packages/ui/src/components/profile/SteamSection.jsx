@@ -9,15 +9,23 @@ import { useToast } from '@ui/hooks/useToast'
 
 import { SteamAccountCard } from './SteamAccountCard'
 import { SteamConnectCard } from './SteamConnectCard'
+import { SteamReadOnlySection } from './SteamReadOnlySection'
 
-// The owner's own Steam account: connect, sync and disconnect
-export const SteamSection = () => {
+// The owner's own Steam account: connect, sync and disconnect.
+// Read-only shows a connected account with disabled actions and hides the rest
+export const SteamSection = ({ readOnly = false }) => {
   const { t, te } = useLocale()
   const { showErrorToast } = useToast()
-  const { data: steam, isPending, isError, error } = useSteamAccount()
+  const query = useSteamAccount()
   const { mutate: connect, isPending: isConnecting } = useConnectSteam()
   const { handleSync, isSyncing } = useSyncSteamFlow()
   const { handleDisconnect, isDisconnecting } = useDisconnectSteamFlow()
+
+  if (readOnly) {
+    return <SteamReadOnlySection query={query} showDisabledActions />
+  }
+
+  const { data: steam, isPending, isError, error } = query
 
   const renderContent = () => {
     if (isError) {

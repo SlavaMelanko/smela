@@ -206,12 +206,16 @@ export const useTeamMember = (teamId, memberId, options = {}) => {
   })
 }
 
-export const useTeamMemberSteam = (teamId, memberId) => {
+export const useTeamMemberSteam = (
+  teamId,
+  memberId,
+  { enabled = true } = {}
+) => {
   return useQuery({
     queryKey: teamKeys.memberSteam(teamId, memberId),
     queryFn: () => teamApi.getMemberSteam(teamId, memberId),
     select: data => data.steam,
-    enabled: !!teamId && !!memberId,
+    enabled: enabled && !!teamId && !!memberId,
     ...userTeamQueryOptions
   })
 }

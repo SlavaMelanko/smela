@@ -34,7 +34,7 @@ const steam = {
   connectedAt: '2026-01-01T00:00:00.000Z'
 }
 
-const renderSection = () => {
+const renderSection = props => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } }
   })
@@ -44,7 +44,7 @@ const renderSection = () => {
       <MemoryRouter>
         <LocaleProvider i18n={i18n}>
           <ModalProvider>
-            <SteamSection />
+            <SteamSection {...props} />
           </ModalProvider>
         </LocaleProvider>
       </MemoryRouter>
@@ -96,6 +96,35 @@ describe('SteamSection', () => {
       )
 
       vi.unstubAllGlobals()
+    })
+  })
+
+  describe('read-only', () => {
+    it('shows nothing when not connected', async () => {
+      userApi.getSteam.mockResolvedValue({ steam: null })
+
+      const { container } = renderSection({ readOnly: true })
+
+      await waitFor(() => expect(userApi.getSteam).toHaveBeenCalled())
+      expect(container).toBeEmptyDOMElement()
+    })
+
+    it('shows the account with sync and disconnect disabled', async () => {
+      userApi.getSteam.mockResolvedValue({ steam })
+      const user = userEvent.setup()
+
+      renderSection({ readOnly: true })
+      await user.click(
+        await screen.findByRole('button', { name: 'More actions' })
+      )
+
+      expect(
+        await screen.findByRole('menuitem', { name: 'Sync now' })
+      ).toHaveAttribute('aria-disabled', 'true')
+
+      expect(
+        screen.getByRole('menuitem', { name: 'Disconnect Steam' })
+      ).toHaveAttribute('aria-disabled', 'true')
     })
   })
 

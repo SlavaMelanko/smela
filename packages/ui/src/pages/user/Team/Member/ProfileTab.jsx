@@ -1,13 +1,14 @@
-import { FieldName, ProfileSection, SteamSection } from '@ui/components/profile'
-import { TextSeparator } from '@ui/components/Separator'
+import {
+  FieldName,
+  ProfileSection,
+  SteamReadOnlySection,
+  SteamSection
+} from '@ui/components/profile'
 import { useCurrentUser } from '@ui/hooks/useAuth'
-import { useLocale } from '@ui/hooks/useLocale'
-import { useUpdateTeamMember } from '@ui/hooks/useTeam'
-
-import { MemberSteam } from './MemberSteam'
+import { useTeamMemberSteam, useUpdateTeamMember } from '@ui/hooks/useTeam'
+import { isAdmin } from '@ui/lib/types'
 
 export const ProfileTab = ({ team, member, canManageUsers = false }) => {
-  const { t } = useLocale()
   const { user: me } = useCurrentUser()
   const { mutate, isPending: isUpdating } = useUpdateTeamMember(
     team?.id,
@@ -15,11 +16,15 @@ export const ProfileTab = ({ team, member, canManageUsers = false }) => {
     me?.id
   )
 
+  // Your own Steam account comes from /me/steam, so skip the member request
+  const steamQuery = useTeamMemberSteam(team?.id, member?.id, {
+    enabled: !canManageUsers
+  })
+
   const update = (data, options) => mutate({ member: data }, options)
 
   return (
     <div className='flex flex-col gap-6'>
-      <TextSeparator text={t('personal')} align='left' />
       <ProfileSection
         user={member}
         update={update}
@@ -29,9 +34,9 @@ export const ProfileTab = ({ team, member, canManageUsers = false }) => {
         canManageUsers={canManageUsers}
       />
       {canManageUsers ? (
-        <SteamSection />
+        <SteamSection readOnly={isAdmin(me?.role)} />
       ) : (
-        <MemberSteam teamId={team?.id} memberId={member?.id} />
+        <SteamReadOnlySection query={steamQuery} />
       )}
     </div>
   )
