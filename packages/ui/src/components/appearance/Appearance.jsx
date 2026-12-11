@@ -3,16 +3,7 @@ import { Check } from 'lucide-react'
 import { useId } from 'react'
 
 export const AppearanceSection = ({ children }) => (
-  <section className='flex flex-col gap-4'>{children}</section>
-)
-
-export const AppearanceLabel = ({ icon: Icon, children }) => (
-  <div className='flex items-center gap-2'>
-    <Icon className='size-4 text-muted-foreground' />
-    <span className='text-base leading-normal text-muted-foreground'>
-      {children}
-    </span>
-  </div>
+  <section className='flex flex-col gap-6'>{children}</section>
 )
 
 export const AppearanceOptions = ({
