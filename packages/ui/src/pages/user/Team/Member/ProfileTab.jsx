@@ -1,10 +1,9 @@
-import { FieldName, ProfileSection } from '@ui/components/profile'
+import { FieldName, ProfileSection, SteamSection } from '@ui/components/profile'
 import { TextSeparator } from '@ui/components/Separator'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useUpdateTeamMember } from '@ui/hooks/useTeam'
 
-import { SteamTab } from '../../Account/SteamTab'
 import { MemberSteam } from './MemberSteam'
 
 export const ProfileTab = ({ team, member, canManageUsers = false }) => {
@@ -30,10 +29,7 @@ export const ProfileTab = ({ team, member, canManageUsers = false }) => {
         canManageUsers={canManageUsers}
       />
       {canManageUsers ? (
-        <>
-          <TextSeparator text={t('steam.name')} align='left' />
-          <SteamTab />
-        </>
+        <SteamSection />
       ) : (
         <MemberSteam teamId={team?.id} memberId={member?.id} />
       )}

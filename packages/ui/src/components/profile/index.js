@@ -3,6 +3,7 @@ export { PermissionsSection } from './PermissionsSection'
 export { ProfileSection } from './ProfileSection'
 export { SteamAccountCard } from './SteamAccountCard'
 export { SteamConnectCard } from './SteamConnectCard'
+export { SteamSection } from './SteamSection'
 export {
   getAccountTabs,
   getAccountTabValues,

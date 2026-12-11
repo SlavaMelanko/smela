@@ -60,6 +60,10 @@ export const ErrorRegistry: Record<
     message: 'Invalid Steam connection state.',
     status: HttpStatus.BAD_REQUEST
   },
+  [ErrorCode.SteamNotConfigured]: {
+    message: 'Steam connection is not available.',
+    status: HttpStatus.SERVICE_UNAVAILABLE
+  },
 
   // Token errors
   [ErrorCode.TokenAlreadyUsed]: {

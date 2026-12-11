@@ -1,9 +1,7 @@
-import { FieldName, ProfileSection } from '@ui/components/profile'
+import { FieldName, ProfileSection, SteamSection } from '@ui/components/profile'
 import { TextSeparator } from '@ui/components/Separator'
 import { useUpdateCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
-
-import { SteamTab } from './SteamTab'
 
 export const ProfileTab = ({ user }) => {
   const { t } = useLocale()
@@ -19,8 +17,7 @@ export const ProfileTab = ({ user }) => {
         formFields={{ [FieldName.STATUS]: false }}
         canManageUsers
       />
-      <TextSeparator text={t('steam.name')} align='left' />
-      <SteamTab />
+      <SteamSection />
     </div>
   )
 }

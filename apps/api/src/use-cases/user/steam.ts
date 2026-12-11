@@ -1,14 +1,10 @@
-import type { Database, SteamAccount } from '@/data'
-
-import { db, steamAccountRepo, userRepo } from '@/data'
-import { env } from '@/env'
+import { db, steamAccountRepo } from '@/data'
 import { AppError, ErrorCode } from '@/errors'
 import { TokenType } from '@/security/token'
 import {
   buildAuthUrl,
-  buildAvatarUrl,
-  buildProfileUrl,
   fetchProfile,
+  requireSteamApiKey,
   verifyAssertion
 } from '@/services/steam'
 
@@ -17,42 +13,16 @@ import {
   issueOneTimeToken,
   validateOneTimeToken
 } from '../tokens'
+import { fillMissingNames } from './names'
+import { withSteamErrors } from './steam-errors'
+import { toSteamView } from './steam-view'
 
-const NAME_MAX_LENGTH = 100
+const UNIQUE_VIOLATION = '23505'
 
-const toSteamView = (account: SteamAccount) => ({
-  steamId: account.steamId,
-  personaName: account.personaName,
-  avatarUrl: buildAvatarUrl(account.avatarHash),
-  profileUrl: buildProfileUrl(account.steamId),
-  accountCreatedAt: account.accountCreatedAt,
-  connectedAt: account.connectedAt,
-  syncedAt: account.syncedAt
-})
+const isUniqueViolation = (err: unknown) => {
+  const { code, cause } = err as { code?: string; cause?: { code?: string } }
 
-// Steam has a single free-text name: first word is the first name, the rest is the last name
-const splitRealName = (realName: string) => {
-  const [firstName, ...rest] = realName.trim().split(/\s+/)
-
-  return {
-    firstName: firstName.slice(0, NAME_MAX_LENGTH),
-    lastName: rest.join(' ').slice(0, NAME_MAX_LENGTH) || undefined
-  }
-}
-
-// Fills the names only when the user has none, never overwrites
-const fillNamesFromSteam = async (
-  userId: string,
-  realName: string | undefined,
-  tx: Database
-) => {
-  const user = await userRepo.findById(userId, tx)
-
-  if (!realName?.trim() || user?.firstName || user?.lastName) {
-    return
-  }
-
-  await userRepo.update(userId, splitRealName(realName), tx)
+  return (code ?? cause?.code) === UNIQUE_VIOLATION
 }
 
 const validateConnectState = async (state: string) => {
@@ -80,15 +50,20 @@ export const syncSteamAccount = async (userId: string) => {
     throw new AppError(ErrorCode.NotFound, 'Steam account is not connected')
   }
 
-  const profile = await fetchProfile(account.steamId)
+  const profile = await withSteamErrors(async () =>
+    fetchProfile(account.steamId)
+  )
 
-  const synced = await steamAccountRepo.sync({
-    userId,
-    steamId: account.steamId,
+  const synced = await steamAccountRepo.update(userId, {
     personaName: profile.personaName,
     avatarHash: profile.avatarHash,
     accountCreatedAt: profile.accountCreatedAt
   })
+
+  // Disconnected while the Steam request was in flight
+  if (!synced) {
+    throw new AppError(ErrorCode.NotFound, 'Steam account is not connected')
+  }
 
   return { steam: toSteamView(synced) }
 }
@@ -99,12 +74,7 @@ export const disconnectSteam = async (userId: string) => {
 
 export const startSteamConnect = async (userId: string) => {
   // Fail before sending the user to Steam, not after they signed in there
-  if (!env.STEAM_WEB_API_KEY) {
-    throw new AppError(
-      ErrorCode.SteamConnectFailed,
-      'STEAM_WEB_API_KEY is not set'
-    )
-  }
+  await withSteamErrors(requireSteamApiKey)
 
   const state = await issueOneTimeToken(userId, TokenType.SteamConnect)
 
@@ -129,20 +99,27 @@ export const completeSteamConnect = async (
     throw new AppError(ErrorCode.SteamAccountAlreadyLinked)
   }
 
-  const profile = await fetchProfile(steamId)
+  const profile = await withSteamErrors(async () => fetchProfile(steamId))
 
-  await db.transaction(async tx => {
-    await consumeOneTimeToken(tokenId, tx)
-    await steamAccountRepo.sync(
-      {
-        userId,
-        steamId,
-        personaName: profile.personaName,
-        avatarHash: profile.avatarHash,
-        accountCreatedAt: profile.accountCreatedAt
-      },
-      tx
-    )
-    await fillNamesFromSteam(userId, profile.realName, tx)
-  })
+  try {
+    await db.transaction(async tx => {
+      await consumeOneTimeToken(tokenId, tx)
+      await steamAccountRepo.connect(
+        {
+          userId,
+          steamId,
+          personaName: profile.personaName,
+          avatarHash: profile.avatarHash,
+          accountCreatedAt: profile.accountCreatedAt
+        },
+        tx
+      )
+      await fillMissingNames(userId, profile.realName, tx)
+    })
+  } catch (err) {
+    // Lost the race with another user who linked the same Steam ID
+    throw isUniqueViolation(err)
+      ? new AppError(ErrorCode.SteamAccountAlreadyLinked)
+      : err
+  }
 }

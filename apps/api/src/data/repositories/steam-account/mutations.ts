@@ -1,14 +1,18 @@
 import { eq, sql } from 'drizzle-orm'
 
 import type { Database } from '../../clients'
-import type { SteamAccount, SyncSteamAccountInput } from './types'
+import type {
+  ConnectSteamAccountInput,
+  SteamAccount,
+  UpdateSteamAccountInput
+} from './types'
 
 import { db } from '../../clients'
 import { steamAccountsTable } from '../../schema'
 
-// First connection inserts, reconnect refreshes the Steam data and syncedAt
-export const syncSteamAccount = async (
-  input: SyncSteamAccountInput,
+// First connection inserts, reconnect replaces the Steam account of the user
+export const connectSteamAccount = async (
+  input: ConnectSteamAccountInput,
   tx?: Database
 ): Promise<SteamAccount> => {
   const executor = tx || db
@@ -26,6 +30,23 @@ export const syncSteamAccount = async (
         syncedAt: sql`now()`
       }
     })
+    .returning()
+
+  return account
+}
+
+// Never inserts: returns undefined when the user has disconnected in the meantime
+export const updateSteamAccount = async (
+  userId: string,
+  input: UpdateSteamAccountInput,
+  tx?: Database
+): Promise<SteamAccount | undefined> => {
+  const executor = tx || db
+
+  const [account] = await executor
+    .update(steamAccountsTable)
+    .set({ ...input, syncedAt: sql`now()` })
+    .where(eq(steamAccountsTable.userId, userId))
     .returning()
 
   return account

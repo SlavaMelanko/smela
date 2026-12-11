@@ -1,3 +1,6 @@
+export { requireSteamApiKey } from './config'
+export { SteamApiError, SteamNotConfiguredError } from './errors'
 export { buildAuthUrl, verifyAssertion } from './openid'
-export { buildAvatarUrl, buildProfileUrl, fetchProfile } from './profile'
+export { fetchProfile } from './profile'
 export type { SteamProfile } from './profile'
+export { buildAvatarUrl, buildProfileUrl } from './urls'

@@ -12,6 +12,7 @@ export enum ErrorCode {
   SteamConnectCancelled = 'auth/steam-connect-cancelled',
   SteamConnectFailed = 'auth/steam-connect-failed',
   SteamConnectInvalidState = 'auth/steam-connect-invalid-state',
+  SteamNotConfigured = 'auth/steam-not-configured',
 
   TokenAlreadyUsed = 'token/already-used',
   TokenCancelled = 'token/cancelled',

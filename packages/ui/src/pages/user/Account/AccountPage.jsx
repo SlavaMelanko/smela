@@ -15,10 +15,13 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { AppearanceTab } from './AppearanceTab'
 import { ProfileTab } from './ProfileTab'
 import { SecurityTab } from './SecurityTab'
+import { useSteamToast } from './useSteamToast'
 
 export const AccountPage = () => {
   const { t } = useLocale()
   const { user: me, isPending, isError, error } = useCurrentUser()
+
+  useSteamToast()
 
   const [activeTab, setActiveTab] = useHashTab(
     getAccountTabValues(),

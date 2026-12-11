@@ -17,6 +17,7 @@
     "auth/steam-connect-cancelled": "Steam connection was cancelled. Please try again.",
     "auth/steam-connect-failed": "Could not connect to Steam. Please try again.",
     "auth/steam-connect-invalid-state": "Something went wrong. Please try again.",
+    "auth/steam-not-configured": "Steam connection is not available right now.",
     "auth/unauthorized": "Access denied. Please try logging in again.",
     "captcha/invalid-token": "Security verification failed. Please try again.",
     "captcha/validation-failed": "Security verification failed. Please try again.",
