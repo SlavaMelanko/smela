@@ -324,8 +324,8 @@ test.describe.serial('Owner: Invite admin with full access', () => {
 
     await page.waitForURL('**/account*')
 
-    // Personal tab should be active by default — verify it is visible
-    await expect(page.getByRole('tab', { name: t.personal })).toBeVisible()
+    // Profile tab should be active by default — verify it is visible
+    await expect(page.getByRole('tab', { name: t.profile.title })).toBeVisible()
 
     // Switch to Security tab
     await page.getByRole('tab', { name: t.security }).click()
