@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 
 import type { Database } from '../../clients'
 import type {
@@ -35,9 +35,11 @@ export const connectSteamAccount = async (
   return account
 }
 
-// Never inserts: returns undefined when the user has disconnected in the meantime
+// Never inserts: returns undefined when the user has disconnected or linked
+// another Steam account in the meantime
 export const updateSteamAccount = async (
   userId: string,
+  steamId: string,
   input: UpdateSteamAccountInput,
   tx?: Database
 ): Promise<SteamAccount | undefined> => {
@@ -46,7 +48,12 @@ export const updateSteamAccount = async (
   const [account] = await executor
     .update(steamAccountsTable)
     .set({ ...input, syncedAt: sql`now()` })
-    .where(eq(steamAccountsTable.userId, userId))
+    .where(
+      and(
+        eq(steamAccountsTable.userId, userId),
+        eq(steamAccountsTable.steamId, steamId)
+      )
+    )
     .returning()
 
   return account

@@ -1,8 +1,10 @@
+import { NameConstraint } from '@smela/contracts'
+
 import type { Database } from '@/data'
 
 import { userRepo } from '@/data'
 
-const NAME_MAX_LENGTH = 100
+const NAME_MAX_LENGTH = NameConstraint.MAX_LENGTH
 
 // A single free-text name: first word is the first name, the rest is the last name
 const splitFullName = (fullName: string) => {
@@ -20,11 +22,9 @@ export const fillMissingNames = async (
   fullName: string | undefined,
   tx: Database
 ) => {
-  const user = await userRepo.findById(userId, tx)
-
-  if (!fullName?.trim() || user?.firstName || user?.lastName) {
+  if (!fullName?.trim()) {
     return
   }
 
-  await userRepo.update(userId, splitFullName(fullName), tx)
+  await userRepo.fillNamesIfEmpty(userId, splitFullName(fullName), tx)
 }

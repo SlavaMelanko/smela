@@ -7,9 +7,12 @@ const IDENTIFIER_SELECT = `${OPENID_NS}/identifier_select`
 const CLAIMED_ID_PATTERN =
   /^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/
 
+// Steam sends the user back to our own callback route
+const CALLBACK_PATH = '/api/v1/auth/steam/callback'
+
 // The state ties the Steam round trip to the user who started it
 const buildReturnTo = (state: string) => {
-  const url = new URL(env.STEAM_REDIRECT_URI)
+  const url = new URL(CALLBACK_PATH, env.BE_BASE_URL)
   url.searchParams.set('state', state)
 
   return url.toString()
@@ -20,7 +23,7 @@ export const buildAuthUrl = (state: string): string => {
     'openid.ns': OPENID_NS,
     'openid.mode': 'checkid_setup',
     'openid.return_to': buildReturnTo(state),
-    'openid.realm': new URL(env.STEAM_REDIRECT_URI).origin,
+    'openid.realm': new URL(env.BE_BASE_URL).origin,
     'openid.identity': IDENTIFIER_SELECT,
     'openid.claimed_id': IDENTIFIER_SELECT
   })

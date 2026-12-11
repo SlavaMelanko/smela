@@ -54,13 +54,14 @@ export const syncSteamAccount = async (userId: string) => {
     fetchProfile(account.steamId)
   )
 
-  const synced = await steamAccountRepo.update(userId, {
+  // Steam omits the creation date for a private profile, so clear the stored one
+  const synced = await steamAccountRepo.update(userId, account.steamId, {
     personaName: profile.personaName,
     avatarHash: profile.avatarHash,
-    accountCreatedAt: profile.accountCreatedAt
+    accountCreatedAt: profile.accountCreatedAt ?? null
   })
 
-  // Disconnected while the Steam request was in flight
+  // Disconnected or reconnected to another Steam account while the request was in flight
   if (!synced) {
     throw new AppError(ErrorCode.NotFound, 'Steam account is not connected')
   }
@@ -78,7 +79,7 @@ export const startSteamConnect = async (userId: string) => {
 
   const state = await issueOneTimeToken(userId, TokenType.SteamConnect)
 
-  return { url: buildAuthUrl(state) }
+  return { url: buildAuthUrl(state), state }
 }
 
 export const completeSteamConnect = async (
@@ -110,7 +111,7 @@ export const completeSteamConnect = async (
           steamId,
           personaName: profile.personaName,
           avatarHash: profile.avatarHash,
-          accountCreatedAt: profile.accountCreatedAt
+          accountCreatedAt: profile.accountCreatedAt ?? null
         },
         tx
       )

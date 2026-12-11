@@ -6,6 +6,7 @@ export {
   getTeamMember,
   getTeamMemberPermissions,
   getTeamMembers,
+  getTeamMemberSteam,
   removeTeamMember,
   updateTeamMember,
   updateTeamMemberPermissions

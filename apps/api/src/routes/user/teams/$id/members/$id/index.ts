@@ -8,8 +8,8 @@ import { HttpStatus } from '@/net/http'
 import { isAdmin, Permission } from '@/types'
 import {
   cancelMemberInvite,
-  getSteamAccount,
   getTeamMember,
+  getTeamMemberSteam,
   removeTeamMember,
   resendMemberInvite,
   updateTeamMember
@@ -40,9 +40,10 @@ teamsMemberByIdRoute.get(
   validateParams(memberIdParamsSchema),
   requireTeamAccess(Permission.ViewTeams),
   async c => {
-    const { memberId } = c.req.valid('param')
+    const targetMember = c.get('targetMember')!
+    const { role } = c.get('user')
 
-    return c.json(await getSteamAccount(memberId), HttpStatus.OK)
+    return c.json(await getTeamMemberSteam(targetMember, role), HttpStatus.OK)
   }
 )
 

@@ -58,12 +58,18 @@ test.describe('Steam account', () => {
 
     const apiPromise = waitForApiCall(page, {
       path: STEAM_CONNECT_PATH,
-      method: 'POST',
-      status: HttpStatus.OK
+      method: 'POST'
     })
 
     await page.getByRole('button', { name: t.steam.connect }).click()
-    await apiPromise
+    const { response } = await apiPromise
+
+    // Steam is off on an API without STEAM_WEB_API_KEY
+    test.skip(
+      response.status() === HttpStatus.SERVICE_UNAVAILABLE,
+      'Set STEAM_WEB_API_KEY on the API to run this test'
+    )
+
     await page.waitForURL(`${STEAM_HOST}/openid/login**`)
 
     // The real API issued a one-time state and told Steam where to return

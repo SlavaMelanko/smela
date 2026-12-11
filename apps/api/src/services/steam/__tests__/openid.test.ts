@@ -11,7 +11,7 @@ describe('openid', () => {
   let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
 
   const returnTo = () => {
-    const url = new URL(env.STEAM_REDIRECT_URI)
+    const url = new URL('/api/v1/auth/steam/callback', env.BE_BASE_URL)
     url.searchParams.set('state', STATE)
 
     return url.toString()

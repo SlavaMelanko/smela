@@ -15,6 +15,7 @@ import {
   getTeamMember,
   getTeamMemberPermissions,
   getTeamMembers,
+  getTeamMemberSteam,
   removeTeamMember,
   updateTeamMember,
   updateTeamMemberPermissions
@@ -52,8 +53,10 @@ describe('pending member masking', () => {
 
   let mockTeamRepo: any
   let mockUserRepo: any
+  let mockGetSteamAccount: any
 
   beforeEach(async () => {
+    mockGetSteamAccount = mock(async () => ({ steam: { steamId: '1' } }))
     mockTeamRepo = {
       findMember: mock(async () => pending),
       findMembers: mock(async () => [pending, active]),
@@ -66,6 +69,9 @@ describe('pending member masking', () => {
     await moduleMocker.mock('@/data', () => ({
       teamRepo: mockTeamRepo,
       userRepo: mockUserRepo
+    }))
+    await moduleMocker.mock('../steam', () => ({
+      getSteamAccount: mockGetSteamAccount
     }))
   })
 
@@ -92,6 +98,25 @@ describe('pending member masking', () => {
 
   it('shows an active member to users', () => {
     expect(getTeamMember(active, Role.User).member).toEqual(active)
+  })
+
+  it('hides the Steam account of a pending member from users', async () => {
+    expect(await getTeamMemberSteam(pending, Role.User)).toEqual({
+      steam: null
+    })
+    expect(mockGetSteamAccount).not.toHaveBeenCalled()
+  })
+
+  it('shows the Steam account of a pending member to admins', async () => {
+    await getTeamMemberSteam(pending, Role.Admin)
+
+    expect(mockGetSteamAccount).toHaveBeenCalledWith(USER_1)
+  })
+
+  it('shows the Steam account of an active member to users', async () => {
+    await getTeamMemberSteam(active, Role.User)
+
+    expect(mockGetSteamAccount).toHaveBeenCalledWith(USER_2)
   })
 
   it('masks only pending members in the list for users', async () => {

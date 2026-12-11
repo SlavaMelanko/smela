@@ -6,7 +6,11 @@ import type { AppContext } from '@/context'
 
 import { AppError, ErrorCode } from '@/errors'
 import { logger } from '@/logging'
-import { HttpStatus } from '@/net/http'
+import {
+  deleteSteamConnectStateCookie,
+  getSteamConnectStateCookie,
+  HttpStatus
+} from '@/net/http'
 import { getErrorTracker } from '@/services'
 import { completeSteamConnect } from '@/use-cases/user'
 
@@ -22,6 +26,8 @@ export const steamOpenIdRoute = new Hono<AppContext>()
 steamOpenIdRoute.get('/steam/callback', async c => {
   const query = c.req.query()
   const { state } = query
+  const cookieState = getSteamConnectStateCookie(c)
+  deleteSteamConnectStateCookie(c)
 
   if (query['openid.mode'] === 'cancel') {
     logger.warn('Steam connect cancelled by the user')
@@ -29,7 +35,8 @@ steamOpenIdRoute.get('/steam/callback', async c => {
     return redirect(c, errorUrl(ErrorCode.SteamConnectCancelled))
   }
 
-  if (!state) {
+  // Steam sign-in must finish in the browser that started the connection
+  if (!state || state !== cookieState) {
     return redirect(c, errorUrl(ErrorCode.SteamConnectInvalidState))
   }
 

@@ -5,13 +5,15 @@ import { useDisconnectSteamFlow } from '@ui/hooks/useDisconnectSteamFlow'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useConnectSteam, useSteamAccount } from '@ui/hooks/useSteam'
 import { useSyncSteamFlow } from '@ui/hooks/useSyncSteamFlow'
+import { useToast } from '@ui/hooks/useToast'
 
 import { SteamAccountCard } from './SteamAccountCard'
 import { SteamConnectCard } from './SteamConnectCard'
 
 // The owner's own Steam account: connect, sync and disconnect
 export const SteamSection = () => {
-  const { t } = useLocale()
+  const { t, te } = useLocale()
+  const { showErrorToast } = useToast()
   const { data: steam, isPending, isError, error } = useSteamAccount()
   const { mutate: connect, isPending: isConnecting } = useConnectSteam()
   const { handleSync, isSyncing } = useSyncSteamFlow()
@@ -33,7 +35,8 @@ export const SteamSection = () => {
           // Hands the browser over to Steam, the API redirects back to /account
           onConnect={() =>
             connect(undefined, {
-              onSuccess: ({ url }) => window.location.assign(url)
+              onSuccess: ({ url }) => window.location.assign(url),
+              onError: err => showErrorToast(te(err))
             })
           }
         />

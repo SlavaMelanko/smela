@@ -33,9 +33,9 @@ export const authPublicRoutes = [
   resetPasswordRoute
 ]
 
-export const userRoutesAllowNew = [meRoute, steamRoute]
+export const userRoutesAllowNew = [meRoute]
 
-export const userRoutesVerifiedOnly = [teamsRoute]
+export const userRoutesVerifiedOnly = [steamRoute, teamsRoute]
 
 export const adminRoutes = [adminSystemRoute, adminTeamsRoute, adminUsersRoute]
 

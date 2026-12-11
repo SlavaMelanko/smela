@@ -68,6 +68,15 @@ describe('steam', () => {
   })
 
   describe('syncSteamAccount', () => {
+    it('updates only the Steam account it read and clears a missing creation date', async () => {
+      await syncSteamAccount(testUuids.USER_1)
+
+      expect(mockRepo.update).toHaveBeenCalledWith(testUuids.USER_1, steamId, {
+        ...profile,
+        accountCreatedAt: null
+      })
+    })
+
     it('throws NotFound when the account was disconnected during the Steam request', async () => {
       mockRepo.update.mockImplementation(async () => undefined)
 
@@ -88,6 +97,13 @@ describe('steam', () => {
   })
 
   describe('startSteamConnect', () => {
+    it('returns the state next to the Steam url', async () => {
+      expect(await startSteamConnect(testUuids.USER_1)).toEqual({
+        url: 'https://steam/login',
+        state: 'state'
+      })
+    })
+
     it('throws SteamNotConfigured when the API key is missing', async () => {
       mockRequireApiKey.mockImplementation(() => {
         throw new SteamNotConfiguredError()
