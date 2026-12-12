@@ -87,7 +87,8 @@ const preview = {
       return (
         <MemoryRouter initialEntries={[initialPath]}>
           <ThemeProvider>
-            <LocaleProvider i18n={i18next}>
+            {/* Remount on toolbar change: LocaleProvider reads i18n.language only on mount */}
+            <LocaleProvider key={locale} i18n={i18next}>
               <NotificationProvider>
                 <ToastProvider>
                   <ModalProvider>
