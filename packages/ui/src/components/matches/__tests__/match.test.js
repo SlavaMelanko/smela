@@ -11,22 +11,23 @@ import { toMatch } from '../match.adapter'
 import {
   draw,
   lossOnWorkshopMap,
-  matchesPage,
+  OWNER_STEAM_ID,
   winOnAimMap,
   winWithBots
 } from '../matches.mock'
 
-const OWNER = matchesPage.account_id
+const OWNER = OWNER_STEAM_ID
+const STRANGER = '76561198000000001'
 
 describe('getOwner', () => {
   it('finds the owner across teams', () => {
     expect(getOwner(toMatch(lossOnWorkshopMap, OWNER))).toMatchObject({
-      accountId: OWNER
+      steamId: OWNER
     })
   })
 
   it('returns undefined without an owner', () => {
-    expect(getOwner(toMatch(draw, 1))).toBeUndefined()
+    expect(getOwner(toMatch(draw, STRANGER))).toBeUndefined()
   })
 })
 
@@ -40,7 +41,7 @@ describe('getScore', () => {
   })
 
   it('puts CT first without an owner', () => {
-    expect(getScore(toMatch(lossOnWorkshopMap, 1))).toEqual([13, 9])
+    expect(getScore(toMatch(lossOnWorkshopMap, STRANGER))).toEqual([13, 9])
   })
 })
 
@@ -54,7 +55,7 @@ describe('getResult', () => {
   })
 
   it('returns null without an owner', () => {
-    expect(getResult(toMatch(draw, 1))).toBeNull()
+    expect(getResult(toMatch(draw, STRANGER))).toBeNull()
   })
 })
 

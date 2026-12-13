@@ -3,10 +3,9 @@ import {
   draw,
   lossOnWorkshopMap,
   matchesPage,
+  OWNER_STEAM_ID as OWNER,
   winWithBots
 } from './matches.mock'
-
-const OWNER = matchesPage.account_id
 
 const withContainer = Story => (
   <div className='mx-auto w-full max-w-3xl'>
@@ -21,7 +20,7 @@ export default {
 }
 
 export const Feed = {
-  render: () => <Matches matches={toMatches(matchesPage)} />
+  render: () => <Matches matches={toMatches(matchesPage, OWNER)} />
 }
 
 export const Empty = {
@@ -30,6 +29,10 @@ export const Empty = {
 
 export const Collapsed = {
   render: () => <MatchCard match={toMatch(winWithBots, OWNER)} />
+}
+
+export const WithoutPersonalStats = {
+  render: () => <MatchCard match={toMatch(winWithBots, null)} />
 }
 
 export const Expanded = {

@@ -5,14 +5,12 @@ import { renderWithProviders } from '@ui/tests'
 
 import { toMatch } from '../match.adapter'
 import { MatchCard } from '../MatchCard'
-import { matchesPage, winWithBots } from '../matches.mock'
+import { OWNER_STEAM_ID, winWithBots } from '../matches.mock'
 
 const en = resources.en.translation
 
-const match = toMatch(winWithBots, matchesPage.account_id)
-
-const renderCard = () => {
-  renderWithProviders(<MatchCard match={match} />)
+const renderCard = (viewerSteamId = OWNER_STEAM_ID) => {
+  renderWithProviders(<MatchCard match={toMatch(winWithBots, viewerSteamId)} />)
 
   return {
     toggle: screen.getByRole('button', { name: en.match.toggle }),
@@ -36,6 +34,13 @@ describe('MatchCard', () => {
 
     await user.click(statsRow)
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('shows a dash for personal stats when the viewer is not in the match', () => {
+    renderCard(null)
+
+    expect(screen.getAllByText('-')).toHaveLength(3)
+    expect(screen.queryByText('15/2/0')).not.toBeInTheDocument()
   })
 
   it('toggles once on chevron click', async () => {

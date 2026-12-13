@@ -41,7 +41,7 @@ export const TeamScoreboard = ({ team }) => {
         </TableHeader>
         <TableBody>
           {team.players.map(player => (
-            <PlayerRow key={player.accountId || player.name} player={player} />
+            <PlayerRow key={player.steamId ?? player.name} player={player} />
           ))}
         </TableBody>
       </Table>

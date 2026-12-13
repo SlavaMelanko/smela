@@ -1,29 +1,36 @@
 import { Side } from '../match'
 import { toMatch, toMatches } from '../match.adapter'
-import { lossOnWorkshopMap, matchesPage, winWithBots } from '../matches.mock'
-
-const OWNER = matchesPage.account_id
+import {
+  lossOnWorkshopMap,
+  matchesPage,
+  OWNER_STEAM_ID,
+  winWithBots
+} from '../matches.mock'
 
 describe('toMatch', () => {
   it('maps map, score and timing', () => {
-    const match = toMatch(lossOnWorkshopMap, OWNER)
+    const match = toMatch(lossOnWorkshopMap, OWNER_STEAM_ID)
 
     expect(match).toMatchObject({
-      id: 'mt_02',
+      id: lossOnWorkshopMap.id,
       map: {
-        id: '3070284539',
-        name: 'Gachi Arena',
-        url: lossOnWorkshopMap.map.url,
+        id: 'gachi_arena',
+        name: null,
+        url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3070284539',
         imageUrl: null
       },
       score: { ct: 13, t: 9 },
-      startedAt: lossOnWorkshopMap.started_at,
-      endedAt: lossOnWorkshopMap.ended_at
+      startedAt: lossOnWorkshopMap.startedAt,
+      endedAt: lossOnWorkshopMap.endedAt
     })
   })
 
-  it('puts CT first and maps team numbers to sides', () => {
-    const [ct, t] = toMatch(winWithBots, OWNER).teams
+  it('has no map link for an official map', () => {
+    expect(toMatch(winWithBots, OWNER_STEAM_ID).map.url).toBeNull()
+  })
+
+  it('puts CT first and maps side numbers to sides', () => {
+    const [ct, t] = toMatch(winWithBots, OWNER_STEAM_ID).teams
 
     expect(ct).toMatchObject({ side: Side.CT, score: 3 })
     expect(t).toMatchObject({ side: Side.T, score: 2 })
@@ -32,7 +39,7 @@ describe('toMatch', () => {
   })
 
   it('sorts players by damage, high to low', () => {
-    const { teams } = toMatch(lossOnWorkshopMap, OWNER)
+    const { teams } = toMatch(lossOnWorkshopMap, OWNER_STEAM_ID)
 
     for (const { players } of teams) {
       const damage = players.map(player => player.damage)
@@ -41,8 +48,8 @@ describe('toMatch', () => {
     }
   })
 
-  it('rounds damage and headshot percent', () => {
-    const [ct] = toMatch(winWithBots, OWNER).teams
+  it('calculates headshot percent from headshot kills', () => {
+    const [ct] = toMatch(winWithBots, OWNER_STEAM_ID).teams
 
     expect(ct.players[0]).toMatchObject({
       name: 'pagoor00',
@@ -51,20 +58,31 @@ describe('toMatch', () => {
       assists: 0,
       damage: 1348,
       headshotPercent: 33,
-      mvp: 2
+      mvp: 2,
+      profileUrl: `https://steamcommunity.com/profiles/${OWNER_STEAM_ID}`
     })
   })
 
-  it('marks only the owner, never a bot', () => {
-    const players = toMatch(winWithBots, OWNER).teams.flatMap(
+  it('gives 0% headshots to a player with no kills', () => {
+    const players = toMatch(winWithBots, OWNER_STEAM_ID).teams.flatMap(
+      team => team.players
+    )
+
+    expect(players.find(player => player.kills === 0).headshotPercent).toBe(0)
+  })
+
+  it('marks only the viewer, never a bot', () => {
+    const players = toMatch(winWithBots, OWNER_STEAM_ID).teams.flatMap(
       team => team.players
     )
 
     expect(players.filter(player => player.isOwner)).toHaveLength(1)
-    expect(toMatch(winWithBots, 0).teams[0].players[1].isOwner).toBe(false)
+    expect(
+      players.find(player => player.steamId === null).profileUrl
+    ).toBeNull()
   })
 
-  it('marks nobody without an owner account id', () => {
+  it('marks nobody without a viewer Steam id', () => {
     const players = toMatch(winWithBots).teams.flatMap(team => team.players)
 
     expect(players.some(player => player.isOwner)).toBe(false)
@@ -72,8 +90,8 @@ describe('toMatch', () => {
 })
 
 describe('toMatches', () => {
-  it('maps every item with the page owner', () => {
-    const matches = toMatches(matchesPage)
+  it('maps every item for the viewer', () => {
+    const matches = toMatches(matchesPage, OWNER_STEAM_ID)
 
     expect(matches).toHaveLength(matchesPage.items.length)
     expect(

@@ -1,25 +1,32 @@
 import { Side } from './match'
 
-// Source engine team numbers
-const sideByTeam = { 2: Side.T, 3: Side.CT }
+// Same values as match_players.side
+const sideByNumber = { 2: Side.T, 3: Side.CT }
 
-// Bots have accountid 0
-const isOwner = (accountId, ownerAccountId) =>
-  ownerAccountId != null && accountId !== 0 && accountId === ownerAccountId
+const STEAM_PROFILE_URL = 'https://steamcommunity.com/profiles/'
+const STEAM_WORKSHOP_URL =
+  'https://steamcommunity.com/sharedfiles/filedetails/?id='
 
-const toPlayer = (raw, ownerAccountId) => ({
-  accountId: raw.accountid,
-  name: raw.name,
-  avatarUrl: raw.avatar_url,
-  profileUrl: raw.profile_url,
-  side: sideByTeam[raw.team],
+// Bots have no Steam id, so they never match the viewer
+const isOwner = (steamId, viewerSteamId) =>
+  Boolean(viewerSteamId) && steamId === viewerSteamId
+
+const toHeadshotPercent = ({ headshotKills, kills }) =>
+  kills ? Math.round((headshotKills * 100) / kills) : 0
+
+const toPlayer = (raw, viewerSteamId) => ({
+  steamId: raw.steamId,
+  name: raw.nickname,
+  avatarUrl: raw.avatarUrl ?? null,
+  profileUrl: raw.steamId ? `${STEAM_PROFILE_URL}${raw.steamId}` : null,
+  side: sideByNumber[raw.side],
   kills: raw.kills,
   deaths: raw.deaths,
   assists: raw.assists,
-  damage: Math.round(raw.dmg),
-  headshotPercent: Math.round(raw.hsp),
-  mvp: raw.mvp,
-  isOwner: isOwner(raw.accountid, ownerAccountId)
+  damage: raw.damage,
+  headshotPercent: toHeadshotPercent(raw),
+  mvp: raw.mvps,
+  isOwner: isOwner(raw.steamId, viewerSteamId)
 })
 
 const byDamageDesc = (a, b) => b.damage - a.damage
@@ -30,30 +37,32 @@ const toTeam = (side, score, players) => ({
   players: players.filter(player => player.side === side).toSorted(byDamageDesc)
 })
 
-// Before: { score_ct: 3, players: { player_2: { accountid, team: 3, dmg: 1348.0 } } }
-// After: { score: { ct: 3 }, teams: [{ side: 'ct', score: 3, players: [{ accountId, side: 'ct', damage: 1348 }] }] }
-export const toMatch = (raw, ownerAccountId) => {
-  const players = Object.values(raw.players).map(player =>
-    toPlayer(player, ownerAccountId)
-  )
+// The display name and image come later, so the map id is shown for now
+const toMap = ({ mapName, workshopId }) => ({
+  id: mapName,
+  name: null,
+  url: workshopId ? `${STEAM_WORKSHOP_URL}${workshopId}` : null,
+  imageUrl: null
+})
+
+// Before: { ctScore: 3, players: [{ steamId: '7656…', side: 3, damage: 1348, headshotKills: 5, kills: 15 }] }
+// After: { score: { ct: 3 }, teams: [{ side: 'ct', score: 3, players: [{ steamId, side: 'ct', damage: 1348, headshotPercent: 33 }] }] }
+// The viewer is the user's connected Steam id. Without it, nobody is the owner
+export const toMatch = (raw, viewerSteamId) => {
+  const players = raw.players.map(player => toPlayer(player, viewerSteamId))
 
   return {
     id: raw.id,
-    map: {
-      id: raw.map.id,
-      name: raw.map.name,
-      url: raw.map.url,
-      imageUrl: raw.map.image_url
-    },
-    score: { ct: raw.score_ct, t: raw.score_t },
-    startedAt: raw.started_at,
-    endedAt: raw.ended_at,
+    map: toMap(raw),
+    score: { ct: raw.ctScore, t: raw.tScore },
+    startedAt: raw.startedAt,
+    endedAt: raw.endedAt,
     teams: [
-      toTeam(Side.CT, raw.score_ct, players),
-      toTeam(Side.T, raw.score_t, players)
+      toTeam(Side.CT, raw.ctScore, players),
+      toTeam(Side.T, raw.tScore, players)
     ]
   }
 }
 
-export const toMatches = page =>
-  page.items.map(item => toMatch(item, page.account_id))
+export const toMatches = (page, viewerSteamId) =>
+  page.items.map(item => toMatch(item, viewerSteamId))
