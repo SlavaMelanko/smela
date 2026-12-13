@@ -43,6 +43,8 @@
   --link-foreground: oklch(42% 0.15 277deg);
   --highlight: oklch(91% 0.05 350deg);
   --highlight-foreground: oklch(45% 0.2 350deg);
+  --team-ct: oklch(55% 0.15 245deg);
+  --team-t: oklch(62% 0.15 65deg);
 }
 
 .dark {
@@ -82,6 +84,8 @@
   --link-foreground: oklch(79% 0.12 275deg);
   --highlight: oklch(35% 0.12 350deg);
   --highlight-foreground: oklch(90% 0.08 350deg);
+  --team-ct: oklch(72% 0.12 245deg);
+  --team-t: oklch(80% 0.14 75deg);
 }
 
 @theme inline {
@@ -129,6 +133,8 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-team-ct: var(--team-ct);
+  --color-team-t: var(--team-t);
 }
 
 @layer base {
