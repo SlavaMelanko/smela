@@ -124,6 +124,5 @@ export const winOnAimMap = {
 }
 
 export const matchesFeed = {
-  matches: [winWithBots, lossOnWorkshopMap, draw, winOnAimMap],
-  nextCursor: null
+  matches: [winWithBots, lossOnWorkshopMap, draw, winOnAimMap]
 }
