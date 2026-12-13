@@ -2,7 +2,7 @@ import { Side } from '../match'
 import { toMatch, toMatches } from '../match.adapter'
 import {
   lossOnWorkshopMap,
-  matchesPage,
+  matchesFeed,
   OWNER_STEAM_ID,
   winWithBots
 } from '../matches.mock'
@@ -91,9 +91,9 @@ describe('toMatch', () => {
 
 describe('toMatches', () => {
   it('maps every item for the viewer', () => {
-    const matches = toMatches(matchesPage, OWNER_STEAM_ID)
+    const matches = toMatches(matchesFeed, OWNER_STEAM_ID)
 
-    expect(matches).toHaveLength(matchesPage.items.length)
+    expect(matches).toHaveLength(matchesFeed.matches.length)
     expect(
       matches.every(match =>
         match.teams.some(team => team.players.some(p => p.isOwner))

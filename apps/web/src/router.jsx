@@ -17,6 +17,7 @@ import {
 import {
   AccountPage,
   HomePage,
+  MatchesPage,
   TeamGeneralPage,
   TeamMemberPage,
   TeamMembersPage
@@ -132,6 +133,14 @@ export const router = createBrowserRouter([
         element: (
           <PrivateRoute requirePermissions={['view:dashboard']}>
             <HomePage />
+          </PrivateRoute>
+        )
+      },
+      {
+        path: 'matches',
+        element: (
+          <PrivateRoute requireTeamPermissions={['view:teams']}>
+            <MatchesPage />
           </PrivateRoute>
         )
       },

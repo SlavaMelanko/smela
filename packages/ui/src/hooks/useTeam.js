@@ -14,6 +14,7 @@ export const teamKeys = {
   teams: () => [...teamKeys.all(), 'teams'],
   teamsList: params => [...teamKeys.teams(), 'list', params],
   team: id => [...teamKeys.teams(), id],
+  matches: teamId => [...teamKeys.team(teamId), 'matches'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -181,6 +182,16 @@ export const useUpdateTeam = teamId => {
         patchCachedTeam(cached, teamId, { name: data.team.name })
       )
     }
+  })
+}
+
+export const useTeamMatches = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.matches(teamId),
+    queryFn: () => teamApi.getMatches(teamId),
+    enabled: !!teamId,
+    ...teamQueryOptions,
+    ...options
   })
 }
 
