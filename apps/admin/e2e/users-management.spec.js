@@ -40,7 +40,16 @@ test('Admin: edits a user nickname and clears real names through the form', asyn
 
     await expect(nickname).toHaveValue(user.nickname)
     await test.step('copies the user ID', async () => {
-      await copyIdAndVerify(page, { id: user.id, label: t.user.copyId }, t)
+      // First menu is the page header; the Steam card has its own
+      const trigger = page
+        .getByRole('button', { name: t.moreActions, exact: true })
+        .first()
+
+      await copyIdAndVerify(
+        page,
+        { id: user.id, label: t.user.copyId, trigger },
+        t
+      )
     })
 
     // Populate both names first so clearing proves persistence even if the seed has no names
