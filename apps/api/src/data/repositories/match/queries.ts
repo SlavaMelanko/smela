@@ -23,7 +23,7 @@ export const findTeamMatches = async (
     .from(matchTeamsTable)
     .innerJoin(matchesTable, eq(matchesTable.id, matchTeamsTable.matchId))
     .where(eq(matchTeamsTable.teamId, teamId))
-    .orderBy(desc(matchesTable.endedAt))
+    .orderBy(desc(matchesTable.endedAt), desc(matchesTable.id))
 
   if (matches.length === 0) {
     return []
@@ -54,10 +54,10 @@ export const findTeamMatches = async (
   const playersByMatch = new Map<string, MatchPlayer[]>()
 
   for (const { matchId, ...player } of players) {
-    playersByMatch.set(matchId, [
-      ...(playersByMatch.get(matchId) ?? []),
-      player
-    ])
+    const matchPlayers = playersByMatch.get(matchId) ?? []
+
+    matchPlayers.push(player)
+    playersByMatch.set(matchId, matchPlayers)
   }
 
   return matches.map(match => ({
