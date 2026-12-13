@@ -1,0 +1,67 @@
+import { desc, eq, inArray } from 'drizzle-orm'
+
+import type { MatchPlayer, MatchWithPlayers } from './types'
+
+import { db } from '../../clients'
+import { matchesTable, matchPlayersTable, matchTeamsTable } from '../../schema'
+
+// Newest first. Two queries instead of one join, so match columns are not repeated per player
+export const findTeamMatches = async (
+  teamId: string
+): Promise<MatchWithPlayers[]> => {
+  const matches = await db
+    .select({
+      id: matchesTable.id,
+      mapName: matchesTable.mapName,
+      workshopId: matchesTable.workshopId,
+      mode: matchesTable.mode,
+      ctScore: matchesTable.ctScore,
+      tScore: matchesTable.tScore,
+      startedAt: matchesTable.startedAt,
+      endedAt: matchesTable.endedAt
+    })
+    .from(matchTeamsTable)
+    .innerJoin(matchesTable, eq(matchesTable.id, matchTeamsTable.matchId))
+    .where(eq(matchTeamsTable.teamId, teamId))
+    .orderBy(desc(matchesTable.endedAt), desc(matchesTable.id))
+
+  if (matches.length === 0) {
+    return []
+  }
+
+  const players = await db
+    .select({
+      matchId: matchPlayersTable.matchId,
+      steamId: matchPlayersTable.steamId,
+      nickname: matchPlayersTable.nickname,
+      side: matchPlayersTable.side,
+      kills: matchPlayersTable.kills,
+      deaths: matchPlayersTable.deaths,
+      assists: matchPlayersTable.assists,
+      damage: matchPlayersTable.damage,
+      headshotKills: matchPlayersTable.headshotKills,
+      mvps: matchPlayersTable.mvps
+    })
+    .from(matchPlayersTable)
+    .where(
+      inArray(
+        matchPlayersTable.matchId,
+        matches.map(match => match.id)
+      )
+    )
+    .orderBy(matchPlayersTable.gameUserId)
+
+  const playersByMatch = new Map<string, MatchPlayer[]>()
+
+  for (const { matchId, ...player } of players) {
+    const matchPlayers = playersByMatch.get(matchId) ?? []
+
+    matchPlayers.push(player)
+    playersByMatch.set(matchId, matchPlayers)
+  }
+
+  return matches.map(match => ({
+    ...match,
+    players: playersByMatch.get(match.id) ?? []
+  }))
+}

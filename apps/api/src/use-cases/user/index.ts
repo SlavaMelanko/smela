@@ -1,5 +1,7 @@
 export { cancelMemberInvite, inviteMember, resendMemberInvite } from './invites'
 
+export { getTeamMatches } from './matches'
+
 export { changePassword, getUser, updateUser } from './me'
 
 export {
