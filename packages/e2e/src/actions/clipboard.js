@@ -2,14 +2,18 @@ import { expect } from '@playwright/test'
 
 // Capture writes in the page instead of reading the system clipboard.
 // Clipboard permissions are Chromium-only, so this keeps the helper browser-agnostic
-export const copyIdAndVerify = async (page, { id, label }, t) => {
+// Pass `trigger` when the page has several "More actions" menus
+export const copyIdAndVerify = async (page, { id, label, trigger }, t) => {
   await page.evaluate(() => {
     navigator.clipboard.writeText = async text => {
       globalThis.copiedText = text
     }
   })
 
-  await page.getByRole('button', { name: t.moreActions, exact: true }).click()
+  await (
+    trigger ?? page.getByRole('button', { name: t.moreActions, exact: true })
+  ).click()
+
   await page.getByRole('menuitem', { name: label, exact: true }).click()
 
   const toast = page
