@@ -23,3 +23,17 @@ export const googleOAuthEnvVars = {
     .positive()
     .default(600)
 }
+
+export const steamEnvVars = {
+  // An empty value (as in .env.example) means the feature is off
+  STEAM_WEB_API_KEY: z.preprocess(
+    value => (value === '' ? undefined : value),
+    z
+      .string()
+      .regex(/^[\dA-F]{32}$/i, 'Invalid Steam Web API key format')
+      .optional()
+  ),
+  STEAM_REDIRECT_URI: z
+    .url()
+    .default('http://localhost:3000/api/v1/auth/steam/callback')
+}

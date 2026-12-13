@@ -1,4 +1,4 @@
-import { createUser, updateUser } from './mutations'
+import { createUser, fillUserNamesIfEmpty, updateUser } from './mutations'
 import {
   findUserByEmail,
   findUserById,
@@ -10,6 +10,7 @@ export * from './types'
 
 export const userRepo = {
   create: createUser,
+  fillNamesIfEmpty: fillUserNamesIfEmpty,
   findByEmail: findUserByEmail,
   findById: findUserById,
   findByIdExtended: findUserByIdExtended,

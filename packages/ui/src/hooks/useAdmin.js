@@ -11,7 +11,8 @@ export const adminKeys = {
   all: () => ['admin'],
   users: () => [...adminKeys.all(), 'users'],
   usersList: params => [...adminKeys.users(), 'list', params],
-  userDetail: id => [...adminKeys.users(), 'detail', id]
+  userDetail: id => [...adminKeys.users(), 'detail', id],
+  userSteam: id => [...adminKeys.userDetail(id), 'steam']
 }
 
 // Admin queries need fresh data — new registrations or user updates
@@ -48,6 +49,16 @@ export const useUser = (id, options = {}) => {
     enabled: !!id,
     ...adminQueryOptions,
     ...options
+  })
+}
+
+export const useUserSteam = id => {
+  return useQuery({
+    queryKey: adminKeys.userSteam(id),
+    queryFn: () => adminApi.getUserSteam(id),
+    select: data => data.steam,
+    enabled: !!id,
+    ...adminQueryOptions
   })
 }
 

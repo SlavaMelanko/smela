@@ -8,7 +8,7 @@ import {
 } from './PageHeader'
 import { getRoleIcon } from './utils'
 
-export const ProfilePageHeader = ({ user }) => (
+export const AccountPageHeader = ({ user }) => (
   <PageHeader>
     <PageHeaderGroup>
       <PageHeaderIcon icon={getRoleIcon(user?.role)} />

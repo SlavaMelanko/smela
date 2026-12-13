@@ -8,6 +8,11 @@ export enum ErrorCode {
   GoogleOAuthCancelled = 'auth/google-oauth-cancelled',
   GoogleOAuthFailed = 'auth/google-oauth-failed',
   GoogleOAuthInvalidState = 'auth/google-oauth-invalid-state',
+  SteamAccountAlreadyLinked = 'auth/steam-account-already-linked',
+  SteamConnectCancelled = 'auth/steam-connect-cancelled',
+  SteamConnectFailed = 'auth/steam-connect-failed',
+  SteamConnectInvalidState = 'auth/steam-connect-invalid-state',
+  SteamNotConfigured = 'auth/steam-not-configured',
 
   TokenAlreadyUsed = 'token/already-used',
   TokenCancelled = 'token/cancelled',

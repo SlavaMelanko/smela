@@ -16,6 +16,10 @@ export const teamKeys = {
   team: id => [...teamKeys.teams(), id],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
+  memberSteam: (teamId, memberId) => [
+    ...teamKeys.member(teamId, memberId),
+    'steam'
+  ],
   memberDefaultPermissions: teamId => [
     ...teamKeys.members(teamId),
     'defaultPermissions'
@@ -199,6 +203,20 @@ export const useTeamMember = (teamId, memberId, options = {}) => {
     enabled: !!teamId && !!memberId,
     ...teamQueryOptions,
     ...options
+  })
+}
+
+export const useTeamMemberSteam = (
+  teamId,
+  memberId,
+  { enabled = true } = {}
+) => {
+  return useQuery({
+    queryKey: teamKeys.memberSteam(teamId, memberId),
+    queryFn: () => teamApi.getMemberSteam(teamId, memberId),
+    select: data => data.steam,
+    enabled: enabled && !!teamId && !!memberId,
+    ...userTeamQueryOptions
   })
 }
 

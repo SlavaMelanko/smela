@@ -44,6 +44,27 @@ export const ErrorRegistry: Record<
     status: HttpStatus.BAD_REQUEST
   },
 
+  [ErrorCode.SteamAccountAlreadyLinked]: {
+    message: 'This Steam account is already linked to another user.',
+    status: HttpStatus.CONFLICT
+  },
+  [ErrorCode.SteamConnectCancelled]: {
+    message: 'Steam connection was cancelled.',
+    status: HttpStatus.BAD_REQUEST
+  },
+  [ErrorCode.SteamConnectFailed]: {
+    message: 'Steam connection failed.',
+    status: HttpStatus.BAD_GATEWAY
+  },
+  [ErrorCode.SteamConnectInvalidState]: {
+    message: 'Invalid Steam connection state.',
+    status: HttpStatus.BAD_REQUEST
+  },
+  [ErrorCode.SteamNotConfigured]: {
+    message: 'Steam connection is not available.',
+    status: HttpStatus.SERVICE_UNAVAILABLE
+  },
+
   // Token errors
   [ErrorCode.TokenAlreadyUsed]: {
     message: 'Token has already been used.',

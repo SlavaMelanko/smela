@@ -15,8 +15,8 @@ import {
   NotFoundErrorPage
 } from '@smela/ui/pages/errors'
 import {
+  AccountPage,
   HomePage,
-  ProfilePage,
   TeamGeneralPage,
   TeamMemberPage,
   TeamMembersPage
@@ -156,7 +156,7 @@ export const router = createBrowserRouter([
           </PrivateRoute>
         )
       },
-      { path: 'profile', element: <ProfilePage /> }
+      { path: 'account', element: <AccountPage /> }
     ]
   },
   {

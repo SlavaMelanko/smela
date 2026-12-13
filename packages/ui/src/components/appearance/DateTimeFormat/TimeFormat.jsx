@@ -1,8 +1,7 @@
+import { TextSeparator } from '@ui/components/Separator'
 import { useLocale } from '@ui/hooks/useLocale'
-import { Clock } from 'lucide-react'
 
 import {
-  AppearanceLabel,
   AppearanceOption,
   AppearanceOptions,
   AppearanceSection
@@ -18,8 +17,8 @@ export const TimeFormat = ({ value, onChange }) => {
 
   return (
     <AppearanceSection>
-      <AppearanceLabel icon={Clock}>{t('format.time.name')}</AppearanceLabel>
-      <AppearanceOptions>
+      <TextSeparator text={t('format.time.name')} align='left' />
+      <AppearanceOptions aria-label={t('format.time.name')}>
         {timeFormats.map(option => (
           <AppearanceOption
             key={option.value}

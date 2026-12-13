@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 
 import { AppError, ErrorCode } from '@/errors'
 import { Role } from '@/types'
@@ -26,6 +26,26 @@ export const createUser = async (
 
   // New users default to Role.User
   return { ...createdUser, role: Role.User }
+}
+
+// The emptiness check lives in the update, so a concurrent edit by the user wins
+export const fillUserNamesIfEmpty = async (
+  userId: string,
+  names: { firstName: string; lastName?: string },
+  tx?: Database
+): Promise<void> => {
+  const executor = tx || db
+
+  await executor
+    .update(usersTable)
+    .set({ ...names, updatedAt: new Date() })
+    .where(
+      and(
+        eq(usersTable.id, userId),
+        isNull(usersTable.firstName),
+        isNull(usersTable.lastName)
+      )
+    )
 }
 
 export const updateUser = async (

@@ -18,7 +18,7 @@ import {
   NotFoundErrorPage
 } from '@smela/ui/pages/errors'
 import { AdminPage, AdminsPage } from '@smela/ui/pages/owner'
-import { ProfilePage } from '@smela/ui/pages/user'
+import { AccountPage } from '@smela/ui/pages/user'
 import {
   ErrorBoundary,
   PrivateRoute,
@@ -124,7 +124,7 @@ export const router = createBrowserRouter([
           }
         ]
       },
-      { path: 'profile', element: <ProfilePage /> }
+      { path: 'account', element: <AccountPage /> }
     ]
   },
   {

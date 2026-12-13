@@ -7,6 +7,10 @@ import { getMemberBasePermissions, isAdmin, MembershipStatus } from '@/types'
 import { resolveMembershipPermissionMap } from '@/use-cases/resolve-permissions'
 
 import { resolveNickname } from '../resolve-nickname'
+import { getSteamAccount } from './steam'
+
+const isHiddenPendingMember = (member: TeamMemberDetails, role: Role) =>
+  !isAdmin(role) && member.status === MembershipStatus.Pending
 
 // Platform admins bypass creator protection. Other members can't change the active creator
 const isProtectedCreator = (
@@ -25,15 +29,15 @@ const maskPendingMember = (
   member: TeamMemberDetails,
   role: Role
 ): TeamMemberDetails =>
-  isAdmin(role) || member.status !== MembershipStatus.Pending
-    ? member
-    : {
+  isHiddenPendingMember(member, role)
+    ? {
         ...member,
         nickname: resolveNickname(member.email),
         firstName: null,
         lastName: null,
         lastActive: null
       }
+    : member
 
 export const getTeamMembers = async (teamId: string, role: Role) => {
   const members = await teamRepo.findMembers(teamId)
@@ -44,6 +48,14 @@ export const getTeamMembers = async (teamId: string, role: Role) => {
 export const getTeamMember = (member: TeamMemberDetails, role: Role) => ({
   member: maskPendingMember(member, role)
 })
+
+export const getTeamMemberSteam = async (
+  member: TeamMemberDetails,
+  role: Role
+) =>
+  isHiddenPendingMember(member, role)
+    ? { steam: null }
+    : getSteamAccount(member.id)
 
 export interface UpdateTeamMemberInput {
   membership?: {

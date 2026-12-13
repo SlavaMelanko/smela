@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { steamKeys } from '@ui/hooks/useSteam'
 import env from '@ui/lib/env'
 import {
   accessTokenStorage,
@@ -131,6 +132,8 @@ export const useLogout = () => {
       accessTokenStorage.remove()
 
       queryClient.removeQueries({ queryKey: authKeys.user() })
+      // Per-user data must not outlive the session
+      queryClient.removeQueries({ queryKey: steamKeys.all() })
 
       clearErrorTrackerUser()
     }

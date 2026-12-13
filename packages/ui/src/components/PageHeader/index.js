@@ -1,5 +1,5 @@
+export { AccountPageHeader } from './AccountPageHeader'
 export { EmailSenderProfilePageHeader } from './EmailSenderProfilePageHeader'
-export { ProfilePageHeader } from './ProfilePageHeader'
 export { SocialLinkPageHeader } from './SocialLinkPageHeader'
 export { SystemPageHeader } from './SystemPageHeader'
 export { TeamPageHeader } from './TeamPageHeader'

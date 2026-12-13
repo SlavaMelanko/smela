@@ -1,5 +1,11 @@
 import { apiClient } from './apiClient'
-import { ME_PATH, UPDATE_PASSWORD_PATH } from './paths'
+import {
+  ME_PATH,
+  STEAM_CONNECT_PATH,
+  STEAM_PATH,
+  STEAM_SYNC_PATH,
+  UPDATE_PASSWORD_PATH
+} from './paths'
 
 export const userApi = {
   getCurrentUser() {
@@ -12,5 +18,21 @@ export const userApi = {
 
   updatePassword(data) {
     return apiClient.patch(UPDATE_PASSWORD_PATH, data)
+  },
+
+  getSteam() {
+    return apiClient.get(STEAM_PATH)
+  },
+
+  connectSteam() {
+    return apiClient.post(STEAM_CONNECT_PATH)
+  },
+
+  syncSteam() {
+    return apiClient.post(STEAM_SYNC_PATH)
+  },
+
+  disconnectSteam() {
+    return apiClient.delete(STEAM_PATH)
   }
 }

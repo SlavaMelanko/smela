@@ -6,10 +6,19 @@ export {
   getTeamMember,
   getTeamMemberPermissions,
   getTeamMembers,
+  getTeamMemberSteam,
   removeTeamMember,
   updateTeamMember,
   updateTeamMemberPermissions
 } from './members'
+
+export {
+  completeSteamConnect,
+  disconnectSteam,
+  getSteamAccount,
+  startSteamConnect,
+  syncSteamAccount
+} from './steam'
 
 export {
   acceptTeamInvite,
