@@ -11,10 +11,12 @@ export const MvpCount = ({ count }) => {
   return (
     <span
       title={`${t('match.mvp')}: ${count}`}
-      className='inline-flex items-center gap-0.5 text-xs leading-none text-muted-foreground'
+      className='inline-flex items-start text-muted-foreground'
     >
       <Star className='size-3.5 fill-current' />
-      {count > 1 && count}
+      {count > 1 && (
+        <sup className='-top-0.5 ml-0.5 text-[10px] leading-none'>{count}</sup>
+      )}
     </span>
   )
 }
