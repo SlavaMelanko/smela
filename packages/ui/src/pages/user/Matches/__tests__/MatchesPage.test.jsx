@@ -1,11 +1,13 @@
 import { resources } from '@smela/i18n/resources'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   matchesFeed,
   OWNER_STEAM_ID
 } from '@ui/components/matches/matches.mock'
+import { ThemeProvider } from '@ui/contexts/ThemeContext'
+import { ToastProvider } from '@ui/contexts/ToastContext'
 import { teamApi, userApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
 
@@ -19,7 +21,7 @@ vi.mock('@ui/hooks/useAuth', () => ({
 
 vi.mock('@ui/services/backend', () => ({
   teamApi: { getMatches: vi.fn() },
-  userApi: { getSteam: vi.fn() }
+  userApi: { getSteam: vi.fn(), connectSteam: vi.fn() }
 }))
 
 const renderPage = () => {
@@ -29,12 +31,20 @@ const renderPage = () => {
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <MatchesPage />
+      <ThemeProvider>
+        <ToastProvider>
+          <MatchesPage />
+        </ToastProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   )
 }
 
 describe('MatchesPage', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   beforeEach(() => {
     userApi.getSteam.mockResolvedValue({ steam: { steamId: OWNER_STEAM_ID } })
   })
@@ -50,14 +60,48 @@ describe('MatchesPage', () => {
     )
   })
 
-  it('shows a dash for personal stats without a connected Steam account', async () => {
+  it('asks to connect Steam and shows a dash for personal stats without an account', async () => {
     teamApi.getMatches.mockResolvedValue({ matches: [matchesFeed.matches[0]] })
     userApi.getSteam.mockResolvedValue({ steam: null })
     renderPage()
 
     await screen.findByText(en.match.kda)
 
+    expect(screen.getByText(en.steam.notConnected)).toBeInTheDocument()
     expect(screen.getAllByText('-')).toHaveLength(3)
+  })
+
+  it('connects Steam and returns to the matches page afterwards', async () => {
+    const assign = vi.fn()
+    const user = userEvent.setup()
+
+    vi.stubGlobal('location', { assign })
+    teamApi.getMatches.mockResolvedValue({ matches: [matchesFeed.matches[0]] })
+    userApi.getSteam.mockResolvedValue({ steam: null })
+    userApi.connectSteam.mockResolvedValue({ url: 'https://steam.test/login' })
+    renderPage()
+
+    await user.click(
+      await screen.findByRole('button', { name: en.steam.connect })
+    )
+
+    expect(userApi.connectSteam.mock.calls[0][0]).toEqual({
+      returnTo: 'matches'
+    })
+
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith('https://steam.test/login')
+    )
+  })
+
+  it('does not ask to connect Steam when the Steam account failed to load', async () => {
+    teamApi.getMatches.mockResolvedValue({ matches: [matchesFeed.matches[0]] })
+    userApi.getSteam.mockRejectedValue(new Error('boom'))
+    renderPage()
+
+    await screen.findByText(en.match.kda)
+
+    expect(screen.queryByText(en.steam.notConnected)).not.toBeInTheDocument()
   })
 
   it('shows an error and retries the feed', async () => {

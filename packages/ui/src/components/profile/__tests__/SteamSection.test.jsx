@@ -58,6 +58,10 @@ const openMenuItem = async (user, name) => {
 }
 
 describe('SteamSection', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -95,7 +99,9 @@ describe('SteamSection', () => {
         expect(assign).toHaveBeenCalledWith('https://steam.test/login')
       )
 
-      vi.unstubAllGlobals()
+      expect(userApi.connectSteam.mock.calls[0][0]).toEqual({
+        returnTo: 'account'
+      })
     })
   })
 

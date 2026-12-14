@@ -1,11 +1,12 @@
 import { TextSeparator } from '@ui/components/Separator'
 import { Spinner } from '@ui/components/Spinner'
 import { ErrorState } from '@ui/components/states'
+import { useConnectSteamFlow } from '@ui/hooks/useConnectSteamFlow'
 import { useDisconnectSteamFlow } from '@ui/hooks/useDisconnectSteamFlow'
 import { useLocale } from '@ui/hooks/useLocale'
-import { useConnectSteam, useSteamAccount } from '@ui/hooks/useSteam'
+import { useSteamAccount } from '@ui/hooks/useSteam'
 import { useSyncSteamFlow } from '@ui/hooks/useSyncSteamFlow'
-import { useToast } from '@ui/hooks/useToast'
+import { SteamReturnPage } from '@ui/lib/types'
 
 import { SteamAccountCard } from './SteamAccountCard'
 import { SteamConnectCard } from './SteamConnectCard'
@@ -14,10 +15,11 @@ import { SteamReadOnlySection } from './SteamReadOnlySection'
 // The owner's own Steam account: connect, sync and disconnect.
 // Read-only shows a connected account with disabled actions and hides the rest
 export const SteamSection = ({ readOnly = false }) => {
-  const { t, te } = useLocale()
-  const { showErrorToast } = useToast()
+  const { t } = useLocale()
   const query = useSteamAccount()
-  const { mutate: connect, isPending: isConnecting } = useConnectSteam()
+  const { handleConnect, isConnecting } = useConnectSteamFlow(
+    SteamReturnPage.Account
+  )
   const { handleSync, isSyncing } = useSyncSteamFlow()
   const { handleDisconnect, isDisconnecting } = useDisconnectSteamFlow()
 
@@ -38,16 +40,7 @@ export const SteamSection = ({ readOnly = false }) => {
 
     if (!steam) {
       return (
-        <SteamConnectCard
-          isPending={isConnecting}
-          // Hands the browser over to Steam, the API redirects back to /account
-          onConnect={() =>
-            connect(undefined, {
-              onSuccess: ({ url }) => window.location.assign(url),
-              onError: err => showErrorToast(te(err))
-            })
-          }
-        />
+        <SteamConnectCard isPending={isConnecting} onConnect={handleConnect} />
       )
     }
 

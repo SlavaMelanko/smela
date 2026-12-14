@@ -3,7 +3,7 @@ import { getStatusBgColor } from '@ui/components/UserStatus'
 
 export const UserAvatar = ({ nickname, status }) => (
   <Avatar className='size-6 overflow-visible'>
-    <AvatarFallback className='text-lg'>
+    <AvatarFallback className='bg-foreground text-background text-lg'>
       {Array.from(nickname ?? '')[0] || '?'}
     </AvatarFallback>
     {status && <AvatarStatus color={getStatusBgColor(status)} />}

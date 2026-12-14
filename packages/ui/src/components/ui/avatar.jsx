@@ -27,7 +27,7 @@ function AvatarFallback({ className, ...props }) {
     <span
       data-slot='avatar-fallback'
       className={cn(
-        'bg-foreground text-background flex size-full items-center justify-center rounded-full font-medium uppercase',
+        'bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full font-medium uppercase',
         className
       )}
       {...props}

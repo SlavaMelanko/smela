@@ -5,4 +5,4 @@ export {
   userActiveStatuses,
   UserStatus
 } from './userStatus'
-export { InviteKind } from '@smela/contracts'
+export { InviteKind, SteamReturnPage } from '@smela/contracts'

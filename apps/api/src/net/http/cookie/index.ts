@@ -9,7 +9,7 @@ export {
   setRefreshCookie
 } from './refresh-token'
 export {
-  deleteSteamConnectStateCookie,
-  getSteamConnectStateCookie,
-  setSteamConnectStateCookie
+  deleteSteamConnectCookie,
+  getSteamConnectCookie,
+  setSteamConnectCookie
 } from './steam-connect'
