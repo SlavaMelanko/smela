@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@ui/components/ui'
 
 export const PlayerAvatar = ({ player }) => (
-  <Avatar className='size-5 overflow-hidden'>
+  <Avatar size='xs' className='overflow-hidden'>
     {player.avatarUrl ? (
       <AvatarImage src={player.avatarUrl} alt='' />
     ) : (
