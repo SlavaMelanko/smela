@@ -79,6 +79,14 @@ comments. When a comment is necessary:
   const pool = createConnectionPool()
   ```
 
+### File Naming
+
+Do not use two or more dots in a file name (no `match.adapter.js`). Name the
+file after its role inside a feature folder instead (`adapter.js`). Exceptions:
+
+- Tool configs (`vite.config.js`, `eslint.config.js`)
+- Tests (`*.test.js`), mocks (`*.mock.js`), and Storybook (`*.stories.jsx`)
+
 ### Web Platform
 
 These rules apply with or without the optional

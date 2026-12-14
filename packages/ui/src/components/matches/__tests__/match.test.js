@@ -1,3 +1,4 @@
+import { toMatch } from '../adapter'
 import {
   durationMinutes,
   formatKda,
@@ -7,7 +8,6 @@ import {
   mapAbbr,
   MatchResult
 } from '../match'
-import { toMatch } from '../match.adapter'
 import {
   draw,
   lossOnWorkshopMap,

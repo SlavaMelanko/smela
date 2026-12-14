@@ -64,5 +64,5 @@ export const toMatch = (raw, viewerSteamId) => {
   }
 }
 
-export const toMatches = (page, viewerSteamId) =>
-  page.items.map(item => toMatch(item, viewerSteamId))
+export const toMatches = (feed, viewerSteamId) =>
+  feed.matches.map(match => toMatch(match, viewerSteamId))

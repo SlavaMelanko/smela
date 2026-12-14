@@ -2,7 +2,7 @@ import { MatchCard, Matches, MatchTeamStats, toMatch, toMatches } from '.'
 import {
   draw,
   lossOnWorkshopMap,
-  matchesPage,
+  matchesFeed,
   OWNER_STEAM_ID as OWNER,
   winWithBots
 } from './matches.mock'
@@ -20,7 +20,7 @@ export default {
 }
 
 export const Feed = {
-  render: () => <Matches matches={toMatches(matchesPage, OWNER)} />
+  render: () => <Matches matches={toMatches(matchesFeed, OWNER)} />
 }
 
 export const Empty = {

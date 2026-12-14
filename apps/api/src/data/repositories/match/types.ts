@@ -3,8 +3,8 @@ import type { matchesTable, matchPlayersTable } from '../../schema'
 type MatchRecord = typeof matchesTable.$inferSelect
 type MatchPlayerRecord = typeof matchPlayersTable.$inferSelect
 
-// Only the fields the feed card shows
-export type MatchPlayer = Pick<
+// Standard stats only: the fields the feed card shows. Advanced stats (multi-kills, utility) get their own query
+export type StandardMatchPlayer = Pick<
   MatchPlayerRecord,
   | 'steamId'
   | 'nickname'
@@ -29,6 +29,6 @@ export type Match = Pick<
   | 'endedAt'
 >
 
-export interface MatchWithPlayers extends Match {
-  players: MatchPlayer[]
+export interface StandardMatch extends Match {
+  players: StandardMatchPlayer[]
 }

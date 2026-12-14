@@ -123,7 +123,6 @@ export const winOnAimMap = {
   ]
 }
 
-export const matchesPage = {
-  items: [winWithBots, lossOnWorkshopMap, draw, winOnAimMap],
-  nextCursor: null
+export const matchesFeed = {
+  matches: [winWithBots, lossOnWorkshopMap, draw, winOnAimMap]
 }

@@ -122,7 +122,7 @@ export const AllFeatures = {
       },
       { title: 'sidebar.users', url: '/users', icon: Users, badge: 5 },
       {
-        title: 'sidebar.documentation',
+        title: 'Documentation',
         url: 'https://google.com',
         icon: BookOpen,
         external: true

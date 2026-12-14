@@ -383,9 +383,9 @@
     "admins": "Admins",
     "collapse": "Collapse sidebar",
     "dashboard": "Dashboard",
-    "documentation": "Documentation",
     "expand": "Expand sidebar",
     "home": "Home",
+    "matches": "Matches",
     "system": "System",
     "teams": "Teams",
     "users": "Users"

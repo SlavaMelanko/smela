@@ -1,9 +1,9 @@
 import {
-  BookOpen,
   Cog,
   Home,
   LayoutDashboard,
   ShieldCheck,
+  Swords,
   User,
   Users
 } from 'lucide-react'
@@ -15,10 +15,10 @@ export const getUserMenuItems = () => [
     icon: Home
   },
   {
-    title: 'sidebar.documentation',
-    icon: BookOpen,
-    external: true,
-    url: 'https://google.com'
+    title: 'sidebar.matches',
+    url: '/matches',
+    icon: Swords,
+    teamPermission: 'view:teams'
   }
 ]
 
