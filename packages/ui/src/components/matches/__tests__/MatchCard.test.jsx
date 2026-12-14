@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@ui/tests'
 
-import { toMatch } from '../match.adapter'
+import { toMatch } from '../adapter'
 import { MatchCard } from '../MatchCard'
 import { OWNER_STEAM_ID, winWithBots } from '../matches.mock'
 

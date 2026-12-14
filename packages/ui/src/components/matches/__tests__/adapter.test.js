@@ -1,5 +1,5 @@
+import { toMatch, toMatches } from '../adapter'
 import { Side } from '../match'
-import { toMatch, toMatches } from '../match.adapter'
 import {
   lossOnWorkshopMap,
   matchesFeed,

@@ -25,7 +25,7 @@ describe('user GET /teams/:teamId/matches', () => {
   let app: Hono
   let mockTeamPermissions: any
   let mockMatches: any[]
-  let mockGetTeamMatches: any
+  let mockGetStandardTeamMatches: any
 
   beforeEach(async () => {
     await moduleMocker.mock('@/data', () => ({
@@ -41,10 +41,10 @@ describe('user GET /teams/:teamId/matches', () => {
     }))
 
     mockMatches = [{ id: testUuids.USER_1, mapName: 'de_dust2', players: [] }]
-    mockGetTeamMatches = mock(async () => ({ matches: mockMatches }))
+    mockGetStandardTeamMatches = mock(async () => ({ matches: mockMatches }))
 
     await moduleMocker.mock('@/use-cases/user', () => ({
-      getTeamMatches: mockGetTeamMatches
+      getStandardTeamMatches: mockGetStandardTeamMatches
     }))
 
     app = createTestApp('/api/v1/user/verified', teamsRoute, [
@@ -60,7 +60,7 @@ describe('user GET /teams/:teamId/matches', () => {
     const res = await get(app, MATCHES_URL)
 
     expect(res.status).toBe(HttpStatus.OK)
-    expect(mockGetTeamMatches).toHaveBeenCalledWith(TEST_TEAM_ID)
+    expect(mockGetStandardTeamMatches).toHaveBeenCalledWith(TEST_TEAM_ID)
     expect(await res.json()).toEqual({ matches: mockMatches })
   })
 
@@ -68,7 +68,7 @@ describe('user GET /teams/:teamId/matches', () => {
     const res = await get(app, '/api/v1/user/verified/teams/not-a-uuid/matches')
 
     expect(res.status).toBe(HttpStatus.BAD_REQUEST)
-    expect(mockGetTeamMatches).not.toHaveBeenCalled()
+    expect(mockGetStandardTeamMatches).not.toHaveBeenCalled()
   })
 
   it('returns 403 when membership lacks view permission', async () => {
@@ -77,6 +77,6 @@ describe('user GET /teams/:teamId/matches', () => {
     const res = await get(app, MATCHES_URL)
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN)
-    expect(mockGetTeamMatches).not.toHaveBeenCalled()
+    expect(mockGetStandardTeamMatches).not.toHaveBeenCalled()
   })
 })

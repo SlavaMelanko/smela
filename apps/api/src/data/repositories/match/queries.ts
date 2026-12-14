@@ -1,14 +1,14 @@
 import { desc, eq, inArray } from 'drizzle-orm'
 
-import type { MatchPlayer, MatchWithPlayers } from './types'
+import type { StandardMatch, StandardMatchPlayer } from './types'
 
 import { db } from '../../clients'
 import { matchesTable, matchPlayersTable, matchTeamsTable } from '../../schema'
 
 // Newest first. Two queries instead of one join, so match columns are not repeated per player
-export const findTeamMatches = async (
+export const findStandardTeamMatches = async (
   teamId: string
-): Promise<MatchWithPlayers[]> => {
+): Promise<StandardMatch[]> => {
   const matches = await db
     .select({
       id: matchesTable.id,
@@ -51,7 +51,7 @@ export const findTeamMatches = async (
     )
     .orderBy(matchPlayersTable.gameUserId)
 
-  const playersByMatch = new Map<string, MatchPlayer[]>()
+  const playersByMatch = new Map<string, StandardMatchPlayer[]>()
 
   for (const { matchId, ...player } of players) {
     const matchPlayers = playersByMatch.get(matchId) ?? []

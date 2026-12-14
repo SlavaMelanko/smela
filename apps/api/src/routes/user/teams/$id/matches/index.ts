@@ -5,7 +5,7 @@ import type { AppContext } from '@/context'
 import { requireTeamAccess, validateParams } from '@/middleware'
 import { HttpStatus } from '@/net/http'
 import { Permission } from '@/types'
-import { getTeamMatches } from '@/use-cases/user'
+import { getStandardTeamMatches } from '@/use-cases/user'
 
 import { teamIdParamsSchema } from './schema'
 
@@ -18,7 +18,7 @@ teamsMatchesRoute.get(
   async c => {
     const { teamId } = c.req.valid('param')
 
-    const result = await getTeamMatches(teamId)
+    const result = await getStandardTeamMatches(teamId)
 
     return c.json(result, HttpStatus.OK)
   }
