@@ -14,10 +14,10 @@ const isOwner = (steamId, viewerSteamId) =>
 const toHeadshotPercent = ({ headshotKills, kills }) =>
   kills ? Math.round((headshotKills * 100) / kills) : 0
 
-const toPlayer = (raw, viewerSteamId) => ({
+const toPlayer = (raw, viewerSteamId, avatars) => ({
   steamId: raw.steamId,
   name: raw.nickname,
-  avatarUrl: raw.avatarUrl ?? null,
+  avatarUrl: avatars[raw.steamId] ?? null,
   profileUrl: raw.steamId ? `${STEAM_PROFILE_URL}${raw.steamId}` : null,
   side: sideByNumber[raw.side],
   kills: raw.kills,
@@ -47,9 +47,12 @@ const toMap = ({ mapName, workshopId }) => ({
 
 // Before: { ctScore: 3, players: [{ steamId: '7656…', side: 3, damage: 1348, headshotKills: 5, kills: 15 }] }
 // After: { score: { ct: 3 }, teams: [{ side: 'ct', score: 3, players: [{ steamId, side: 'ct', damage: 1348, headshotPercent: 33 }] }] }
-// The viewer is the user's connected Steam id. Without it, nobody is the owner
-export const toMatch = (raw, viewerSteamId) => {
-  const players = raw.players.map(player => toPlayer(player, viewerSteamId))
+// The viewer is the user's connected Steam id. Without it, nobody is the owner.
+// Avatars come from a separate request keyed by Steam id, so they may be missing
+export const toMatch = (raw, viewerSteamId, avatars = {}) => {
+  const players = raw.players.map(player =>
+    toPlayer(player, viewerSteamId, avatars)
+  )
 
   return {
     id: raw.id,
@@ -64,5 +67,5 @@ export const toMatch = (raw, viewerSteamId) => {
   }
 }
 
-export const toMatches = (feed, viewerSteamId) =>
-  feed.matches.map(match => toMatch(match, viewerSteamId))
+export const toMatches = (feed, viewerSteamId, avatars) =>
+  feed.matches.map(match => toMatch(match, viewerSteamId, avatars))
