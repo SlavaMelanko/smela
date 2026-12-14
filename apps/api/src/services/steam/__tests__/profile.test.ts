@@ -130,4 +130,13 @@ describe('fetchAvatarHashes', () => {
       SteamApiError
     )
   })
+  it('throws SteamApiError when Steam times out', async () => {
+    fetchSpy.mockRejectedValueOnce(
+      new DOMException('The operation timed out', 'TimeoutError')
+    )
+
+    expect(await failureOf(fetchAvatarHashes(['1']))).toBeInstanceOf(
+      SteamApiError
+    )
+  })
 })

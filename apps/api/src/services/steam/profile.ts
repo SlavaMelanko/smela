@@ -1,10 +1,33 @@
 import { z } from 'zod'
 
+import { seconds } from '@/utils/chrono'
+
 import { requireSteamApiKey } from './config'
 import { SteamApiError } from './errors'
 
 const SUMMARIES_URL =
   'https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/'
+
+const REQUEST_TIMEOUT_MS = seconds(5)
+
+const requestSummaries = async (steamIds: string): Promise<unknown> => {
+  const params = new URLSearchParams({
+    key: requireSteamApiKey(),
+    steamids: steamIds
+  })
+
+  const res = await fetch(`${SUMMARIES_URL}?${params}`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+  }).catch((err: unknown) => {
+    throw new SteamApiError('Steam GetPlayerSummaries failed', { cause: err })
+  })
+
+  if (!res.ok) {
+    throw new SteamApiError(`Steam GetPlayerSummaries failed: ${res.status}`)
+  }
+
+  return res.json()
+}
 
 const responseSchema = z.object({
   response: z.object({
@@ -27,18 +50,7 @@ export interface SteamProfile {
 }
 
 export const fetchProfile = async (steamId: string): Promise<SteamProfile> => {
-  const params = new URLSearchParams({
-    key: requireSteamApiKey(),
-    steamids: steamId
-  })
-
-  const res = await fetch(`${SUMMARIES_URL}?${params}`)
-
-  if (!res.ok) {
-    throw new SteamApiError(`Steam GetPlayerSummaries failed: ${res.status}`)
-  }
-
-  const parsed = responseSchema.safeParse(await res.json())
+  const parsed = responseSchema.safeParse(await requestSummaries(steamId))
   const player = parsed.data?.response.players[0]
 
   if (!player) {
@@ -70,18 +82,9 @@ const toChunks = (items: string[], size: number) =>
   )
 
 const fetchAvatarHashChunk = async (steamIds: string[]) => {
-  const params = new URLSearchParams({
-    key: requireSteamApiKey(),
-    steamids: steamIds.join(',')
-  })
-
-  const res = await fetch(`${SUMMARIES_URL}?${params}`)
-
-  if (!res.ok) {
-    throw new SteamApiError(`Steam GetPlayerSummaries failed: ${res.status}`)
-  }
-
-  const parsed = avatarsResponseSchema.safeParse(await res.json())
+  const parsed = avatarsResponseSchema.safeParse(
+    await requestSummaries(steamIds.join(','))
+  )
 
   if (!parsed.success) {
     throw new SteamApiError('Unexpected Steam GetPlayerSummaries response')

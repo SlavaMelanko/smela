@@ -10,7 +10,6 @@ import {
 
 import { ModuleMocker, TEST_TEAM_ID } from '@/__tests__'
 import { env } from '@/env'
-import { ErrorCode } from '@/errors'
 
 import { getTeamMatchAvatars } from '../matches'
 
@@ -57,13 +56,16 @@ describe('getTeamMatchAvatars', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('maps a Steam failure to an app error', async () => {
+  it('returns no avatars when Steam fails', async () => {
     fetchSpy.mockResolvedValueOnce(new Response(null, { status: 500 }))
 
-    expect(
-      await getTeamMatchAvatars(TEST_TEAM_ID).catch((err: unknown) => err)
-    ).toMatchObject({
-      code: ErrorCode.SteamConnectFailed
-    })
+    expect(await getTeamMatchAvatars(TEST_TEAM_ID)).toEqual({ avatars: {} })
+  })
+
+  it('returns no avatars when Steam is not configured', async () => {
+    env.STEAM_WEB_API_KEY = undefined
+
+    expect(await getTeamMatchAvatars(TEST_TEAM_ID)).toEqual({ avatars: {} })
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 })
