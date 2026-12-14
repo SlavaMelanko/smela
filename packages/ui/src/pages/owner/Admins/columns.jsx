@@ -1,8 +1,8 @@
-import { TimeAgoBadge, YouBadge } from '@ui/components/badges'
+import { TimeAgoBadge } from '@ui/components/badges'
 import { StatusBadge } from '@ui/components/UserStatus'
 import { getFullName } from '@ui/lib/format/user'
 
-export const getColumns = (t, formatDate, meId) => {
+export const getColumns = (t, formatDate) => {
   const label = key => t(`table.users.${key}`)
 
   return [
@@ -15,12 +15,6 @@ export const getColumns = (t, formatDate, meId) => {
       accessorKey: 'fullName',
       header: label('fullName'),
       accessorFn: row => getFullName(row),
-      cell: info => (
-        <>
-          {info.getValue()}
-          {info.row.original.id === meId && <YouBadge />}
-        </>
-      ),
       sortFn: 'alphanumeric'
     },
     {

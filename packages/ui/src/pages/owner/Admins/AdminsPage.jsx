@@ -30,7 +30,7 @@ const Toolbar = ({ children }) => (
 
 export const AdminsPage = () => {
   const { t, formatDate } = useLocale()
-  const { user: me, can } = useCurrentUser()
+  const { can } = useCurrentUser()
   const navigate = useNavigate()
 
   const { apiParams, setParams, searchValue, setSearchValue } = useTableState()
@@ -44,7 +44,7 @@ export const AdminsPage = () => {
     isCancelling
   } = useInvite()
 
-  const columns = getColumns(t, formatDate, me?.id)
+  const columns = getColumns(t, formatDate)
   const [sorting, setSorting] = useState([])
 
   const canManageAdmins = can('manage:admins')

@@ -65,7 +65,7 @@ export const TeamMemberPage = () => {
 
   return (
     <PageContent>
-      <UserPageHeader user={member} />
+      <UserPageHeader user={member} isMe={isOwnProfile} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsLine tabs={getUserTabs(hasMembership, canManageTeams, t)} />
         <TabsContent value={Tab.PROFILE}>
