@@ -1,6 +1,5 @@
 import { TimeAgoBadge, YouBadge } from '@ui/components/badges'
 import { BackButton } from '@ui/components/buttons'
-import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 
 import {
@@ -25,10 +24,8 @@ const LastActiveInfo = ({ date }) => {
   )
 }
 
-export const UserPageHeader = ({ user }) => {
+export const UserPageHeader = ({ user, isMe = false }) => {
   const { t } = useLocale()
-  const { user: me } = useCurrentUser()
-  const isMe = user?.id === me?.id
   const showLastActive = !isMe && user?.lastActive
 
   return (

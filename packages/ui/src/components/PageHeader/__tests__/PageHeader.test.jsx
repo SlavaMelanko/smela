@@ -9,13 +9,7 @@ const en = resources.en.translation
 import { TeamPageHeader } from '../TeamPageHeader'
 import { UserPageHeader } from '../UserPageHeader'
 
-const mockUseCurrentUser = vi.fn()
 const mockWriteText = vi.fn()
-
-vi.mock('@ui/hooks/useAuth', async () => ({
-  ...(await vi.importActual('@ui/hooks/useAuth')),
-  useCurrentUser: () => mockUseCurrentUser()
-}))
 
 const ME = {
   id: '1',
@@ -35,7 +29,6 @@ const OTHER = {
 }
 
 beforeEach(() => {
-  mockUseCurrentUser.mockReturnValue({ user: ME })
   mockWriteText.mockResolvedValue()
 })
 
@@ -189,7 +182,7 @@ describe('UserPageHeader', () => {
   })
 
   it('shows YouBadge when viewing own profile', () => {
-    renderHeader(<UserPageHeader user={ME} />)
+    renderHeader(<UserPageHeader user={ME} isMe />)
 
     expect(screen.getByText(`(${en.you})`)).toBeInTheDocument()
   })
@@ -204,7 +197,10 @@ describe('UserPageHeader', () => {
 
   it('does not show last active when viewing own profile', () => {
     renderHeader(
-      <UserPageHeader user={{ ...ME, lastActive: '2025-01-01T00:00:00Z' }} />
+      <UserPageHeader
+        user={{ ...ME, lastActive: '2025-01-01T00:00:00Z' }}
+        isMe
+      />
     )
 
     expect(screen.queryByText(`${en.lastActive}:`)).not.toBeInTheDocument()
