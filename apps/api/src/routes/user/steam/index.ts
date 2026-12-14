@@ -2,13 +2,16 @@ import { Hono } from 'hono'
 
 import type { AppContext } from '@/context'
 
-import { setSteamConnectStateCookie } from '@/net/http'
+import { validateBody } from '@/middleware'
+import { setSteamConnectCookie } from '@/net/http'
 import {
   disconnectSteam,
   getSteamAccount,
   startSteamConnect,
   syncSteamAccount
 } from '@/use-cases/user'
+
+import { connectSteamSchema } from './schema'
 
 export const steamRoute = new Hono<AppContext>()
 
@@ -20,14 +23,19 @@ steamRoute.get('/me/steam', async c => {
 
 // Browser navigation can't carry the bearer token, so the client asks for the
 // Steam URL here and redirects itself. The cookie ties the callback to this browser
-steamRoute.post('/me/steam/connect', async c => {
-  const user = c.get('user')
-  const { url, state } = await startSteamConnect(user.id)
+steamRoute.post(
+  '/me/steam/connect',
+  validateBody(connectSteamSchema),
+  async c => {
+    const user = c.get('user')
+    const { returnTo } = c.req.valid('json')
+    const { url, state } = await startSteamConnect(user.id)
 
-  setSteamConnectStateCookie(c, state)
+    setSteamConnectCookie(c, { state, returnTo })
 
-  return c.json({ url })
-})
+    return c.json({ url })
+  }
+)
 
 steamRoute.post('/me/steam/sync', async c => {
   const user = c.get('user')

@@ -24,8 +24,8 @@ export const userApi = {
     return apiClient.get(STEAM_PATH)
   },
 
-  connectSteam() {
-    return apiClient.post(STEAM_CONNECT_PATH)
+  connectSteam(data) {
+    return apiClient.post(STEAM_CONNECT_PATH, data)
   },
 
   syncSteam() {

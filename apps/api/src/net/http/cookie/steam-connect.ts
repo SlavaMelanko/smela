@@ -1,14 +1,23 @@
 import type { Context } from 'hono'
 
+import { SteamReturnPage } from '@smela/contracts'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 
 import { isDevOrTestEnv } from '@/env'
 
-const STEAM_CONNECT_STATE_COOKIE = 'steam-connect-state'
+const STEAM_CONNECT_COOKIE = 'steam-connect'
 const MAX_AGE = 600 // seconds
 
-export const setSteamConnectStateCookie = (c: Context, state: string): void => {
-  setCookie(c, STEAM_CONNECT_STATE_COOKIE, state, {
+interface SteamConnectCookie {
+  state?: string
+  returnTo: SteamReturnPage
+}
+
+export const setSteamConnectCookie = (
+  c: Context,
+  value: Required<SteamConnectCookie>
+): void => {
+  setCookie(c, STEAM_CONNECT_COOKIE, JSON.stringify(value), {
     httpOnly: true,
     secure: !isDevOrTestEnv(),
     sameSite: 'lax',
@@ -17,9 +26,25 @@ export const setSteamConnectStateCookie = (c: Context, state: string): void => {
   })
 }
 
-export const getSteamConnectStateCookie = (c: Context): string | undefined =>
-  getCookie(c, STEAM_CONNECT_STATE_COOKIE)
+const isReturnPage = (value: unknown): value is SteamReturnPage =>
+  Object.values(SteamReturnPage).includes(value as SteamReturnPage)
 
-export const deleteSteamConnectStateCookie = (c: Context): void => {
-  deleteCookie(c, STEAM_CONNECT_STATE_COOKIE, { path: '/' })
+// A missing or tampered cookie yields no state and falls back to the account page
+export const getSteamConnectCookie = (c: Context): SteamConnectCookie => {
+  try {
+    const { state, returnTo } = JSON.parse(
+      getCookie(c, STEAM_CONNECT_COOKIE) ?? ''
+    ) as Record<string, unknown>
+
+    return {
+      state: typeof state === 'string' ? state : undefined,
+      returnTo: isReturnPage(returnTo) ? returnTo : SteamReturnPage.Account
+    }
+  } catch {
+    return { returnTo: SteamReturnPage.Account }
+  }
+}
+
+export const deleteSteamConnectCookie = (c: Context): void => {
+  deleteCookie(c, STEAM_CONNECT_COOKIE, { path: '/' })
 }

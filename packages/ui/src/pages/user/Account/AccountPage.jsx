@@ -11,11 +11,11 @@ import { Tabs, TabsContent, TabsLine } from '@ui/components/ui'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
+import { useSteamToast } from '@ui/hooks/useSteamToast'
 
 import { AppearanceTab } from './AppearanceTab'
 import { ProfileTab } from './ProfileTab'
 import { SecurityTab } from './SecurityTab'
-import { useSteamToast } from './useSteamToast'
 
 export const AccountPage = () => {
   const { t } = useLocale()

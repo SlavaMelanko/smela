@@ -17,12 +17,21 @@ describe('auth /steam', () => {
   let app: Hono
   let mockCompleteSteamConnect: any
 
+  const pageUrl = (page: string, param: string, value: string) =>
+    `${env.FE_USER_URL}/${page}?${param}=${encodeURIComponent(value)}`
+
   const accountUrl = (param: string, value: string) =>
-    `${env.FE_USER_URL}/account?${param}=${encodeURIComponent(value)}`
+    pageUrl('account', param, value)
 
   // The browser that started the connection carries the matching state cookie
-  const getWithCookie = async (url: string, state = 'state-1') =>
-    get(app, url, { Cookie: `steam-connect-state=${state}` })
+  const getWithCookie = async (
+    url: string,
+    state = 'state-1',
+    returnTo = 'account'
+  ) =>
+    get(app, url, {
+      Cookie: `steam-connect=${encodeURIComponent(JSON.stringify({ state, returnTo }))}`
+    })
 
   const expectRedirect = (res: Response, location: string) => {
     expect(res.status).toBe(HttpStatus.MOVED_TEMPORARILY)
@@ -54,6 +63,26 @@ describe('auth /steam', () => {
         state: 'state-1',
         'openid.mode': 'id_res'
       })
+    })
+
+    it('redirects back to the matches page when the connection started there', async () => {
+      const res = await getWithCookie(
+        `${CALLBACK_URL}?state=state-1&openid.mode=id_res`,
+        'state-1',
+        'matches'
+      )
+
+      expectRedirect(res, pageUrl('matches', 'steam', 'connected'))
+    })
+
+    it('falls back to the account page for an unknown return page', async () => {
+      const res = await getWithCookie(
+        `${CALLBACK_URL}?state=state-1&openid.mode=id_res`,
+        'state-1',
+        'https://evil.example'
+      )
+
+      expectRedirect(res, accountUrl('steam', 'connected'))
     })
 
     it('redirects with cancelled code when the user cancels at Steam', async () => {
