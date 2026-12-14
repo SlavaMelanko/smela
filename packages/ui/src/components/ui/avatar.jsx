@@ -1,10 +1,22 @@
 import { cn } from '@ui/lib/utils'
 
-function Avatar({ className, ...props }) {
+// Sizes follow a 20, 24, 32, 48 scale
+const sizes = {
+  xs: 'size-5',
+  sm: 'size-6',
+  md: 'size-8',
+  lg: 'size-12'
+}
+
+function Avatar({ size = 'sm', className, ...props }) {
   return (
     <span
       data-slot='avatar'
-      className={cn('relative flex shrink-0 rounded-full', className)}
+      className={cn(
+        'relative flex shrink-0 rounded-full',
+        sizes[size],
+        className
+      )}
       {...props}
     />
   )
