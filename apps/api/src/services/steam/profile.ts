@@ -54,3 +54,51 @@ export const fetchProfile = async (steamId: string): Promise<SteamProfile> => {
       : undefined
   }
 }
+
+// Steam's limit for one GetPlayerSummaries call
+const MAX_IDS_PER_CALL = 100
+
+const avatarsResponseSchema = z.object({
+  response: z.object({
+    players: z.array(z.object({ steamid: z.string(), avatarhash: z.string() }))
+  })
+})
+
+const toChunks = (items: string[], size: number) =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size)
+  )
+
+const fetchAvatarHashChunk = async (steamIds: string[]) => {
+  const params = new URLSearchParams({
+    key: requireSteamApiKey(),
+    steamids: steamIds.join(',')
+  })
+
+  const res = await fetch(`${SUMMARIES_URL}?${params}`)
+
+  if (!res.ok) {
+    throw new SteamApiError(`Steam GetPlayerSummaries failed: ${res.status}`)
+  }
+
+  const parsed = avatarsResponseSchema.safeParse(await res.json())
+
+  if (!parsed.success) {
+    throw new SteamApiError('Unexpected Steam GetPlayerSummaries response')
+  }
+
+  return parsed.data.response.players
+}
+
+// Steam skips ids it does not know, so the map can have fewer entries than the input
+export const fetchAvatarHashes = async (
+  steamIds: string[]
+): Promise<Map<string, string>> => {
+  const chunks = await Promise.all(
+    toChunks(steamIds, MAX_IDS_PER_CALL).map(fetchAvatarHashChunk)
+  )
+
+  return new Map(
+    chunks.flat().map(player => [player.steamid, player.avatarhash])
+  )
+}

@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 
 import type { StandardMatch, StandardMatchPlayer } from './types'
 
@@ -64,4 +64,25 @@ export const findStandardTeamMatches = async (
     ...match,
     players: playersByMatch.get(match.id) ?? []
   }))
+}
+
+// Bots have no Steam id, so they are left out
+export const findTeamMatchSteamIds = async (
+  teamId: string
+): Promise<string[]> => {
+  const rows = await db
+    .selectDistinct({ steamId: matchPlayersTable.steamId })
+    .from(matchTeamsTable)
+    .innerJoin(
+      matchPlayersTable,
+      eq(matchPlayersTable.matchId, matchTeamsTable.matchId)
+    )
+    .where(
+      and(
+        eq(matchTeamsTable.teamId, teamId),
+        isNotNull(matchPlayersTable.steamId)
+      )
+    )
+
+  return rows.flatMap(({ steamId }) => (steamId ? [steamId] : []))
 }

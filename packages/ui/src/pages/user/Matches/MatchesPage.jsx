@@ -7,7 +7,11 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useConnectSteamFlow } from '@ui/hooks/useConnectSteamFlow'
 import { useSteamAccount } from '@ui/hooks/useSteam'
 import { useSteamToast } from '@ui/hooks/useSteamToast'
-import { userTeamQueryOptions, useTeamMatches } from '@ui/hooks/useTeam'
+import {
+  userTeamQueryOptions,
+  useTeamMatchAvatars,
+  useTeamMatches
+} from '@ui/hooks/useTeam'
 import { SteamReturnPage } from '@ui/lib/types'
 
 export const MatchesPage = () => {
@@ -23,6 +27,9 @@ export const MatchesPage = () => {
     team?.id,
     userTeamQueryOptions
   )
+  const { data: avatars } = useTeamMatchAvatars(team?.id, {
+    enabled: !!team?.id && !!data
+  })
 
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
@@ -37,7 +44,7 @@ export const MatchesPage = () => {
       {steam === null && (
         <SteamConnectCard isPending={isConnecting} onConnect={handleConnect} />
       )}
-      <Matches matches={toMatches(data, steam?.steamId)} />
+      <Matches matches={toMatches(data, steam?.steamId, avatars)} />
     </PageContent>
   )
 }

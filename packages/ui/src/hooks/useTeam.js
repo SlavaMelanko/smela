@@ -15,6 +15,7 @@ export const teamKeys = {
   teamsList: params => [...teamKeys.teams(), 'list', params],
   team: id => [...teamKeys.teams(), id],
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
+  matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -191,6 +192,20 @@ export const useTeamMatches = (teamId, options = {}) => {
     queryFn: () => teamApi.getMatches(teamId),
     enabled: !!teamId,
     ...teamQueryOptions,
+    ...options
+  })
+}
+
+// Best effort: Steam can be slow or down, and the matches show letters until avatars arrive
+export const useTeamMatchAvatars = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.matchAvatars(teamId),
+    queryFn: () => teamApi.getMatchAvatars(teamId),
+    select: data => data.avatars,
+    enabled: !!teamId,
+    staleTime: 60 * 60 * 1000, // avatars rarely change, so spare Steam calls
+    refetchOnWindowFocus: false,
+    retry: false,
     ...options
   })
 }

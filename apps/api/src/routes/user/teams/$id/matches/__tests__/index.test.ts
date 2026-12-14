@@ -26,6 +26,7 @@ describe('user GET /teams/:teamId/matches', () => {
   let mockTeamPermissions: any
   let mockMatches: any[]
   let mockGetStandardTeamMatches: any
+  let mockGetTeamMatchAvatars: any
 
   beforeEach(async () => {
     await moduleMocker.mock('@/data', () => ({
@@ -43,8 +44,13 @@ describe('user GET /teams/:teamId/matches', () => {
     mockMatches = [{ id: testUuids.USER_1, mapName: 'de_dust2', players: [] }]
     mockGetStandardTeamMatches = mock(async () => ({ matches: mockMatches }))
 
+    mockGetTeamMatchAvatars = mock(async () => ({
+      avatars: { '76561198000000000': 'avatar' }
+    }))
+
     await moduleMocker.mock('@/use-cases/user', () => ({
-      getStandardTeamMatches: mockGetStandardTeamMatches
+      getStandardTeamMatches: mockGetStandardTeamMatches,
+      getTeamMatchAvatars: mockGetTeamMatchAvatars
     }))
 
     app = createTestApp('/api/v1/user/verified', teamsRoute, [
@@ -78,5 +84,24 @@ describe('user GET /teams/:teamId/matches', () => {
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN)
     expect(mockGetStandardTeamMatches).not.toHaveBeenCalled()
+  })
+
+  it('returns the avatars of match players', async () => {
+    const res = await get(app, `${MATCHES_URL}/avatars`)
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(mockGetTeamMatchAvatars).toHaveBeenCalledWith(TEST_TEAM_ID)
+    expect(await res.json()).toEqual({
+      avatars: { '76561198000000000': 'avatar' }
+    })
+  })
+
+  it('returns 403 for avatars when membership lacks view permission', async () => {
+    mockTeamPermissions.mockImplementation(async () => [])
+
+    const res = await get(app, `${MATCHES_URL}/avatars`)
+
+    expect(res.status).toBe(HttpStatus.FORBIDDEN)
+    expect(mockGetTeamMatchAvatars).not.toHaveBeenCalled()
   })
 })

@@ -82,6 +82,18 @@ describe('toMatch', () => {
     ).toBeNull()
   })
 
+  it('takes avatars by Steam id and leaves the rest without one', () => {
+    const players = toMatch(winWithBots, OWNER_STEAM_ID, {
+      [OWNER_STEAM_ID]: 'https://avatars.steamstatic.com/abc_medium.jpg'
+    }).teams.flatMap(team => team.players)
+
+    expect(
+      players.find(player => player.steamId === OWNER_STEAM_ID).avatarUrl
+    ).toBe('https://avatars.steamstatic.com/abc_medium.jpg')
+
+    expect(players.find(player => player.steamId === null).avatarUrl).toBeNull()
+  })
+
   it('marks nobody without a viewer Steam id', () => {
     const players = toMatch(winWithBots).teams.flatMap(team => team.players)
 
