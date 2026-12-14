@@ -17,4 +17,17 @@ describe('UserAvatar', () => {
 
     expect(screen.getByText('?')).toBeInTheDocument()
   })
+
+  it('shows the Steam image instead of the initial', () => {
+    const { container } = render(
+      <UserAvatar nickname='smela' avatarUrl='https://img/a.jpg' />
+    )
+
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://img/a.jpg'
+    )
+
+    expect(screen.queryByText('s')).not.toBeInTheDocument()
+  })
 })

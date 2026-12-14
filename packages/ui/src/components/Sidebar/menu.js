@@ -2,8 +2,8 @@ import {
   Cog,
   Home,
   LayoutDashboard,
+  Play,
   ShieldCheck,
-  Swords,
   User,
   Users
 } from 'lucide-react'
@@ -17,7 +17,7 @@ export const getUserMenuItems = () => [
   {
     title: 'sidebar.matches',
     url: '/matches',
-    icon: Swords,
+    icon: Play,
     teamPermission: 'view:teams'
   }
 ]

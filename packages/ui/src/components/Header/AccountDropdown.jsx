@@ -10,7 +10,7 @@ import { useLocale } from '@ui/hooks/useLocale'
 
 import { UserAvatar } from './UserAvatar'
 
-export const AccountDropdown = ({ nickname, status, menu }) => {
+export const AccountDropdown = ({ nickname, status, avatarUrl, menu }) => {
   const { t } = useLocale()
 
   return (
@@ -26,7 +26,7 @@ export const AccountDropdown = ({ nickname, status, menu }) => {
           />
         }
       >
-        <UserAvatar nickname={nickname} status={status} />
+        <UserAvatar nickname={nickname} status={status} avatarUrl={avatarUrl} />
         {nickname && (
           <span className='hidden max-w-28 truncate text-sm font-medium md:inline'>
             {nickname}
