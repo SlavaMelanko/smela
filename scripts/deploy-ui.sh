@@ -62,13 +62,15 @@ fi
 
 # Wrangler lists no creation time, so use the REST API
 api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/smela-$app"
-call() { curl -sf -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
+# --fail-with-body prints the error, so a failed call does not exit silently
+call() { curl -sS --fail-with-body -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
 
 live_id="$(call "$api" | jq -r '.result.canonical_deployment.id')"
 cutoff="$(( $(date +%s) - retention_days * 86400 ))"
 
-# Newest first. The previous production deployment is the one right after the live one
-stale_ids="$(call "$api/deployments?per_page=100" | jq -r --arg live "$live_id" --argjson cutoff "$cutoff" '
+# Newest first. The previous production deployment is the one right after the live one.
+# Cloudflare caps per_page at 25. Pruning runs on every deploy, so one page is enough
+stale_ids="$(call "$api/deployments?per_page=25" | jq -r --arg live "$live_id" --argjson cutoff "$cutoff" '
   .result as $all
   | ([$all[] | select(.environment == "production")] | map(.id)) as $prod
   | ($prod | index($live) // -1) as $i
