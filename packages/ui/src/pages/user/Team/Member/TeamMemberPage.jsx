@@ -12,7 +12,13 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
 import { Navigate, useLocation, useParams } from '@ui/hooks/useRouter'
-import { userTeamQueryOptions, useTeam, useTeamMember } from '@ui/hooks/useTeam'
+import { useSteamAccount } from '@ui/hooks/useSteam'
+import {
+  userTeamQueryOptions,
+  useTeam,
+  useTeamMember,
+  useTeamMemberSteam
+} from '@ui/hooks/useTeam'
 
 import { MembershipTab } from './MembershipTab'
 import { PermissionsTab } from './PermissionsTab'
@@ -40,6 +46,13 @@ export const TeamMemberPage = () => {
   const { data: team } = useTeam(myTeam?.id, userTeamQueryOptions)
 
   const isOwnProfile = me?.id === id
+
+  // Same queries as the Profile tab, so the cache serves both
+  const { data: mySteam } = useSteamAccount({ enabled: isOwnProfile })
+  const { data: memberSteam } = useTeamMemberSteam(myTeam?.id, id, {
+    enabled: !isOwnProfile
+  })
+  const steam = isOwnProfile ? mySteam : memberSteam
   const isCreator = team?.creator?.id === id
   const canViewTeams = canInTeam('view:teams')
   const canManageTeams = canInTeam('manage:teams')
@@ -65,7 +78,11 @@ export const TeamMemberPage = () => {
 
   return (
     <PageContent>
-      <UserPageHeader user={member} isMe={isOwnProfile} />
+      <UserPageHeader
+        user={member}
+        avatarUrl={steam?.avatarUrl}
+        isMe={isOwnProfile}
+      />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsLine tabs={getUserTabs(hasMembership, canManageTeams, t)} />
         <TabsContent value={Tab.PROFILE}>
