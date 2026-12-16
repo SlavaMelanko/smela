@@ -137,6 +137,16 @@
   --color-team-t: var(--team-t);
 }
 
+@theme {
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

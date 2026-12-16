@@ -1,6 +1,6 @@
+import { MatchesSkeleton } from '@ui/components/matches'
 import { PageContent } from '@ui/components/PageContent'
 import { SteamConnectCard } from '@ui/components/profile'
-import { Spinner } from '@ui/components/Spinner'
 import { TeamMatchesSection } from '@ui/components/team'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useConnectSteamFlow } from '@ui/hooks/useConnectSteamFlow'
@@ -19,20 +19,25 @@ export const MatchesPage = () => {
     SteamReturnPage.Matches
   )
 
-  if (isSteamPending) {
-    return <Spinner />
-  }
-
   return (
     <PageContent className='mx-auto w-full max-w-3xl'>
-      {steam === null && (
-        <SteamConnectCard isPending={isConnecting} onConnect={handleConnect} />
+      {isSteamPending ? (
+        <MatchesSkeleton />
+      ) : (
+        <>
+          {steam === null && (
+            <SteamConnectCard
+              isPending={isConnecting}
+              onConnect={handleConnect}
+            />
+          )}
+          <TeamMatchesSection
+            teamId={team?.id}
+            viewerSteamId={steam?.steamId}
+            queryOptions={userTeamQueryOptions}
+          />
+        </>
       )}
-      <TeamMatchesSection
-        teamId={team?.id}
-        viewerSteamId={steam?.steamId}
-        queryOptions={userTeamQueryOptions}
-      />
     </PageContent>
   )
 }

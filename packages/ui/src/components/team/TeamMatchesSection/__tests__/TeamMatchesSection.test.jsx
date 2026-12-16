@@ -55,6 +55,15 @@ describe('TeamMatchesSection', () => {
     expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
   })
 
+  it('shows skeletons while the feed loads', async () => {
+    teamApi.getMatches.mockReturnValue(new Promise(() => {}))
+    renderSection()
+
+    expect(
+      await screen.findByRole('list', { name: en.loading })
+    ).toBeInTheDocument()
+  })
+
   it('shows the empty state when the team has no matches', async () => {
     teamApi.getMatches.mockResolvedValue({ matches: [] })
     renderSection()
