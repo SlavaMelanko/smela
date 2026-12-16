@@ -1,5 +1,4 @@
-import { Matches, toMatches } from '@ui/components/matches'
-import { Spinner } from '@ui/components/Spinner'
+import { Matches, MatchesSkeleton, toMatches } from '@ui/components/matches'
 import { ErrorState } from '@ui/components/states'
 import {
   useTeamMatchAvatars,
@@ -31,7 +30,7 @@ export const TeamMatchesSection = ({
   }
 
   if (isPending) {
-    return <Spinner />
+    return <MatchesSkeleton withPersonalStats={withPersonalStats} />
   }
 
   return (

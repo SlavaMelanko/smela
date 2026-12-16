@@ -1,4 +1,5 @@
 export { toMatch, toMatches } from './adapter'
 export { MatchCard } from './MatchCard'
 export { Matches } from './Matches'
+export { MatchesSkeleton } from './MatchesSkeleton'
 export { MatchTeamStats } from './MatchTeamStats'

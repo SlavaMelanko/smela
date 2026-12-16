@@ -1,4 +1,11 @@
-import { MatchCard, Matches, MatchTeamStats, toMatch, toMatches } from '.'
+import {
+  MatchCard,
+  Matches,
+  MatchesSkeleton,
+  MatchTeamStats,
+  toMatch,
+  toMatches
+} from '.'
 import {
   draw,
   lossOnWorkshopMap,
@@ -21,6 +28,14 @@ export default {
 
 export const Feed = {
   render: () => <Matches matches={toMatches(matchesFeed, OWNER)} />
+}
+
+export const Loading = {
+  render: () => <MatchesSkeleton />
+}
+
+export const LoadingWithoutPersonalStats = {
+  render: () => <MatchesSkeleton withPersonalStats={false} />
 }
 
 export const Empty = {
