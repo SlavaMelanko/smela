@@ -86,3 +86,23 @@ export const findTeamMatchSteamIds = async (
 
   return rows.flatMap(({ steamId }) => (steamId ? [steamId] : []))
 }
+
+// Official maps have no workshop id, so they are left out
+export const findTeamMatchWorkshopIds = async (
+  teamId: string
+): Promise<string[]> => {
+  const rows = await db
+    .selectDistinct({ workshopId: matchesTable.workshopId })
+    .from(matchTeamsTable)
+    .innerJoin(matchesTable, eq(matchesTable.id, matchTeamsTable.matchId))
+    .where(
+      and(
+        eq(matchTeamsTable.teamId, teamId),
+        isNotNull(matchesTable.workshopId)
+      )
+    )
+
+  return rows.flatMap(({ workshopId }) =>
+    workshopId ? [String(workshopId)] : []
+  )
+}

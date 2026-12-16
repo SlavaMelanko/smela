@@ -11,7 +11,7 @@ import {
 import { ModuleMocker, TEST_TEAM_ID } from '@/__tests__'
 import { env } from '@/env'
 
-import { getTeamMatchAvatars } from '../matches'
+import { getTeamMatchAvatars, getTeamMatchMapImages } from '../matches'
 
 describe('getTeamMatchAvatars', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
@@ -67,5 +67,60 @@ describe('getTeamMatchAvatars', () => {
 
     expect(await getTeamMatchAvatars(TEST_TEAM_ID)).toEqual({ avatars: {} })
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('getTeamMatchMapImages', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  let mockFindWorkshopIds: any
+  let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
+
+  beforeEach(async () => {
+    fetchSpy = spyOn(globalThis, 'fetch')
+    mockFindWorkshopIds = mock(async () => ['3070284539'])
+
+    await moduleMocker.mock('@/data', () => ({
+      matchRepo: { findTeamMatchWorkshopIds: mockFindWorkshopIds }
+    }))
+  })
+
+  afterEach(async () => {
+    fetchSpy.mockRestore()
+    await moduleMocker.clear()
+  })
+
+  it('returns a preview URL per workshop id', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      Response.json({
+        response: {
+          publishedfiledetails: [
+            {
+              publishedfileid: '3070284539',
+              result: 1,
+              preview_url: 'https://img/1'
+            }
+          ]
+        }
+      })
+    )
+
+    expect(await getTeamMatchMapImages(TEST_TEAM_ID)).toEqual({
+      images: { 3070284539: 'https://img/1' }
+    })
+    expect(mockFindWorkshopIds).toHaveBeenCalledWith(TEST_TEAM_ID)
+  })
+
+  it('skips Steam when no match has a workshop map', async () => {
+    mockFindWorkshopIds.mockImplementation(async () => [])
+
+    expect(await getTeamMatchMapImages(TEST_TEAM_ID)).toEqual({ images: {} })
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('returns no images when Steam fails', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response(null, { status: 500 }))
+
+    expect(await getTeamMatchMapImages(TEST_TEAM_ID)).toEqual({ images: {} })
   })
 })

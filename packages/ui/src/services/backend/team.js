@@ -7,6 +7,7 @@ import {
   TEAM_ACCEPT_INVITE_PATH,
   TEAM_DECLINE_INVITE_PATH,
   TEAM_MATCH_AVATARS_PATH,
+  TEAM_MATCH_MAP_IMAGES_PATH,
   TEAM_MATCHES_PATH,
   TEAM_MEMBER_CANCEL_INVITE_PATH,
   TEAM_MEMBER_PATH,
@@ -73,6 +74,12 @@ export const teamApi = {
 
   getMatchAvatars(teamId) {
     const path = buildPath(TEAM_MATCH_AVATARS_PATH, { teamId })
+
+    return apiClient.get(path)
+  },
+
+  getMatchMapImages(teamId) {
+    const path = buildPath(TEAM_MATCH_MAP_IMAGES_PATH, { teamId })
 
     return apiClient.get(path)
   },

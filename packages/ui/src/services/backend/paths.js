@@ -38,6 +38,7 @@ export const TEAM_ACCEPT_INVITE_PATH = `${TEAM_PATH}/accept-invite`
 export const TEAM_DECLINE_INVITE_PATH = `${TEAM_PATH}/decline-invite`
 export const TEAM_MATCHES_PATH = `${TEAM_PATH}/matches`
 export const TEAM_MATCH_AVATARS_PATH = `${TEAM_MATCHES_PATH}/avatars`
+export const TEAM_MATCH_MAP_IMAGES_PATH = `${TEAM_MATCHES_PATH}/map-images`
 export const TEAM_MEMBERS_PATH = `${TEAM_PATH}/members`
 export const TEAM_MEMBERS_DEFAULT_PERMISSIONS_PATH = `${TEAM_MEMBERS_PATH}/default-permissions`
 export const TEAM_MEMBER_PATH = `${TEAM_MEMBERS_PATH}/:memberId`

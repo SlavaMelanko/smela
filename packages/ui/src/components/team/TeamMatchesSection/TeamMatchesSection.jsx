@@ -1,7 +1,11 @@
 import { Matches, toMatches } from '@ui/components/matches'
 import { Spinner } from '@ui/components/Spinner'
 import { ErrorState } from '@ui/components/states'
-import { useTeamMatchAvatars, useTeamMatches } from '@ui/hooks/useTeam'
+import {
+  useTeamMatchAvatars,
+  useTeamMatches,
+  useTeamMatchMapImages
+} from '@ui/hooks/useTeam'
 
 // Without viewerSteamId no player is marked as the viewer. Personal stats are
 // off for viewers who never play in the team, such as admins
@@ -18,6 +22,9 @@ export const TeamMatchesSection = ({
   const { data: avatars } = useTeamMatchAvatars(teamId, {
     enabled: !!teamId && !!data
   })
+  const { data: mapImages } = useTeamMatchMapImages(teamId, {
+    enabled: !!teamId && !!data
+  })
 
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
@@ -29,7 +36,7 @@ export const TeamMatchesSection = ({
 
   return (
     <Matches
-      matches={toMatches(data, viewerSteamId, avatars)}
+      matches={toMatches(data, viewerSteamId, { avatars, mapImages })}
       withPersonalStats={withPersonalStats}
     />
   )

@@ -37,26 +37,31 @@ const toTeam = (side, score, players) => ({
   players: players.filter(player => player.side === side).toSorted(byDamageDesc)
 })
 
-// The display name and image come later, so the map id is shown for now
-const toMap = ({ mapName, workshopId }) => ({
+// The display name comes later, so the map id is shown for now
+const toMap = ({ mapName, workshopId }, mapImages) => ({
   id: mapName,
   name: null,
   url: workshopId ? `${STEAM_WORKSHOP_URL}${workshopId}` : null,
-  imageUrl: null
+  imageUrl: (workshopId && mapImages[workshopId]) ?? null
 })
 
 // Before: { ctScore: 3, players: [{ steamId: '7656…', side: 3, damage: 1348, headshotKills: 5, kills: 15 }] }
 // After: { score: { ct: 3 }, teams: [{ side: 'ct', score: 3, players: [{ steamId, side: 'ct', damage: 1348, headshotPercent: 33 }] }] }
 // The viewer is the user's connected Steam id. Without it, nobody is the owner.
-// Avatars come from a separate request keyed by Steam id, so they may be missing
-export const toMatch = (raw, viewerSteamId, avatars = {}) => {
+// Avatars (by Steam id) and map images (by workshop id) come from separate
+// requests, so they may be missing
+export const toMatch = (
+  raw,
+  viewerSteamId,
+  { avatars = {}, mapImages = {} } = {}
+) => {
   const players = raw.players.map(player =>
     toPlayer(player, viewerSteamId, avatars)
   )
 
   return {
     id: raw.id,
-    map: toMap(raw),
+    map: toMap(raw, mapImages),
     score: { ct: raw.ctScore, t: raw.tScore },
     startedAt: raw.startedAt,
     endedAt: raw.endedAt,
@@ -67,5 +72,5 @@ export const toMatch = (raw, viewerSteamId, avatars = {}) => {
   }
 }
 
-export const toMatches = (feed, viewerSteamId, avatars) =>
-  feed.matches.map(match => toMatch(match, viewerSteamId, avatars))
+export const toMatches = (feed, viewerSteamId, extras) =>
+  feed.matches.map(match => toMatch(match, viewerSteamId, extras))
