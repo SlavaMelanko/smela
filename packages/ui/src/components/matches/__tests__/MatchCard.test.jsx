@@ -43,6 +43,17 @@ describe('MatchCard', () => {
     expect(screen.queryByText('15/2/0')).not.toBeInTheDocument()
   })
 
+  it('hides personal stats when they are turned off', () => {
+    renderWithProviders(
+      <MatchCard match={toMatch(winWithBots, null)} withPersonalStats={false} />
+    )
+
+    expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: en.match.toggle })
+    ).toBeInTheDocument()
+  })
+
   it('toggles once on chevron click', async () => {
     const user = userEvent.setup()
     const { toggle } = renderCard()

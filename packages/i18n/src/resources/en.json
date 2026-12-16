@@ -551,6 +551,7 @@
     "switch": "Switch team",
     "tabs": {
       "general": "General",
+      "matches": "Matches",
       "members": {
         "label": "Members",
         "withCount": "Members ({{count}})"

@@ -13,7 +13,7 @@ const NO_VALUE = '-'
 const isRowClick = event =>
   !window.getSelection()?.toString() && !event.target.closest('button')
 
-export const MatchPlayerStats = ({ match, onToggle }) => {
+export const MatchPlayerStats = ({ match, withPersonalStats, onToggle }) => {
   const { t, formatNumber } = useLocale()
   const owner = getOwner(match)
 
@@ -28,21 +28,23 @@ export const MatchPlayerStats = ({ match, onToggle }) => {
       onClick={handleClick}
       className='group/stats flex cursor-pointer flex-wrap items-center justify-between gap-4'
     >
-      <div className='flex flex-wrap gap-8'>
-        <StatItem
-          label={t('match.kda')}
-          value={owner ? formatKda(owner) : NO_VALUE}
-        />
-        <StatItem
-          label={t('match.headshotPercent.abbr')}
-          value={owner ? `${owner.headshotPercent}%` : NO_VALUE}
-        />
-        <StatItem
-          label={t('match.damage.abbr')}
-          value={owner ? formatNumber(owner.damage) : NO_VALUE}
-        />
-      </div>
-      <div className='flex items-center gap-4'>
+      {withPersonalStats && (
+        <div className='flex flex-wrap gap-8'>
+          <StatItem
+            label={t('match.kda')}
+            value={owner ? formatKda(owner) : NO_VALUE}
+          />
+          <StatItem
+            label={t('match.headshotPercent.abbr')}
+            value={owner ? `${owner.headshotPercent}%` : NO_VALUE}
+          />
+          <StatItem
+            label={t('match.damage.abbr')}
+            value={owner ? formatNumber(owner.damage) : NO_VALUE}
+          />
+        </div>
+      )}
+      <div className='ml-auto flex items-center gap-4'>
         <MatchDuration startedAt={match.startedAt} endedAt={match.endedAt} />
         <ExpandToggle />
       </div>

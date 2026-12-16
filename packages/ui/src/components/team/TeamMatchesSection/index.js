@@ -1,0 +1,1 @@
+export { TeamMatchesSection } from './TeamMatchesSection'

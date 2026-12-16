@@ -10,7 +10,11 @@ import { MatchHeader } from './MatchHeader'
 import { MatchPlayerStats } from './MatchPlayerStats'
 import { MatchTeamStats } from './MatchTeamStats'
 
-export const MatchCard = ({ match, defaultOpen = false }) => {
+export const MatchCard = ({
+  match,
+  withPersonalStats = true,
+  defaultOpen = false
+}) => {
   const [open, setOpen] = useState(defaultOpen)
 
   return (
@@ -24,6 +28,7 @@ export const MatchCard = ({ match, defaultOpen = false }) => {
         <Separator />
         <MatchPlayerStats
           match={match}
+          withPersonalStats={withPersonalStats}
           onToggle={() => setOpen(prev => !prev)}
         />
         <CollapsibleContent>

@@ -551,6 +551,7 @@
     "switch": "Змінити команду",
     "tabs": {
       "general": "Загальне",
+      "matches": "Матчі",
       "members": {
         "label": "Учасники",
         "withCount": "Учасники ({{count}})"
