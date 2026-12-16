@@ -5,11 +5,12 @@ export const steamKeys = {
   all: () => ['steam']
 }
 
-export const useSteamAccount = () =>
+export const useSteamAccount = ({ enabled = true } = {}) =>
   useQuery({
     queryKey: steamKeys.all(),
     queryFn: userApi.getSteam,
-    select: data => data.steam
+    select: data => data.steam,
+    enabled
   })
 
 // Resolves with the Steam sign-in url, the caller decides how to open it

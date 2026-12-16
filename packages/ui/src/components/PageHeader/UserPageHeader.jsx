@@ -7,11 +7,10 @@ import {
   PageHeaderContent,
   PageHeaderEmail,
   PageHeaderGroup,
-  PageHeaderIcon,
   PageHeaderTitle
 } from './PageHeader'
+import { PageHeaderAvatar } from './PageHeaderAvatar'
 import { CopyIdMenuItem, PageHeaderMenu } from './PageHeaderMenu'
-import { getRoleIcon } from './utils'
 
 const LastActiveInfo = ({ date }) => {
   const { t } = useLocale()
@@ -24,7 +23,7 @@ const LastActiveInfo = ({ date }) => {
   )
 }
 
-export const UserPageHeader = ({ user, isMe = false }) => {
+export const UserPageHeader = ({ user, avatarUrl, isMe = false }) => {
   const { t } = useLocale()
   const showLastActive = !isMe && user?.lastActive
 
@@ -32,7 +31,7 @@ export const UserPageHeader = ({ user, isMe = false }) => {
     <PageHeader>
       <PageHeaderGroup>
         <BackButton />
-        <PageHeaderIcon icon={getRoleIcon(user?.role)} />
+        <PageHeaderAvatar avatarUrl={avatarUrl} role={user?.role} />
         <PageHeaderContent>
           <PageHeaderTitle>
             {user?.nickname}

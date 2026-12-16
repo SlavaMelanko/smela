@@ -8,7 +8,7 @@ import {
 import { Spinner } from '@ui/components/Spinner'
 import { ErrorState } from '@ui/components/states'
 import { Tabs, TabsContent, TabsLine } from '@ui/components/ui'
-import { useUser } from '@ui/hooks/useAdmin'
+import { useUser, useUserSteam } from '@ui/hooks/useAdmin'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
@@ -36,6 +36,9 @@ export const UserPage = () => {
     initialDataUpdatedAt: 0
   })
 
+  // Same query as the Profile tab, so the cache serves both
+  const { data: steam } = useUserSteam(id)
+
   const canViewTeams = can('view:teams')
   const canManageTeams = can('manage:teams')
 
@@ -56,7 +59,7 @@ export const UserPage = () => {
 
   return (
     <PageContent>
-      <UserPageHeader user={user} />
+      <UserPageHeader user={user} avatarUrl={steam?.avatarUrl} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsLine tabs={getUserTabs(hasUserMembership, canManageTeams, t)} />
         <TabsContent value={Tab.PROFILE}>

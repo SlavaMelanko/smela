@@ -1,4 +1,3 @@
-import { Avatar, AvatarImage } from '@ui/components/ui'
 import { useSteamAccount } from '@ui/hooks/useSteam'
 
 import {
@@ -6,10 +5,9 @@ import {
   PageHeaderContent,
   PageHeaderEmail,
   PageHeaderGroup,
-  PageHeaderIcon,
   PageHeaderTitle
 } from './PageHeader'
-import { getRoleIcon } from './utils'
+import { PageHeaderAvatar } from './PageHeaderAvatar'
 
 export const AccountPageHeader = ({ user }) => {
   const { data: steam } = useSteamAccount()
@@ -17,17 +15,7 @@ export const AccountPageHeader = ({ user }) => {
   return (
     <PageHeader>
       <PageHeaderGroup>
-        {steam?.avatarUrl ? (
-          <Avatar size='lg'>
-            <AvatarImage
-              src={steam.avatarUrl}
-              alt=''
-              className='rounded-full'
-            />
-          </Avatar>
-        ) : (
-          <PageHeaderIcon icon={getRoleIcon(user?.role)} />
-        )}
+        <PageHeaderAvatar avatarUrl={steam?.avatarUrl} role={user?.role} />
         <PageHeaderContent>
           <PageHeaderTitle>{user?.nickname}</PageHeaderTitle>
           <PageHeaderEmail email={user?.email} />
