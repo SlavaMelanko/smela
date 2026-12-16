@@ -5,6 +5,7 @@ import { ErrorState } from '@ui/components/states'
 import {
   getTeamTabs,
   TeamGeneralSection,
+  TeamMatchesSection,
   TeamMembersSection,
   TeamTab
 } from '@ui/components/team'
@@ -51,9 +52,15 @@ export const TeamPage = () => {
     <PageContent>
       <TeamPageHeader id={team.id} name={team.name} website={team.website} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsLine tabs={getTeamTabs(team, t)} />
+        <TabsLine tabs={getTeamTabs(team, t, { withMatches: true })} />
         <TabsContent value={TeamTab.GENERAL}>
           <TeamGeneralSection team={team} canManageTeams={canManageTeams} />
+        </TabsContent>
+        <TabsContent
+          value={TeamTab.MATCHES}
+          className='mx-auto w-full max-w-3xl'
+        >
+          <TeamMatchesSection teamId={teamId} />
         </TabsContent>
         <TabsContent value={TeamTab.MEMBERS}>
           <TeamMembersSection
