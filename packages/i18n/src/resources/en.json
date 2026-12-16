@@ -337,11 +337,19 @@
         "title": "What we collect"
       },
       {
+        "text": "Connecting a Steam account is optional. You sign in on Steam's own site, so we never see your Steam password. Steam confirms your Steam ID, and we then store your Steam ID, Steam name, avatar reference, and the date your Steam account was created if your profile shows it. From these we build links to your public Steam profile and avatar. If your Steam profile shows a real name and your account has no name yet, we use it to fill in your name. Your team members and our admins can see your connected Steam profile. We refresh these details from Steam only when you ask, and disconnecting Steam deletes them right away.",
+        "title": "Steam account"
+      },
+      {
+        "text": "When your team's matches are recorded, we store each player's Steam ID, in-game nickname, and match statistics, such as kills and damage, to show your team's match history. This includes players who do not have a smela account. Player avatars are loaded from Steam by their Steam IDs.",
+        "title": "Match statistics"
+      },
+      {
         "text": "We use your data only to run the service: to sign you in, verify your email, protect your account, and send messages you need, such as email verification and password reset. We do not sell your data and we do not show ads.",
         "title": "How we use it"
       },
       {
-        "text": "We rely on trusted providers to run the service: Google (sign-in and reCAPTCHA spam protection), Resend (email delivery), Sentry (error reports), Neon (database), Google Cloud (API hosting), and Cloudflare (network and web app hosting). Each one receives only the data it needs for its role.",
+        "text": "We rely on trusted providers to run the service: Google (sign-in and reCAPTCHA spam protection), Valve (Steam sign-in, profile details, and avatar images, which your browser loads directly from Steam), Resend (email delivery), Sentry (error reports), Neon (database), Google Cloud (API hosting), and Cloudflare (network and web app hosting). Each one receives only the data it needs for its role.",
         "title": "Services we use"
       },
       {
@@ -366,7 +374,7 @@
       }
     ],
     "title": "Privacy Policy",
-    "updated": "Last updated: December 2, 2026"
+    "updated": "Last updated: December 16, 2026"
   },
   "processing": "Processing...",
   "profile": {
@@ -577,6 +585,10 @@
         "title": "Your content"
       },
       {
+        "text": "Signing in with Google and connecting Steam are optional. Those services have their own terms, which also apply when you use them. Connect only a Steam account you own. One Steam account can be linked to only one smela account.",
+        "title": "Third-party accounts"
+      },
+      {
         "text": "We work to keep the service running, but we do not guarantee that it is always available or error-free. We may change or stop features.",
         "title": "Availability"
       },
@@ -598,7 +610,7 @@
       }
     ],
     "title": "Terms of Service",
-    "updated": "Last updated: December 2, 2026"
+    "updated": "Last updated: December 16, 2026"
   },
   "timeAgo": {
     "day": "{{count}}d ago",
