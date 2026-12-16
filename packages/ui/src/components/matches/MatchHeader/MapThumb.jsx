@@ -6,7 +6,7 @@ export const MapThumb = ({ map }) => {
       <img
         src={map.imageUrl}
         alt=''
-        className='size-12 shrink-0 rounded-md object-cover'
+        className='aspect-16/10 h-12 shrink-0 rounded-md object-cover'
       />
     )
   }
@@ -14,7 +14,7 @@ export const MapThumb = ({ map }) => {
   return (
     <div
       aria-hidden
-      className='flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground'
+      className='flex aspect-16/10 h-12 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground'
     >
       {mapAbbr(map)}
     </div>

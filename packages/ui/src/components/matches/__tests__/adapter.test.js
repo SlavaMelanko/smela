@@ -29,6 +29,18 @@ describe('toMatch', () => {
     expect(toMatch(winWithBots, OWNER_STEAM_ID).map.url).toBeNull()
   })
 
+  it('takes the map image by workshop id', () => {
+    const mapImages = { 3070284539: 'https://images.steamusercontent.com/1/' }
+
+    expect(
+      toMatch(lossOnWorkshopMap, OWNER_STEAM_ID, { mapImages }).map.imageUrl
+    ).toBe('https://images.steamusercontent.com/1/')
+
+    expect(
+      toMatch(winWithBots, OWNER_STEAM_ID, { mapImages }).map.imageUrl
+    ).toBeNull()
+  })
+
   it('puts CT first and maps side numbers to sides', () => {
     const [ct, t] = toMatch(winWithBots, OWNER_STEAM_ID).teams
 
@@ -84,7 +96,9 @@ describe('toMatch', () => {
 
   it('takes avatars by Steam id and leaves the rest without one', () => {
     const players = toMatch(winWithBots, OWNER_STEAM_ID, {
-      [OWNER_STEAM_ID]: 'https://avatars.steamstatic.com/abc_medium.jpg'
+      avatars: {
+        [OWNER_STEAM_ID]: 'https://avatars.steamstatic.com/abc_medium.jpg'
+      }
     }).teams.flatMap(team => team.players)
 
     expect(

@@ -16,6 +16,7 @@ export const teamKeys = {
   team: id => [...teamKeys.teams(), id],
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
+  matchMapImages: teamId => [...teamKeys.matches(teamId), 'map-images'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -204,6 +205,21 @@ export const useTeamMatchAvatars = (teamId, options = {}) => {
     select: data => data.avatars,
     enabled: !!teamId,
     staleTime: 60 * 60 * 1000, // avatars rarely change, so spare Steam calls
+    refetchOnWindowFocus: false,
+    retry: false,
+    ...options
+  })
+}
+
+// Best effort like avatars: maps show letters until images arrive, and
+// official maps always do
+export const useTeamMatchMapImages = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.matchMapImages(teamId),
+    queryFn: () => teamApi.getMatchMapImages(teamId),
+    select: data => data.images,
+    enabled: !!teamId,
+    staleTime: 24 * 60 * 60 * 1000, // workshop previews almost never change
     refetchOnWindowFocus: false,
     retry: false,
     ...options

@@ -11,7 +11,11 @@ import { TeamMatchesSection } from '../TeamMatchesSection'
 const en = resources.en.translation
 
 vi.mock('@ui/services/backend', () => ({
-  teamApi: { getMatches: vi.fn(), getMatchAvatars: vi.fn() }
+  teamApi: {
+    getMatches: vi.fn(),
+    getMatchAvatars: vi.fn(),
+    getMatchMapImages: vi.fn()
+  }
 }))
 
 const renderSection = props => {
@@ -29,6 +33,7 @@ const renderSection = props => {
 describe('TeamMatchesSection', () => {
   beforeEach(() => {
     teamApi.getMatchAvatars.mockResolvedValue({ avatars: {} })
+    teamApi.getMatchMapImages.mockResolvedValue({ images: {} })
   })
 
   it('loads the feed of the given team with personal stats', async () => {

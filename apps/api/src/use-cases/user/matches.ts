@@ -1,6 +1,10 @@
 import { matchRepo } from '@/data'
 import { logger } from '@/logging'
-import { buildAvatarUrl, fetchAvatarHashes } from '@/services/steam'
+import {
+  buildAvatarUrl,
+  fetchAvatarHashes,
+  fetchWorkshopPreviews
+} from '@/services/steam'
 
 export const getStandardTeamMatches = async (teamId: string) => ({
   matches: await matchRepo.findStandardTeamMatches(teamId)
@@ -31,4 +35,26 @@ export const getTeamMatchAvatars = async (teamId: string) => {
       ])
     )
   }
+}
+
+// Same follow-up pattern as avatars. Official maps have no workshop image,
+// so they keep their letters, and so does every map on a Steam failure
+// Before: ['3070284539']
+// After: { images: { '3070284539': 'https://images.steamusercontent.com/ugc/…/' } }
+export const getTeamMatchMapImages = async (teamId: string) => {
+  const workshopIds = await matchRepo.findTeamMatchWorkshopIds(teamId)
+
+  if (workshopIds.length === 0) {
+    return { images: {} }
+  }
+
+  const previews = await fetchWorkshopPreviews(workshopIds).catch(
+    (err: unknown) => {
+      logger.warn({ err, teamId }, 'Steam workshop previews unavailable')
+
+      return new Map<string, string>()
+    }
+  )
+
+  return { images: Object.fromEntries(previews) }
 }
