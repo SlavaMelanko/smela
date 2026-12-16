@@ -60,7 +60,7 @@ export const TeamPage = () => {
           value={TeamTab.MATCHES}
           className='mx-auto w-full max-w-3xl'
         >
-          <TeamMatchesSection teamId={teamId} />
+          <TeamMatchesSection teamId={teamId} withPersonalStats={false} />
         </TabsContent>
         <TabsContent value={TeamTab.MEMBERS}>
           <TeamMembersSection

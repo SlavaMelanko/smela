@@ -3,7 +3,7 @@ import { useLocale } from '@ui/hooks/useLocale'
 
 import { MatchCard } from './MatchCard'
 
-export const Matches = ({ matches }) => {
+export const Matches = ({ matches, withPersonalStats }) => {
   const { t } = useLocale()
 
   if (!matches.length) {
@@ -14,7 +14,7 @@ export const Matches = ({ matches }) => {
     <ul className='flex flex-col gap-4'>
       {matches.map(match => (
         <li key={match.id}>
-          <MatchCard match={match} />
+          <MatchCard match={match} withPersonalStats={withPersonalStats} />
         </li>
       ))}
     </ul>
