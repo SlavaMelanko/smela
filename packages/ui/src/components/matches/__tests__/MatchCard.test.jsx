@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@ui/tests'
 
 import { toMatch } from '../adapter'
+import { MatchCardView } from '../match'
 import { MatchCard } from '../MatchCard'
 import { OWNER_STEAM_ID, winWithBots } from '../matches.mock'
 
@@ -43,15 +44,38 @@ describe('MatchCard', () => {
     expect(screen.queryByText('15/2/0')).not.toBeInTheDocument()
   })
 
-  it('hides personal stats when they are turned off', () => {
+  it('shows only the header with a toggle in the minimal view', async () => {
+    const user = userEvent.setup()
+
     renderWithProviders(
-      <MatchCard match={toMatch(winWithBots, null)} withPersonalStats={false} />
+      <MatchCard
+        match={toMatch(winWithBots, null)}
+        view={MatchCardView.Minimal}
+      />
     )
 
     expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
+
+    const toggle = screen.getByRole('button', { name: en.match.toggle })
+
+    await user.click(screen.getByText('3-2'))
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('always shows team stats without a toggle in the team view', () => {
+    renderWithProviders(
+      <MatchCard
+        match={toMatch(winWithBots, OWNER_STEAM_ID)}
+        view={MatchCardView.Team}
+      />
+    )
+
+    expect(screen.getByText(en.match.kda)).toBeInTheDocument()
+    expect(screen.getAllByText(en.match.player).length).toBeGreaterThan(0)
     expect(
-      screen.getByRole('button', { name: en.match.toggle })
-    ).toBeInTheDocument()
+      screen.queryByRole('button', { name: en.match.toggle })
+    ).not.toBeInTheDocument()
   })
 
   it('toggles once on chevron click', async () => {

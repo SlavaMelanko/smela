@@ -11,7 +11,7 @@ export const ExpandToggle = () => {
         <Button
           variant='ghost'
           size='icon-sm'
-          className='text-muted-foreground group-hover/stats:text-foreground hover:bg-transparent dark:hover:bg-transparent aria-expanded:bg-transparent'
+          className='text-muted-foreground group-hover/row:text-foreground hover:bg-transparent dark:hover:bg-transparent aria-expanded:bg-transparent'
         />
       }
       aria-label={t('match.toggle')}

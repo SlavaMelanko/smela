@@ -6,12 +6,11 @@ import {
   useTeamMatchMapImages
 } from '@ui/hooks/useTeam'
 
-// Without viewerSteamId no player is marked as the viewer. Personal stats are
-// off for viewers who never play in the team, such as admins
+// Without viewerSteamId no player is marked as the viewer
 export const TeamMatchesSection = ({
   teamId,
   viewerSteamId,
-  withPersonalStats,
+  view,
   queryOptions
 }) => {
   const { data, isPending, isError, error, refetch } = useTeamMatches(
@@ -30,13 +29,13 @@ export const TeamMatchesSection = ({
   }
 
   if (isPending) {
-    return <MatchesSkeleton withPersonalStats={withPersonalStats} />
+    return <MatchesSkeleton view={view} />
   }
 
   return (
     <Matches
       matches={toMatches(data, viewerSteamId, { avatars, mapImages })}
-      withPersonalStats={withPersonalStats}
+      view={view}
     />
   )
 }

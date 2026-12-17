@@ -1,3 +1,4 @@
+import { MatchCardView } from '@ui/components/matches'
 import { PageContent } from '@ui/components/PageContent'
 import { TeamPageHeader } from '@ui/components/PageHeader'
 import { Spinner } from '@ui/components/Spinner'
@@ -60,7 +61,7 @@ export const TeamPage = () => {
           value={TeamTab.MATCHES}
           className='mx-auto w-full max-w-3xl'
         >
-          <TeamMatchesSection teamId={teamId} withPersonalStats={false} />
+          <TeamMatchesSection teamId={teamId} view={MatchCardView.Minimal} />
         </TabsContent>
         <TabsContent value={TeamTab.MEMBERS}>
           <TeamMembersSection

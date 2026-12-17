@@ -52,3 +52,9 @@ export const durationMinutes = (startedAt, endedAt) => {
 
   return Math.round((new Date(endedAt) - new Date(startedAt)) / 60_000)
 }
+
+export const MatchCardView = {
+  Personal: 'personal',
+  Team: 'team',
+  Minimal: 'minimal'
+}
