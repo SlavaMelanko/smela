@@ -39,6 +39,32 @@ describe('toMaps', () => {
     })
   })
 
+  it('counts all plays without a period', () => {
+    const [map] = toMaps({
+      maps: [{ ...officialMap, plays: [{ playedAt: '2026-01-01T10:00:00Z' }] }]
+    })
+
+    expect(map.playedAt).toEqual(['2026-01-01T10:00:00Z'])
+  })
+
+  it('counts only plays since the start of the period', () => {
+    const plays = [
+      { playedAt: '2026-12-10T20:00:00Z' },
+      { playedAt: '2026-12-01T20:00:00Z' },
+      { playedAt: '2026-11-01T20:00:00Z' }
+    ]
+
+    const [map] = toMaps(
+      { maps: [{ ...officialMap, plays }] },
+      { since: new Date('2026-12-01T00:00:00Z') }
+    )
+
+    expect(map.playedAt).toEqual([
+      '2026-12-10T20:00:00Z',
+      '2026-12-01T20:00:00Z'
+    ])
+  })
+
   it('returns no maps for an empty response', () => {
     expect(toMaps({ maps: [] })).toEqual([])
   })

@@ -210,6 +210,15 @@
   },
   "map": {
     "empty": "No maps yet",
+    "matches_one": "{{count}} match",
+    "matches_other": "{{count}} matches",
+    "morePlays": "+{{count}} more",
+    "period": {
+      "all": "All time",
+      "month": "Past 30 days",
+      "quarter": "Past 90 days",
+      "year": "Past year"
+    },
     "rating": "Rated {{count}} out of 5",
     "sort": {
       "label": "Sort",

@@ -1,10 +1,10 @@
-import { Maps, MapsSkeleton, toMaps } from '@ui/components/maps'
+import { Maps, MapsSkeleton, periodStart, toMaps } from '@ui/components/maps'
 import { ErrorState } from '@ui/components/states'
 import { useTeamMaps, useTeamWorkshopMaps } from '@ui/hooks/useTeam'
 
 // Workshop titles, covers, and ratings come from a separate Steam request,
 // so the list renders without them
-export const TeamMapsSection = ({ teamId, queryOptions }) => {
+export const TeamMapsSection = ({ teamId, queryOptions, period }) => {
   const { data, isPending, isError, error, refetch } = useTeamMaps(
     teamId,
     queryOptions
@@ -21,5 +21,7 @@ export const TeamMapsSection = ({ teamId, queryOptions }) => {
     return <MapsSkeleton />
   }
 
-  return <Maps maps={toMaps(data, { workshopMaps })} />
+  return (
+    <Maps maps={toMaps(data, { workshopMaps, since: periodStart(period) })} />
+  )
 }

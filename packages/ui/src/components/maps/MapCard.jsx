@@ -2,6 +2,7 @@ import { Card } from '@ui/components/ui'
 
 import { ExternalLink } from '../matches/ExternalLink'
 import { mapAbbr } from '../matches/match'
+import { MapPlays } from './MapPlays'
 import { MapRating } from './MapRating'
 
 const MapCover = ({ map }) => {
@@ -34,10 +35,17 @@ export const MapCard = ({ map }) => (
         className='absolute right-3 bottom-3 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]'
       />
     </div>
-    <div className='p-4'>
-      <ExternalLink url={map.url} className='truncate text-xl font-semibold'>
+    <div className='flex items-baseline justify-between gap-3 p-4'>
+      <ExternalLink
+        url={map.url}
+        className='min-w-0 truncate text-xl font-semibold'
+      >
         {map.name || map.id}
       </ExternalLink>
+      <MapPlays
+        playedAt={map.playedAt}
+        className='shrink-0 text-sm text-muted-foreground'
+      />
     </div>
   </Card>
 )
