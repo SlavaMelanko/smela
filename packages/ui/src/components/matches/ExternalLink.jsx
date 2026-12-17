@@ -1,7 +1,14 @@
 import { Link } from '@ui/components/links'
+import { useLocale } from '@ui/hooks/useLocale'
+import { cn } from '@ui/lib/utils'
+import { ExternalLink as ExternalLinkIcon } from 'lucide-react'
 
-// Renders a link only when a URL is present
+// Renders a link only when a URL is present. The icon appears on hover and
+// focus to show the link opens in a new tab, and always takes its space so
+// the text does not shift
 export const ExternalLink = ({ url, className, children }) => {
+  const { t } = useLocale()
+
   if (!url) {
     return <span className={className}>{children}</span>
   }
@@ -12,9 +19,17 @@ export const ExternalLink = ({ url, className, children }) => {
       size='sm'
       underline='hover'
       openInNewTab
-      className={className}
+      className={cn(
+        'group/link inline-flex max-w-full min-w-0 items-center gap-1',
+        className
+      )}
     >
-      {children}
+      <span className='truncate'>{children}</span>
+      <ExternalLinkIcon
+        aria-hidden
+        className='size-[0.8em] shrink-0 opacity-0 transition-opacity group-hover/link:opacity-100 group-focus-visible/link:opacity-100'
+      />
+      <span className='sr-only'>{t('link.newTab')}</span>
     </Link>
   )
 }

@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { seconds } from '@/utils/chrono'
 
+import { toChunks } from './chunks'
 import { requireSteamApiKey } from './config'
 import { SteamApiError } from './errors'
 
@@ -75,11 +76,6 @@ const avatarsResponseSchema = z.object({
     players: z.array(z.object({ steamid: z.string(), avatarhash: z.string() }))
   })
 })
-
-const toChunks = (items: string[], size: number) =>
-  Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, (index + 1) * size)
-  )
 
 const fetchAvatarHashChunk = async (steamIds: string[]) => {
   const parsed = avatarsResponseSchema.safeParse(

@@ -54,7 +54,7 @@ describe('MatchesPage', () => {
     teamApi.getMatches.mockResolvedValue(matchesFeed)
     renderPage()
 
-    expect(await screen.findByText('de_dust2')).toBeInTheDocument()
+    expect(await screen.findByText('Dust2')).toBeInTheDocument()
     expect(teamApi.getMatches).toHaveBeenCalledWith('team-1')
     expect(screen.getAllByText(en.match.kda)).toHaveLength(
       matchesFeed.matches.length
@@ -80,7 +80,7 @@ describe('MatchesPage', () => {
     unmount()
     renderPage()
 
-    await screen.findByText('de_dust2')
+    await screen.findByText('Dust2')
 
     expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
   })

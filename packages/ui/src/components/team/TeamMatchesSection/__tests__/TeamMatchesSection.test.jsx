@@ -15,7 +15,7 @@ vi.mock('@ui/services/backend', () => ({
   teamApi: {
     getMatches: vi.fn(),
     getMatchAvatars: vi.fn(),
-    getMatchMapImages: vi.fn()
+    getMatchMaps: vi.fn()
   }
 }))
 
@@ -34,14 +34,14 @@ const renderSection = props => {
 describe('TeamMatchesSection', () => {
   beforeEach(() => {
     teamApi.getMatchAvatars.mockResolvedValue({ avatars: {} })
-    teamApi.getMatchMapImages.mockResolvedValue({ images: {} })
+    teamApi.getMatchMaps.mockResolvedValue({ maps: {} })
   })
 
   it('loads the feed of the given team with personal stats', async () => {
     teamApi.getMatches.mockResolvedValue(matchesFeed)
     renderSection()
 
-    expect(await screen.findByText('de_dust2')).toBeInTheDocument()
+    expect(await screen.findByText('Dust2')).toBeInTheDocument()
     expect(teamApi.getMatches).toHaveBeenCalledWith('team-1')
     expect(screen.getAllByText(en.match.kda)).toHaveLength(
       matchesFeed.matches.length
@@ -52,7 +52,7 @@ describe('TeamMatchesSection', () => {
     teamApi.getMatches.mockResolvedValue(matchesFeed)
     renderSection({ view: MatchCardView.Minimal })
 
-    expect(await screen.findByText('de_dust2')).toBeInTheDocument()
+    expect(await screen.findByText('Dust2')).toBeInTheDocument()
     expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
   })
 

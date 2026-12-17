@@ -24,7 +24,7 @@ describe('useSidebarMenu: user menu', () => {
     expect(renderMenu()).toEqual(['/home'])
   })
 
-  it('shows Matches with the team view permission', () => {
-    expect(renderMenu(['view:teams'])).toEqual(['/home', '/matches'])
+  it('shows Matches and Maps with the team view permission', () => {
+    expect(renderMenu(['view:teams'])).toEqual(['/home', '/matches', '/maps'])
   })
 })

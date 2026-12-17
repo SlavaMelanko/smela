@@ -21,13 +21,14 @@ describe('user GET /teams/:teamId/matches', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
 
   const MATCHES_URL = `/api/v1/user/verified/teams/${TEST_TEAM_ID}/matches`
+  const workshopMap = { title: 'Basalt', imageUrl: 'image', rating: 4 }
 
   let app: Hono
   let mockTeamPermissions: any
   let mockMatches: any[]
   let mockGetStandardTeamMatches: any
   let mockGetTeamMatchAvatars: any
-  let mockGetTeamMatchMapImages: any
+  let mockGetTeamMatchMaps: any
 
   beforeEach(async () => {
     await moduleMocker.mock('@/data', () => ({
@@ -49,14 +50,14 @@ describe('user GET /teams/:teamId/matches', () => {
       avatars: { '76561198000000000': 'avatar' }
     }))
 
-    mockGetTeamMatchMapImages = mock(async () => ({
-      images: { 3070284539: 'image' }
+    mockGetTeamMatchMaps = mock(async () => ({
+      maps: { 3070284539: workshopMap }
     }))
 
     await moduleMocker.mock('@/use-cases/user', () => ({
       getStandardTeamMatches: mockGetStandardTeamMatches,
       getTeamMatchAvatars: mockGetTeamMatchAvatars,
-      getTeamMatchMapImages: mockGetTeamMatchMapImages
+      getTeamMatchMaps: mockGetTeamMatchMaps
     }))
 
     app = createTestApp('/api/v1/user/verified', teamsRoute, [
@@ -111,20 +112,20 @@ describe('user GET /teams/:teamId/matches', () => {
     expect(mockGetTeamMatchAvatars).not.toHaveBeenCalled()
   })
 
-  it('returns the workshop map images', async () => {
-    const res = await get(app, `${MATCHES_URL}/map-images`)
+  it('returns the workshop maps', async () => {
+    const res = await get(app, `${MATCHES_URL}/maps`)
 
     expect(res.status).toBe(HttpStatus.OK)
-    expect(mockGetTeamMatchMapImages).toHaveBeenCalledWith(TEST_TEAM_ID)
-    expect(await res.json()).toEqual({ images: { 3070284539: 'image' } })
+    expect(mockGetTeamMatchMaps).toHaveBeenCalledWith(TEST_TEAM_ID)
+    expect(await res.json()).toEqual({ maps: { 3070284539: workshopMap } })
   })
 
-  it('returns 403 for map images when membership lacks view permission', async () => {
+  it('returns 403 for maps when membership lacks view permission', async () => {
     mockTeamPermissions.mockImplementation(async () => [])
 
-    const res = await get(app, `${MATCHES_URL}/map-images`)
+    const res = await get(app, `${MATCHES_URL}/maps`)
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN)
-    expect(mockGetTeamMatchMapImages).not.toHaveBeenCalled()
+    expect(mockGetTeamMatchMaps).not.toHaveBeenCalled()
   })
 })

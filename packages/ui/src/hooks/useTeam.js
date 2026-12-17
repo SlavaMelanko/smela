@@ -16,7 +16,7 @@ export const teamKeys = {
   team: id => [...teamKeys.teams(), id],
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
-  matchMapImages: teamId => [...teamKeys.matches(teamId), 'map-images'],
+  matchMaps: teamId => [...teamKeys.matches(teamId), 'maps'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -211,15 +211,15 @@ export const useTeamMatchAvatars = (teamId, options = {}) => {
   })
 }
 
-// Best effort like avatars: maps show letters until images arrive, and
-// official maps always do
-export const useTeamMatchMapImages = (teamId, options = {}) => {
+// Best effort like avatars: maps show letters and an id-based name until
+// workshop details arrive, and official maps always do
+export const useTeamMatchMaps = (teamId, options = {}) => {
   return useQuery({
-    queryKey: teamKeys.matchMapImages(teamId),
-    queryFn: () => teamApi.getMatchMapImages(teamId),
-    select: data => data.images,
+    queryKey: teamKeys.matchMaps(teamId),
+    queryFn: () => teamApi.getMatchMaps(teamId),
+    select: data => data.maps,
     enabled: !!teamId,
-    staleTime: 24 * 60 * 60 * 1000, // workshop previews almost never change
+    staleTime: 24 * 60 * 60 * 1000, // workshop details rarely change
     refetchOnWindowFocus: false,
     retry: false,
     ...options

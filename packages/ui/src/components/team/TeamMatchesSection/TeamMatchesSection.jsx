@@ -3,7 +3,7 @@ import { ErrorState } from '@ui/components/states'
 import {
   useTeamMatchAvatars,
   useTeamMatches,
-  useTeamMatchMapImages
+  useTeamMatchMaps
 } from '@ui/hooks/useTeam'
 
 // Without viewerSteamId no player is marked as the viewer
@@ -20,7 +20,7 @@ export const TeamMatchesSection = ({
   const { data: avatars } = useTeamMatchAvatars(teamId, {
     enabled: !!teamId && !!data
   })
-  const { data: mapImages } = useTeamMatchMapImages(teamId, {
+  const { data: workshopMaps } = useTeamMatchMaps(teamId, {
     enabled: !!teamId && !!data
   })
 
@@ -34,7 +34,7 @@ export const TeamMatchesSection = ({
 
   return (
     <Matches
-      matches={toMatches(data, viewerSteamId, { avatars, mapImages })}
+      matches={toMatches(data, viewerSteamId, { avatars, workshopMaps })}
       view={view}
     />
   )

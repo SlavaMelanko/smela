@@ -11,7 +11,7 @@ import {
 import { ModuleMocker, TEST_TEAM_ID } from '@/__tests__'
 import { env } from '@/env'
 
-import { getTeamMatchAvatars, getTeamMatchMapImages } from '../matches'
+import { getTeamMatchAvatars, getTeamMatchMaps } from '../matches'
 
 describe('getTeamMatchAvatars', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
@@ -70,13 +70,15 @@ describe('getTeamMatchAvatars', () => {
   })
 })
 
-describe('getTeamMatchMapImages', () => {
+describe('getTeamMatchMaps', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
+  const originalKey = env.STEAM_WEB_API_KEY
 
   let mockFindWorkshopIds: any
   let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
 
   beforeEach(async () => {
+    env.STEAM_WEB_API_KEY = 'A'.repeat(32)
     fetchSpy = spyOn(globalThis, 'fetch')
     mockFindWorkshopIds = mock(async () => ['3070284539'])
 
@@ -86,11 +88,12 @@ describe('getTeamMatchMapImages', () => {
   })
 
   afterEach(async () => {
+    env.STEAM_WEB_API_KEY = originalKey
     fetchSpy.mockRestore()
     await moduleMocker.clear()
   })
 
-  it('returns a preview URL per workshop id', async () => {
+  it('returns the title, image, and rating per workshop id', async () => {
     fetchSpy.mockResolvedValueOnce(
       Response.json({
         response: {
@@ -98,15 +101,19 @@ describe('getTeamMatchMapImages', () => {
             {
               publishedfileid: '3070284539',
               result: 1,
-              preview_url: 'https://img/1'
+              title: 'Basalt',
+              preview_url: 'https://img/1',
+              vote_data: { score: 1, votes_up: 10, votes_down: 0 }
             }
           ]
         }
       })
     )
 
-    expect(await getTeamMatchMapImages(TEST_TEAM_ID)).toEqual({
-      images: { 3070284539: 'https://img/1' }
+    expect(await getTeamMatchMaps(TEST_TEAM_ID)).toEqual({
+      maps: {
+        3070284539: { title: 'Basalt', imageUrl: 'https://img/1', rating: 5 }
+      }
     })
     expect(mockFindWorkshopIds).toHaveBeenCalledWith(TEST_TEAM_ID)
   })
@@ -114,13 +121,20 @@ describe('getTeamMatchMapImages', () => {
   it('skips Steam when no match has a workshop map', async () => {
     mockFindWorkshopIds.mockImplementation(async () => [])
 
-    expect(await getTeamMatchMapImages(TEST_TEAM_ID)).toEqual({ images: {} })
+    expect(await getTeamMatchMaps(TEST_TEAM_ID)).toEqual({ maps: {} })
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('returns no images when Steam fails', async () => {
+  it('returns no maps when Steam fails', async () => {
     fetchSpy.mockResolvedValueOnce(new Response(null, { status: 500 }))
 
-    expect(await getTeamMatchMapImages(TEST_TEAM_ID)).toEqual({ images: {} })
+    expect(await getTeamMatchMaps(TEST_TEAM_ID)).toEqual({ maps: {} })
+  })
+
+  it('returns no maps when Steam is not configured', async () => {
+    env.STEAM_WEB_API_KEY = undefined
+
+    expect(await getTeamMatchMaps(TEST_TEAM_ID)).toEqual({ maps: {} })
+    expect(fetchSpy).not.toHaveBeenCalled()
   })
 })

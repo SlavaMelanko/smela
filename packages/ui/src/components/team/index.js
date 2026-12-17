@@ -1,4 +1,5 @@
 export { getTeamTabs, TeamTab } from './tabs'
 export { TeamGeneralSection } from './TeamGeneralSection'
+export { TeamMapsSection } from './TeamMapsSection'
 export { TeamMatchesSection } from './TeamMatchesSection'
 export { TeamMembersSection } from './TeamMembersSection'
