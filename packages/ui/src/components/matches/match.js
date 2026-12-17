@@ -54,7 +54,7 @@ export const durationMinutes = (startedAt, endedAt) => {
 }
 
 export const MatchCardView = {
+  Minimal: 'minimal',
   Personal: 'personal',
-  Team: 'team',
-  Minimal: 'minimal'
+  Team: 'team'
 }

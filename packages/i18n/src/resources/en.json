@@ -236,7 +236,13 @@
       "loss": "Loss",
       "win": "Win"
     },
-    "toggle": "Toggle match details"
+    "toggle": "Toggle match details",
+    "view": {
+      "label": "View",
+      "minimal": "Minimal",
+      "personal": "Personal",
+      "team": "Team"
+    }
   },
   "membership": "Membership",
   "moreActions": "More actions",

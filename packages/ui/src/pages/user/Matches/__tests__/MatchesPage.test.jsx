@@ -43,6 +43,7 @@ const renderPage = () => {
 describe('MatchesPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    window.localStorage.clear()
   })
 
   beforeEach(() => {
@@ -58,6 +59,30 @@ describe('MatchesPage', () => {
     expect(screen.getAllByText(en.match.kda)).toHaveLength(
       matchesFeed.matches.length
     )
+  })
+
+  it('switches the card view and remembers it', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMatches.mockResolvedValue({ matches: [matchesFeed.matches[0]] })
+    const { unmount } = renderPage()
+
+    await screen.findByText(en.match.kda)
+    await user.click(screen.getByRole('button', { name: en.match.view.label }))
+    await user.click(
+      await screen.findByRole('menuitemradio', {
+        name: en.match.view.minimal
+      })
+    )
+
+    expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
+
+    unmount()
+    renderPage()
+
+    await screen.findByText('de_dust2')
+
+    expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
   })
 
   it('asks to connect Steam and shows a dash for personal stats without an account', async () => {
