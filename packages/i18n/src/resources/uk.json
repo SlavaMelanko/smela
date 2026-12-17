@@ -210,6 +210,17 @@
   },
   "map": {
     "empty": "Ще немає мап",
+    "matches_few": "{{count}} матчі",
+    "matches_many": "{{count}} матчів",
+    "matches_one": "{{count}} матч",
+    "matches_other": "{{count}} матчу",
+    "morePlays": "ще {{count}}",
+    "period": {
+      "all": "За весь час",
+      "month": "Останні 30 днів",
+      "quarter": "Останні 90 днів",
+      "year": "Останній рік"
+    },
     "rating": "Оцінка {{count}} з 5",
     "sort": {
       "label": "Сортування",

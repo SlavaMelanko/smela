@@ -56,6 +56,16 @@ describe('TeamMapsSection', () => {
     ])
   })
 
+  it('shows how many times the team played each map', async () => {
+    teamApi.getMaps.mockResolvedValue(mapsResponse)
+    renderSection()
+
+    // Basalt is the only map played 5 times
+    expect(
+      await screen.findByText(en.map.matches_other.replace('{{count}}', 5))
+    ).toBeInTheDocument()
+  })
+
   it('keeps id-based names when workshop details fail', async () => {
     teamApi.getMaps.mockResolvedValue(mapsResponse)
     teamApi.getWorkshopMaps.mockRejectedValue(new Error('Steam down'))
