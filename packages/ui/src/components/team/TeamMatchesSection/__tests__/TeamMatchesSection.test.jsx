@@ -15,7 +15,7 @@ vi.mock('@ui/services/backend', () => ({
   teamApi: {
     getMatches: vi.fn(),
     getMatchAvatars: vi.fn(),
-    getMatchMaps: vi.fn()
+    getWorkshopMaps: vi.fn()
   }
 }))
 
@@ -34,7 +34,7 @@ const renderSection = props => {
 describe('TeamMatchesSection', () => {
   beforeEach(() => {
     teamApi.getMatchAvatars.mockResolvedValue({ avatars: {} })
-    teamApi.getMatchMaps.mockResolvedValue({ maps: {} })
+    teamApi.getWorkshopMaps.mockResolvedValue({ maps: {} })
   })
 
   it('loads the feed of the given team with personal stats', async () => {

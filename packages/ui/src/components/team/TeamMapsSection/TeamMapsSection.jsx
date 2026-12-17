@@ -1,14 +1,15 @@
 import { Maps, MapsSkeleton, toMaps } from '@ui/components/maps'
 import { ErrorState } from '@ui/components/states'
-import { useTeamMatches, useTeamMatchMaps } from '@ui/hooks/useTeam'
+import { useTeamMaps, useTeamWorkshopMaps } from '@ui/hooks/useTeam'
 
-// Maps come from the team match feed, so no extra request is needed
+// Workshop titles, covers, and ratings come from a separate Steam request,
+// so the list renders without them
 export const TeamMapsSection = ({ teamId, queryOptions }) => {
-  const { data, isPending, isError, error, refetch } = useTeamMatches(
+  const { data, isPending, isError, error, refetch } = useTeamMaps(
     teamId,
     queryOptions
   )
-  const { data: workshopMaps } = useTeamMatchMaps(teamId, {
+  const { data: workshopMaps } = useTeamWorkshopMaps(teamId, {
     enabled: !!teamId && !!data
   })
 

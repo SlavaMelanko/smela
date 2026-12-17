@@ -16,7 +16,8 @@ export const teamKeys = {
   team: id => [...teamKeys.teams(), id],
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
-  matchMaps: teamId => [...teamKeys.matches(teamId), 'maps'],
+  maps: teamId => [...teamKeys.team(teamId), 'maps'],
+  workshopMaps: teamId => [...teamKeys.maps(teamId), 'steam'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -211,12 +212,22 @@ export const useTeamMatchAvatars = (teamId, options = {}) => {
   })
 }
 
+export const useTeamMaps = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.maps(teamId),
+    queryFn: () => teamApi.getMaps(teamId),
+    enabled: !!teamId,
+    ...teamQueryOptions,
+    ...options
+  })
+}
+
 // Best effort like avatars: maps show letters and an id-based name until
 // workshop details arrive, and official maps always do
-export const useTeamMatchMaps = (teamId, options = {}) => {
+export const useTeamWorkshopMaps = (teamId, options = {}) => {
   return useQuery({
-    queryKey: teamKeys.matchMaps(teamId),
-    queryFn: () => teamApi.getMatchMaps(teamId),
+    queryKey: teamKeys.workshopMaps(teamId),
+    queryFn: () => teamApi.getWorkshopMaps(teamId),
     select: data => data.maps,
     enabled: !!teamId,
     staleTime: 24 * 60 * 60 * 1000, // workshop details rarely change
