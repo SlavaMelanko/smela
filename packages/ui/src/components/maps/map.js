@@ -1,5 +1,6 @@
 export const MapSort = {
-  Recent: 'recent'
+  Recent: 'recent',
+  TopRated: 'topRated'
 }
 
 export const MapPeriod = {
@@ -20,3 +21,10 @@ const periodDays = {
 // Returns null for all time
 export const periodStart = (period, now = Date.now()) =>
   periodDays[period] ? new Date(now - periodDays[period] * DAY_MS) : null
+
+// Maps come newest first, so the most recent order is the given one. Top rated
+// puts unrated maps last and keeps the recent order between equal ratings
+export const sortMaps = (maps, sort) =>
+  sort === MapSort.TopRated
+    ? maps.toSorted((a, b) => (b.rating ?? -1) - (a.rating ?? -1))
+    : maps

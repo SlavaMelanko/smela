@@ -22,7 +22,7 @@ export const MapSortDropdown = ({ className, value, onChange }) => {
         render={<Button variant='outline' />}
       >
         <ArrowDownWideNarrow className='size-4' />
-        <span className='hidden sm:inline'>{t('map.sort.label')}</span>
+        <span className='hidden sm:inline'>{t(`map.sort.${value}`)}</span>
         <ChevronIcon className='hidden group-aria-expanded/button:rotate-180 sm:block' />
       </DropdownMenuTrigger>
 

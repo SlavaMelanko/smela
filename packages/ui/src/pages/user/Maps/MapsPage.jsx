@@ -25,6 +25,7 @@ export const MapsPage = () => {
         teamId={team?.id}
         queryOptions={userTeamQueryOptions}
         period={period}
+        sort={sort}
       />
     </PageContent>
   )
