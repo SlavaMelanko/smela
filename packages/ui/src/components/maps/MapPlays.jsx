@@ -1,5 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
+import { cn } from '@ui/lib/utils'
 
 const MAX_SHOWN_PLAYS = 3
 
@@ -17,7 +18,9 @@ export const MapPlays = ({ playedAt, className }) => {
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className={className} />}>
+      <TooltipTrigger
+        render={<span className={cn('cursor-default', className)} />}
+      >
         {label}
       </TooltipTrigger>
       <TooltipContent>

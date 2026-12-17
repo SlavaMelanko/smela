@@ -221,8 +221,8 @@
     },
     "rating": "Rated {{count}} out of 5",
     "sort": {
-      "label": "Sort",
-      "recent": "Most recent"
+      "recent": "Most recent",
+      "topRated": "Top rated"
     }
   },
   "match": {
