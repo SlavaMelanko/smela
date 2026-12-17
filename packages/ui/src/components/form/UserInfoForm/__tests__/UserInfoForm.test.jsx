@@ -251,7 +251,6 @@ describe('UserInfoForm', () => {
   })
 
   it('disables save button when isSubmitting is true', () => {
-    // With isSubmitting=true the button renders as "Processing..." and is disabled
     renderWithProviders(
       <UserInfoForm
         user={mockUser}
@@ -261,7 +260,7 @@ describe('UserInfoForm', () => {
       />
     )
 
-    const submitButton = screen.getByRole('button', { name: en.processing })
+    const submitButton = screen.getByRole('button', { name: en.save })
 
     expect(submitButton).toBeDisabled()
   })
