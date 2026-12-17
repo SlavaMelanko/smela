@@ -1,13 +1,12 @@
 import {
   MatchCard,
+  MatchCardView,
   Matches,
   MatchesSkeleton,
-  MatchTeamStats,
   toMatch,
   toMatches
 } from '.'
 import {
-  draw,
   lossOnWorkshopMap,
   matchesFeed,
   OWNER_STEAM_ID as OWNER,
@@ -26,40 +25,51 @@ export default {
   parameters: { layout: 'padded' }
 }
 
-export const Feed = {
-  render: () => <Matches matches={toMatches(matchesFeed, OWNER)} />
-}
-
-export const Loading = {
-  render: () => <MatchesSkeleton />
-}
-
-export const LoadingWithoutPersonalStats = {
-  render: () => <MatchesSkeleton withPersonalStats={false} />
+const viewControl = {
+  args: { view: MatchCardView.Personal },
+  argTypes: {
+    view: { control: 'inline-radio', options: Object.values(MatchCardView) }
+  }
 }
 
 export const Empty = {
   render: () => <Matches matches={[]} />
 }
 
-export const Collapsed = {
-  render: () => <MatchCard match={toMatch(winWithBots, OWNER)} />
+export const Loading = {
+  ...viewControl,
+  render: ({ view }) => <MatchesSkeleton view={view} />
 }
 
-export const WithoutPersonalStats = {
-  render: () => <MatchCard match={toMatch(winWithBots, null)} />
-}
-
-export const Expanded = {
+export const Minimal = {
   render: () => (
-    <MatchCard match={toMatch(lossOnWorkshopMap, OWNER)} defaultOpen />
+    <MatchCard
+      match={toMatch(winWithBots, null)}
+      view={MatchCardView.Minimal}
+    />
   )
 }
 
-export const Draw = {
-  render: () => <MatchCard match={toMatch(draw, OWNER)} defaultOpen />
+export const Personal = {
+  render: () => <MatchCard match={toMatch(winWithBots, OWNER)} />
 }
 
-export const TeamStats = {
-  render: () => <MatchTeamStats match={toMatch(winWithBots, OWNER)} />
+export const PersonalWithoutViewer = {
+  render: () => <MatchCard match={toMatch(winWithBots, null)} />
+}
+
+export const Team = {
+  render: () => (
+    <MatchCard
+      match={toMatch(lossOnWorkshopMap, OWNER)}
+      view={MatchCardView.Team}
+    />
+  )
+}
+
+export const Feed = {
+  ...viewControl,
+  render: ({ view }) => (
+    <Matches matches={toMatches(matchesFeed, OWNER)} view={view} />
+  )
 }

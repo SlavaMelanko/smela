@@ -2,6 +2,7 @@ import { resources } from '@smela/i18n/resources'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MatchCardView } from '@ui/components/matches'
 import { matchesFeed } from '@ui/components/matches/matches.mock'
 import { teamApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
@@ -47,9 +48,9 @@ describe('TeamMatchesSection', () => {
     )
   })
 
-  it('hides personal stats when they are turned off', async () => {
+  it('hides personal stats in the minimal view', async () => {
     teamApi.getMatches.mockResolvedValue(matchesFeed)
-    renderSection({ withPersonalStats: false })
+    renderSection({ view: MatchCardView.Minimal })
 
     expect(await screen.findByText('de_dust2')).toBeInTheDocument()
     expect(screen.queryByText(en.match.kda)).not.toBeInTheDocument()
