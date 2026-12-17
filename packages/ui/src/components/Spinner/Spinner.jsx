@@ -11,7 +11,7 @@ const sizeMap = {
 export const Spinner = ({ text, size = 'md', className, ...props }) => (
   <div
     className={cn(
-      'absolute inset-0 flex items-center justify-center',
+      'animate-delayed-fade-in absolute inset-0 flex items-center justify-center',
       className
     )}
   >
