@@ -7,15 +7,21 @@ const MAX_STARS = 5
 
 const FILLED = 'fill-amber-400 text-amber-400'
 
+const toStarKind = (rating, position) => {
+  if (rating >= position) {
+    return 'full'
+  }
+
+  return rating >= position - 0.5 ? 'half' : 'empty'
+}
+
 // Before: 3.5
-// After: ['full', 'full', 'full', 'half', 'empty']
+// After: [{ position: 1, kind: 'full' }, …, { position: 4, kind: 'half' }, { position: 5, kind: 'empty' }]
 const toStars = rating =>
   Array.from({ length: MAX_STARS }, (_, index) => {
-    if (rating >= index + 1) {
-      return 'full'
-    }
+    const position = index + 1
 
-    return rating >= index + 0.5 ? 'half' : 'empty'
+    return { position, kind: toStarKind(rating, position) }
   })
 
 // The half star is drawn over an empty one, so its outline stays whole
@@ -42,17 +48,12 @@ export const MapRating = ({ rating, className }) => {
   return (
     <Tooltip>
       <TooltipTrigger
-        render={
-          <div
-            role='img'
-            aria-label={label}
-            className={cn('flex gap-0.5', className)}
-          />
-        }
+        render={<div className={cn('flex gap-0.5', className)} />}
       >
-        {toStars(rating).map((kind, index) => (
-          <RatingStar key={index} kind={kind} />
+        {toStars(rating).map(({ position, kind }) => (
+          <RatingStar key={position} kind={kind} />
         ))}
+        <span className='sr-only'>{label}</span>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

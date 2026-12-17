@@ -37,10 +37,11 @@ describe('MapRating', () => {
 
     renderWithProviders(<MapRating rating={3.5} />)
 
-    const stars = screen.getByRole('img', { name: ratingLabel(3.5) })
+    const srLabel = screen.getByText(ratingLabel(3.5))
 
-    await user.hover(stars)
+    await user.hover(srLabel.parentElement)
 
-    expect(await screen.findByText(ratingLabel(3.5))).toBeInTheDocument()
+    // Hover adds the tooltip copy next to the screen reader text
+    expect(await screen.findAllByText(ratingLabel(3.5))).toHaveLength(2)
   })
 })
