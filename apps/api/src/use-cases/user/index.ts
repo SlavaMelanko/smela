@@ -3,7 +3,7 @@ export { cancelMemberInvite, inviteMember, resendMemberInvite } from './invites'
 export {
   getStandardTeamMatches,
   getTeamMatchAvatars,
-  getTeamMatchMapImages
+  getTeamMatchMaps
 } from './matches'
 
 export { changePassword, getUser, updateUser } from './me'

@@ -8,7 +8,7 @@ import { Permission } from '@/types'
 import {
   getStandardTeamMatches,
   getTeamMatchAvatars,
-  getTeamMatchMapImages
+  getTeamMatchMaps
 } from '@/use-cases/user'
 
 import { teamIdParamsSchema } from './schema'
@@ -44,13 +44,13 @@ teamsMatchesRoute.get(
 
 // Follow-up to the feed: calls Steam, so it can fail without breaking the matches
 teamsMatchesRoute.get(
-  '/map-images',
+  '/maps',
   validateParams(teamIdParamsSchema),
   requireTeamAccess(Permission.ViewTeams),
   async c => {
     const { teamId } = c.req.valid('param')
 
-    const result = await getTeamMatchMapImages(teamId)
+    const result = await getTeamMatchMaps(teamId)
 
     return c.json(result, HttpStatus.OK)
   }

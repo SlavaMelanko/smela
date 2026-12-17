@@ -2,6 +2,7 @@ import {
   Cog,
   Home,
   LayoutDashboard,
+  MapIcon,
   Play,
   ShieldCheck,
   User,
@@ -18,6 +19,12 @@ export const getUserMenuItems = () => [
     title: 'sidebar.matches',
     url: '/matches',
     icon: Play,
+    teamPermission: 'view:teams'
+  },
+  {
+    title: 'sidebar.maps',
+    url: '/maps',
+    icon: MapIcon,
     teamPermission: 'view:teams'
   }
 ]

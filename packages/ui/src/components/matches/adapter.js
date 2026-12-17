@@ -1,4 +1,4 @@
-import { Side } from './match'
+import { Side, toMapName } from './match'
 
 // Same values as match_players.side
 const sideByNumber = { 2: Side.T, 3: Side.CT }
@@ -37,23 +37,28 @@ const toTeam = (side, score, players) => ({
   players: players.filter(player => player.side === side).toSorted(byDamageDesc)
 })
 
-// The display name comes later, so the map id is shown for now
-const toMap = ({ mapName, workshopId }, mapImages) => ({
-  id: mapName,
-  name: null,
-  url: workshopId ? `${STEAM_WORKSHOP_URL}${workshopId}` : null,
-  imageUrl: (workshopId && mapImages[workshopId]) ?? null
-})
+// Official maps are not on the workshop, so their name comes from the map id
+export const toMap = ({ mapName, workshopId }, workshopMaps) => {
+  const workshopMap = workshopId ? workshopMaps[workshopId] : null
+
+  return {
+    id: mapName,
+    name: toMapName(workshopMap?.title || mapName),
+    url: workshopId ? `${STEAM_WORKSHOP_URL}${workshopId}` : null,
+    imageUrl: workshopMap?.imageUrl ?? null,
+    rating: workshopMap?.rating ?? null
+  }
+}
 
 // Before: { ctScore: 3, players: [{ steamId: '7656…', side: 3, damage: 1348, headshotKills: 5, kills: 15 }] }
 // After: { score: { ct: 3 }, teams: [{ side: 'ct', score: 3, players: [{ steamId, side: 'ct', damage: 1348, headshotPercent: 33 }] }] }
 // The viewer is the user's connected Steam id. Without it, nobody is the owner.
-// Avatars (by Steam id) and map images (by workshop id) come from separate
+// Avatars (by Steam id) and workshop maps (by workshop id) come from separate
 // requests, so they may be missing
 export const toMatch = (
   raw,
   viewerSteamId,
-  { avatars = {}, mapImages = {} } = {}
+  { avatars = {}, workshopMaps = {} } = {}
 ) => {
   const players = raw.players.map(player =>
     toPlayer(player, viewerSteamId, avatars)
@@ -61,7 +66,7 @@ export const toMatch = (
 
   return {
     id: raw.id,
-    map: toMap(raw, mapImages),
+    map: toMap(raw, workshopMaps),
     score: { ct: raw.ctScore, t: raw.tScore },
     startedAt: raw.startedAt,
     endedAt: raw.endedAt,

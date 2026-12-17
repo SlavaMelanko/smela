@@ -38,6 +38,20 @@ export const getResult = match => {
 export const formatKda = ({ kills, deaths, assists }) =>
   `${kills}/${deaths}/${assists}`
 
+// Workshop titles are free text, so only file-like names are reformatted
+// 'de_dust2' -> 'Dust2', 'de_concrete_d' -> 'Concrete D', 'Nuke Sunset' -> 'Nuke Sunset'
+export const toMapName = text => {
+  if (!/^[a-z0-9_]+$/.test(text)) {
+    return text
+  }
+
+  return text
+    .replace(/^[a-z]{2,4}_/, '')
+    .split('_')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
 // 'Dust II' -> 'DUS', 'de_dust2' -> 'DUS'
 export const mapAbbr = ({ id, name }) =>
   (name || id.replace(/^[a-z]+_/, ''))

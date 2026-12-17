@@ -196,6 +196,9 @@
     "label": "Last name"
   },
   "lastUsed": "Last used",
+  "link": {
+    "newTab": "(opens in a new tab)"
+  },
   "loading": "Loading...",
   "login": {
     "noun": "Login",
@@ -204,6 +207,14 @@
   "logout": {
     "noun": "Logout",
     "verb": "Log out"
+  },
+  "map": {
+    "empty": "No maps yet",
+    "rating": "Rated {{count}} out of 5",
+    "sort": {
+      "label": "Sort",
+      "recent": "Most recent"
+    }
   },
   "match": {
     "assists": {
@@ -399,6 +410,7 @@
     "dashboard": "Dashboard",
     "expand": "Expand sidebar",
     "home": "Home",
+    "maps": "Maps",
     "matches": "Matches",
     "system": "System",
     "teams": "Teams",

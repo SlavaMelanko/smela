@@ -15,9 +15,10 @@ describe('toMatch', () => {
       id: lossOnWorkshopMap.id,
       map: {
         id: 'gachi_arena',
-        name: null,
+        name: 'Gachi Arena',
         url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=3070284539',
-        imageUrl: null
+        imageUrl: null,
+        rating: null
       },
       score: { ct: 13, t: 9 },
       startedAt: lossOnWorkshopMap.startedAt,
@@ -29,16 +30,26 @@ describe('toMatch', () => {
     expect(toMatch(winWithBots, OWNER_STEAM_ID).map.url).toBeNull()
   })
 
-  it('takes the map image by workshop id', () => {
-    const mapImages = { 3070284539: 'https://images.steamusercontent.com/1/' }
+  it('takes the title, image, and rating by workshop id', () => {
+    const workshopMaps = {
+      3070284539: {
+        title: 'Gachi Arena',
+        imageUrl: 'https://images.steamusercontent.com/1/',
+        rating: 4
+      }
+    }
 
     expect(
-      toMatch(lossOnWorkshopMap, OWNER_STEAM_ID, { mapImages }).map.imageUrl
-    ).toBe('https://images.steamusercontent.com/1/')
+      toMatch(lossOnWorkshopMap, OWNER_STEAM_ID, { workshopMaps }).map
+    ).toMatchObject({
+      name: 'Gachi Arena',
+      imageUrl: 'https://images.steamusercontent.com/1/',
+      rating: 4
+    })
 
     expect(
-      toMatch(winWithBots, OWNER_STEAM_ID, { mapImages }).map.imageUrl
-    ).toBeNull()
+      toMatch(winWithBots, OWNER_STEAM_ID, { workshopMaps }).map
+    ).toMatchObject({ name: 'Dust2', imageUrl: null, rating: null })
   })
 
   it('puts CT first and maps side numbers to sides', () => {

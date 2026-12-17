@@ -6,7 +6,8 @@ import {
   getResult,
   getScore,
   mapAbbr,
-  MatchResult
+  MatchResult,
+  toMapName
 } from '../match'
 import {
   draw,
@@ -84,5 +85,17 @@ describe('durationMinutes', () => {
 
   it('returns null when the match has not ended', () => {
     expect(durationMinutes('2026-12-04T14:56:00Z', null)).toBeNull()
+  })
+})
+
+describe('toMapName', () => {
+  it.each([
+    ['de_dust2', 'Dust2'],
+    ['de_concrete_d', 'Concrete D'],
+    ['mirror_de_inferno', 'Mirror De Inferno'],
+    ['nukesunset', 'Nukesunset'],
+    ['Nuke Sunset', 'Nuke Sunset']
+  ])('names %s as %s', (text, expected) => {
+    expect(toMapName(text)).toBe(expected)
   })
 })
