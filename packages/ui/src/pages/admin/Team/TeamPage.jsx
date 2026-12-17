@@ -15,6 +15,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useLocation, useNavigate, useParams } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTeam } from '@ui/hooks/useTeam'
 
 export const TeamPage = () => {
@@ -41,11 +42,14 @@ export const TeamPage = () => {
     initialDataUpdatedAt: 0
   })
 
+  const isInitialLoad = isPending && !team
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !team) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

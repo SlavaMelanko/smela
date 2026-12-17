@@ -1,4 +1,5 @@
 import { Button } from '@ui/components/ui'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useState } from 'react'
 
 import { Spinner } from '.'
@@ -25,8 +26,10 @@ export const Default = {
   render: ({ size, text }) => <Spinner size={size} text={text || size} />
 }
 
-const DelayedDemo = ({ loadTime }) => {
+const DelayedDemo = ({ loadTime, withMinDuration = false }) => {
   const [isLoading, setIsLoading] = useState(false)
+  const showSpinner = useSpinDelay(isLoading)
+  const isSpinnerMounted = isLoading || (withMinDuration && showSpinner)
 
   const load = () => {
     setIsLoading(true)
@@ -39,7 +42,7 @@ const DelayedDemo = ({ loadTime }) => {
         Load ({loadTime}ms)
       </Button>
       <div className='relative h-40 w-full max-w-md rounded-md border'>
-        {isLoading ? (
+        {isSpinnerMounted ? (
           <Spinner text='Loading' />
         ) : (
           <p className='p-4 text-sm'>Content</p>
@@ -58,4 +61,12 @@ export const Delayed = {
   },
   args: { loadTime: 300 },
   render: ({ loadTime }) => <DelayedDemo loadTime={loadTime} />
+}
+
+// Same as Delayed, plus useSpinDelay keeps a shown spinner for at least 200ms.
+// Try 600ms: the spinner stays until about 700ms instead of blinking
+export const MinDuration = {
+  argTypes: Delayed.argTypes,
+  args: { loadTime: 600 },
+  render: ({ loadTime }) => <DelayedDemo loadTime={loadTime} withMinDuration />
 }

@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsLine } from '@ui/components/ui'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useSteamToast } from '@ui/hooks/useSteamToast'
 
 import { AppearanceTab } from './AppearanceTab'
@@ -28,11 +29,14 @@ export const AccountPage = () => {
     Tab.PROFILE
   )
 
+  const isInitialLoad = isPending && !me
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} />
   }
 
-  if (isPending && !me) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

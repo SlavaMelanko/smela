@@ -9,6 +9,7 @@ import {
 import { createOpenItem } from '@ui/components/table/contextMenuItems'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useEmailSenderProfiles } from '@ui/hooks/useSystem'
 import { Mail } from 'lucide-react'
 
@@ -43,11 +44,14 @@ export const EmailSenderProfiles = () => {
     data: senderProfiles
   })
 
+  const isInitialLoad = isPending && !senderProfiles.length
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !senderProfiles.length) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

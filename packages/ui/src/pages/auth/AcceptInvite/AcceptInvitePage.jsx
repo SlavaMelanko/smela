@@ -2,6 +2,7 @@ import { Spinner } from '@ui/components/Spinner'
 import { useAcceptInvite, useCheckInvite } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useToast } from '@ui/hooks/useToast'
 import { useUrlParams } from '@ui/hooks/useUrlParams'
 import env from '@ui/lib/env'
@@ -50,11 +51,14 @@ export const AcceptInvitePage = () => {
     )
   }
 
+  const isInitialLoad = isChecking && !data
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (!token || isError) {
     return null
   }
 
-  if (isChecking && !data) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner text={t('invite.accept.validating')} />
   }
 

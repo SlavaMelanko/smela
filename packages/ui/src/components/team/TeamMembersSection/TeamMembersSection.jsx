@@ -15,6 +15,7 @@ import {
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useRemoveTeamMember } from '@ui/hooks/useRemoveTeamMember'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTeamMembers } from '@ui/hooks/useTeam'
 
 import { getColumns } from './columns'
@@ -83,11 +84,14 @@ export const TeamMembersSection = ({
     data: members ?? []
   })
 
+  const isInitialLoad = isPending && !members
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !members) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

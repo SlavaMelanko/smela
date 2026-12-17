@@ -6,6 +6,7 @@ import {
   TooltipTrigger
 } from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { Info } from 'lucide-react'
 import { useController } from 'react-hook-form'
 
@@ -126,12 +127,19 @@ export const PermissionsMatrix = ({
   isLoading,
   readOnly = false
 }) => {
-  if (isLoading && !permissions) {
+  const isInitialLoad = isLoading && !permissions
+  const showSpinner = useSpinDelay(isInitialLoad)
+
+  if (showSpinner) {
     return (
       <div className='flex justify-center'>
         <Spinner />
       </div>
     )
+  }
+
+  if (isInitialLoad) {
+    return null
   }
 
   const resources = permissions ? Object.keys(permissions) : []
