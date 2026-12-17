@@ -1,13 +1,8 @@
-import {
-  findStandardTeamMatches,
-  findTeamMatchSteamIds,
-  findTeamMatchWorkshopIds
-} from './queries'
+import { findStandardTeamMatches, findTeamMatchSteamIds } from './queries'
 
 export * from './types'
 
 export const matchRepo = {
   findStandardTeamMatches,
-  findTeamMatchSteamIds,
-  findTeamMatchWorkshopIds
+  findTeamMatchSteamIds
 }

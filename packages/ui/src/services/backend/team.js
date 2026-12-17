@@ -6,8 +6,8 @@ import {
   buildPath,
   TEAM_ACCEPT_INVITE_PATH,
   TEAM_DECLINE_INVITE_PATH,
+  TEAM_MAPS_PATH,
   TEAM_MATCH_AVATARS_PATH,
-  TEAM_MATCH_MAPS_PATH,
   TEAM_MATCHES_PATH,
   TEAM_MEMBER_CANCEL_INVITE_PATH,
   TEAM_MEMBER_PATH,
@@ -18,6 +18,7 @@ import {
   TEAM_MEMBERS_PATH,
   TEAM_PATH,
   TEAM_SWITCH_PATH,
+  TEAM_WORKSHOP_MAPS_PATH,
   TEAMS_PATH
 } from './paths'
 
@@ -78,8 +79,14 @@ export const teamApi = {
     return apiClient.get(path)
   },
 
-  getMatchMaps(teamId) {
-    const path = buildPath(TEAM_MATCH_MAPS_PATH, { teamId })
+  getMaps(teamId) {
+    const path = buildPath(TEAM_MAPS_PATH, { teamId })
+
+    return apiClient.get(path)
+  },
+
+  getWorkshopMaps(teamId) {
+    const path = buildPath(TEAM_WORKSHOP_MAPS_PATH, { teamId })
 
     return apiClient.get(path)
   },

@@ -2,7 +2,10 @@ import { resources } from '@smela/i18n/resources'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { mapsFeed, workshopMapsResponse } from '@ui/components/maps/maps.mock'
+import {
+  mapsResponse,
+  workshopMapsResponse
+} from '@ui/components/maps/maps.mock'
 import { teamApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
 
@@ -12,8 +15,8 @@ const en = resources.en.translation
 
 vi.mock('@ui/services/backend', () => ({
   teamApi: {
-    getMatches: vi.fn(),
-    getMatchMaps: vi.fn()
+    getMaps: vi.fn(),
+    getWorkshopMaps: vi.fn()
   }
 }))
 
@@ -31,16 +34,16 @@ const renderSection = () => {
 
 describe('TeamMapsSection', () => {
   beforeEach(() => {
-    teamApi.getMatchMaps.mockResolvedValue(workshopMapsResponse)
+    teamApi.getWorkshopMaps.mockResolvedValue(workshopMapsResponse)
   })
 
   it('shows one card per map, newest first, with workshop titles', async () => {
-    teamApi.getMatches.mockResolvedValue(mapsFeed)
+    teamApi.getMaps.mockResolvedValue(mapsResponse)
     renderSection()
 
-    // Workshop titles arrive after the feed, which shows id-based names first
+    // Workshop titles arrive after the maps, which show id-based names first
     expect(await screen.findByText('Inferno (Mirror)')).toBeInTheDocument()
-    expect(teamApi.getMatches).toHaveBeenCalledWith('team-1')
+    expect(teamApi.getMaps).toHaveBeenCalledWith('team-1')
     expect(
       screen.getAllByRole('listitem').map(item => item.textContent)
     ).toEqual([
@@ -54,16 +57,17 @@ describe('TeamMapsSection', () => {
   })
 
   it('keeps id-based names when workshop details fail', async () => {
-    teamApi.getMatches.mockResolvedValue(mapsFeed)
-    teamApi.getMatchMaps.mockRejectedValue(new Error('Steam down'))
+    teamApi.getMaps.mockResolvedValue(mapsResponse)
+    teamApi.getWorkshopMaps.mockRejectedValue(new Error('Steam down'))
     renderSection()
 
     expect(await screen.findByText('Thera')).toBeInTheDocument()
     expect(screen.getByText('Mirror De Inferno')).toBeInTheDocument()
+    expect(screen.getByText('Nukesunset')).toBeInTheDocument()
   })
 
-  it('shows skeletons while the feed loads', async () => {
-    teamApi.getMatches.mockReturnValue(new Promise(() => {}))
+  it('shows skeletons while the maps load', async () => {
+    teamApi.getMaps.mockReturnValue(new Promise(() => {}))
     renderSection()
 
     expect(
@@ -71,21 +75,21 @@ describe('TeamMapsSection', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the empty state when the team has no matches', async () => {
-    teamApi.getMatches.mockResolvedValue({ matches: [] })
+  it('shows the empty state when the team has no maps', async () => {
+    teamApi.getMaps.mockResolvedValue({ maps: [] })
     renderSection()
 
     expect(await screen.findByText(en.map.empty)).toBeInTheDocument()
   })
 
-  it('shows an error and retries the feed', async () => {
+  it('shows an error and retries the maps', async () => {
     const user = userEvent.setup()
 
-    teamApi.getMatches.mockRejectedValueOnce(new Error('boom'))
+    teamApi.getMaps.mockRejectedValueOnce(new Error('boom'))
     renderSection()
 
     await user.click(await screen.findByRole('button', { name: en.tryAgain }))
 
-    expect(teamApi.getMatches).toHaveBeenCalledTimes(2)
+    expect(teamApi.getMaps).toHaveBeenCalledTimes(2)
   })
 })

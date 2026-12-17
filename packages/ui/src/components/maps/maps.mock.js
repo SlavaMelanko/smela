@@ -1,20 +1,48 @@
 import { toMaps } from './adapter'
 
-// Map fields of the team match feed, newest first. Official maps have no workshop id
-export const mapsFeed = {
-  matches: [
-    { mapName: 'de_basalt', workshopId: 3329258290 },
-    { mapName: 'de_thera', workshopId: 3121217565 },
-    { mapName: 'de_dust2', workshopId: null },
-    { mapName: 'mirror_de_inferno', workshopId: 3110463075 },
-    { mapName: 'de_concrete_d', workshopId: 3851105299 },
-    { mapName: 'nukesunset', workshopId: 3850735651 },
-    { mapName: 'de_basalt', workshopId: 3329258290 }
+// Response of GET /user/teams/:id/maps, newest first. Official maps have no
+// workshop id
+const play = (matchId, playedAt) => ({ matchId, playedAt })
+
+export const mapsResponse = {
+  maps: [
+    {
+      name: 'de_basalt',
+      workshopId: '3329258290',
+      plays: [
+        play('m7', '2026-12-12T14:12:00Z'),
+        play('m1', '2026-12-01T18:30:00Z')
+      ]
+    },
+    {
+      name: 'de_thera',
+      workshopId: '3121217565',
+      plays: [play('m6', '2026-12-12T13:44:00Z')]
+    },
+    {
+      name: 'de_dust2',
+      workshopId: null,
+      plays: [play('m5', '2026-12-11T20:05:00Z')]
+    },
+    {
+      name: 'mirror_de_inferno',
+      workshopId: '3110463075',
+      plays: [play('m4', '2026-12-10T19:15:00Z')]
+    },
+    {
+      name: 'de_concrete_d',
+      workshopId: '3851105299',
+      plays: [play('m3', '2026-12-09T21:40:00Z')]
+    },
+    {
+      name: 'nukesunset',
+      workshopId: '3850735651',
+      plays: [play('m2', '2026-12-08T20:10:00Z')]
+    }
   ]
 }
 
-// Response of GET /user/teams/:id/matches/maps, taken from Steam for the
-// workshop ids above
+// Response of GET /user/teams/:id/maps/steam for the workshop ids above
 export const workshopMapsResponse = {
   maps: {
     3110463075: {
@@ -50,7 +78,7 @@ export const workshopMapsResponse = {
   }
 }
 
-export const mapsList = toMaps(mapsFeed, {
+export const mapsList = toMaps(mapsResponse, {
   workshopMaps: workshopMapsResponse.maps
 })
 

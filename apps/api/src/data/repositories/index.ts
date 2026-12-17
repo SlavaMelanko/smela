@@ -1,4 +1,5 @@
 export * from './auth'
+export * from './map'
 export * from './match'
 export * from './pagination'
 export * from './rbac'

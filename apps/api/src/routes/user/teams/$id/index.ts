@@ -12,6 +12,7 @@ import {
   updateTeam
 } from '@/use-cases/user'
 
+import { teamsMapsRoute } from './maps'
 import { teamsMatchesRoute } from './matches'
 import { teamsMembersRoute } from './members'
 import { teamIdParamsSchema, updateTeamBodySchema } from './schema'
@@ -84,3 +85,4 @@ teamByIdRoute.post(
 
 teamByIdRoute.route('/members', teamsMembersRoute)
 teamByIdRoute.route('/matches', teamsMatchesRoute)
+teamByIdRoute.route('/maps', teamsMapsRoute)

@@ -1,10 +1,8 @@
 export { cancelMemberInvite, inviteMember, resendMemberInvite } from './invites'
 
-export {
-  getStandardTeamMatches,
-  getTeamMatchAvatars,
-  getTeamMatchMaps
-} from './matches'
+export { getTeamMaps, getTeamWorkshopMaps } from './maps'
+
+export { getStandardTeamMatches, getTeamMatchAvatars } from './matches'
 
 export { changePassword, getUser, updateUser } from './me'
 

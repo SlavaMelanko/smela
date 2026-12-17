@@ -1,12 +1,6 @@
-import type { WorkshopMap } from '@/services/steam'
-
 import { matchRepo } from '@/data'
 import { logger } from '@/logging'
-import {
-  buildAvatarUrl,
-  fetchAvatarHashes,
-  fetchWorkshopMaps
-} from '@/services/steam'
+import { buildAvatarUrl, fetchAvatarHashes } from '@/services/steam'
 
 export const getStandardTeamMatches = async (teamId: string) => ({
   matches: await matchRepo.findStandardTeamMatches(teamId)
@@ -37,24 +31,4 @@ export const getTeamMatchAvatars = async (teamId: string) => {
       ])
     )
   }
-}
-
-// Same follow-up pattern as avatars. Official maps are not on the workshop,
-// so they keep their letters and id, and so does every map on a Steam failure
-// Before: ['3070284539']
-// After: { maps: { '3070284539': { title: 'Basalt', imageUrl: 'https://…', rating: 4 } } }
-export const getTeamMatchMaps = async (teamId: string) => {
-  const workshopIds = await matchRepo.findTeamMatchWorkshopIds(teamId)
-
-  if (workshopIds.length === 0) {
-    return { maps: {} }
-  }
-
-  const maps = await fetchWorkshopMaps(workshopIds).catch((err: unknown) => {
-    logger.warn({ err, teamId }, 'Steam workshop maps unavailable')
-
-    return new Map<string, WorkshopMap>()
-  })
-
-  return { maps: Object.fromEntries(maps) }
 }
