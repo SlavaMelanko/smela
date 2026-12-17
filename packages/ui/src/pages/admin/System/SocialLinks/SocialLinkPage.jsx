@@ -5,6 +5,7 @@ import { ErrorState } from '@ui/components/states'
 import { SocialLinkSection } from '@ui/components/system'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocation, useParams } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useSocialLink } from '@ui/hooks/useSystem'
 
 export const SocialLinkPage = () => {
@@ -30,11 +31,14 @@ export const SocialLinkPage = () => {
     initialDataUpdatedAt: 0
   })
 
+  const isInitialLoad = isPending && !socialLink
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !socialLink) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

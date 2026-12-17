@@ -139,10 +139,18 @@
 
 @theme {
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  /* Stay hidden briefly so fast loads never flash the element */
+  --animate-delayed-fade-in: delayed-fade-in 150ms 500ms both;
 
   @keyframes shimmer {
     to {
       transform: translateX(100%);
+    }
+  }
+
+  @keyframes delayed-fade-in {
+    from {
+      opacity: 0;
     }
   }
 }

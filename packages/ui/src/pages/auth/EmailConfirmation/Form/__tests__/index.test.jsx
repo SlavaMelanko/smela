@@ -18,7 +18,7 @@ const renderForm = (onSubmit = vi.fn(), isLoading = false) => {
 
   return {
     submitButton: screen.getByRole('button', {
-      name: isLoading ? en.processing : en.email.confirmation.cta
+      name: en.email.confirmation.cta
     })
   }
 }
@@ -48,7 +48,7 @@ describe('EmailConfirmation Form', () => {
     })
   })
 
-  it('shows loading state', () => {
+  it('disables submit button while loading', () => {
     renderWithProviders(
       <EmailConfirmationForm
         onSubmit={vi.fn()}
@@ -57,9 +57,10 @@ describe('EmailConfirmation Form', () => {
       />
     )
 
-    const submitButton = screen.getByRole('button', { name: en.processing })
+    const submitButton = screen.getByRole('button', {
+      name: en.email.confirmation.cta
+    })
 
-    expect(submitButton).toHaveTextContent(en.processing)
     expect(submitButton).toBeDisabled()
   })
 })

@@ -1,6 +1,7 @@
 import { Spinner } from '@ui/components/Spinner'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { Navigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import {
   adminActiveStatuses,
   isAdmin,
@@ -12,11 +13,13 @@ import {
 export const RootRedirect = () => {
   const { isPending, isAuthenticated, user: me, isError } = useCurrentUser()
 
+  const showSpinner = useSpinDelay(isPending)
+
   if (isError) {
     return <Navigate to='/login' replace />
   }
 
-  if (isPending) {
+  if (isPending || showSpinner) {
     return <Spinner />
   }
 

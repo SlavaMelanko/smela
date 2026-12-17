@@ -14,6 +14,7 @@ import { createOpenItem } from '@ui/components/table/contextMenuItems'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTableState } from '@ui/hooks/useTableState'
 import { useTeams } from '@ui/hooks/useTeam'
 import { Users } from 'lucide-react'
@@ -61,11 +62,14 @@ export const TeamsPage = () => {
     setParams({ page })
   }
 
+  const isInitialLoad = isPending && !teams.length
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !teams.length) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

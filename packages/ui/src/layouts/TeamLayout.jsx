@@ -8,6 +8,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLeaveTeam } from '@ui/hooks/useLeaveTeam'
 import { useLocale } from '@ui/hooks/useLocale'
 import { Navigate, Outlet, useLocation, useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { userTeamQueryOptions, useTeam } from '@ui/hooks/useTeam'
 import { canLeaveTeam } from '@ui/lib/team'
 
@@ -33,6 +34,9 @@ export const TeamLayout = () => {
   } = useTeam(myTeam?.id, userTeamQueryOptions)
   const { handleLeaveTeam, isLeaving } = useLeaveTeam(myTeam?.id, me?.id)
 
+  const isInitialLoad = isPending && !team
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (!myTeam) {
     return <Navigate to='/not-found' replace />
   }
@@ -41,7 +45,7 @@ export const TeamLayout = () => {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !team) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

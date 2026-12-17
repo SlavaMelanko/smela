@@ -18,6 +18,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useAdmins } from '@ui/hooks/useOwner'
 import { useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTableState } from '@ui/hooks/useTableState'
 import { useState } from 'react'
 
@@ -77,11 +78,14 @@ export const AdminsPage = () => {
     setParams({ page })
   }
 
+  const isInitialLoad = isPending && !admins.length
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !admins.length) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

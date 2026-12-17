@@ -13,6 +13,7 @@ import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useAdmin } from '@ui/hooks/useOwner'
 import { useParams } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 
 import { PermissionsTab } from './PermissionsTab'
 import { ProfileTab } from './ProfileTab'
@@ -26,11 +27,14 @@ export const AdminPage = () => {
 
   const canManageAdmins = can('manage:admins')
 
+  const isInitialLoad = isPending && !admin
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !admin) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

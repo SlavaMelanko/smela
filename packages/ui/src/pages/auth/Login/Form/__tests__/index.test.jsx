@@ -64,7 +64,7 @@ describe('Login Form', () => {
     })
   })
 
-  it('shows loading state during submission', async () => {
+  it('disables submit button during submission', async () => {
     const onSubmitMock = vi.fn(() => new Promise(res => setTimeout(res, 100)))
     const { emailInput, passwordInput, submitButton } = renderForm(onSubmitMock)
 
@@ -74,7 +74,6 @@ describe('Login Form', () => {
 
     await waitFor(() => {
       expect(submitButton).toBeDisabled()
-      expect(submitButton).toHaveTextContent(en.processing)
     })
   })
 })

@@ -12,6 +12,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useHashTab } from '@ui/hooks/useHashTab'
 import { useLocale } from '@ui/hooks/useLocale'
 import { Navigate, useLocation, useParams } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useSteamAccount } from '@ui/hooks/useSteam'
 import {
   userTeamQueryOptions,
@@ -64,6 +65,9 @@ export const TeamMemberPage = () => {
     Tab.PROFILE
   )
 
+  const isInitialLoad = isPending && !member
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (!myTeam) {
     return <Navigate to='/not-found' replace />
   }
@@ -72,7 +76,7 @@ export const TeamMemberPage = () => {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !member) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

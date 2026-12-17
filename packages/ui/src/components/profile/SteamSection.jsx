@@ -4,6 +4,7 @@ import { ErrorState } from '@ui/components/states'
 import { useConnectSteamFlow } from '@ui/hooks/useConnectSteamFlow'
 import { useDisconnectSteamFlow } from '@ui/hooks/useDisconnectSteamFlow'
 import { useLocale } from '@ui/hooks/useLocale'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useSteamAccount } from '@ui/hooks/useSteam'
 import { useSyncSteamFlow } from '@ui/hooks/useSyncSteamFlow'
 import { SteamReturnPage } from '@ui/lib/types'
@@ -22,6 +23,7 @@ export const SteamSection = ({ readOnly = false }) => {
   )
   const { handleSync, isSyncing } = useSyncSteamFlow()
   const { handleDisconnect, isDisconnecting } = useDisconnectSteamFlow()
+  const showSpinner = useSpinDelay(query.isPending)
 
   if (readOnly) {
     return <SteamReadOnlySection query={query} showDisabledActions />
@@ -34,7 +36,7 @@ export const SteamSection = ({ readOnly = false }) => {
       return <ErrorState error={error} />
     }
 
-    if (isPending) {
+    if (isPending || showSpinner) {
       return <Spinner />
     }
 

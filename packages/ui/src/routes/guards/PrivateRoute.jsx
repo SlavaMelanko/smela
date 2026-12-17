@@ -1,6 +1,7 @@
 import { Spinner } from '@ui/components/Spinner'
 import { useHasAccess } from '@ui/hooks/useHasAccess'
 import { Navigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { ErrorInlineLayout } from '@ui/layouts'
 import { ForbiddenErrorPage } from '@ui/pages/errors'
 
@@ -18,7 +19,9 @@ export const PrivateRoute = ({
     requireTeamPermissions
   })
 
-  if (isPending) {
+  const showSpinner = useSpinDelay(isPending)
+
+  if (isPending || showSpinner) {
     return <Spinner />
   }
 

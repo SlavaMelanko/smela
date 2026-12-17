@@ -11,6 +11,7 @@ import { createOpenItem } from '@ui/components/table/contextMenuItems'
 import { useUsers } from '@ui/hooks/useAdmin'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTableState } from '@ui/hooks/useTableState'
 import { useState } from 'react'
 
@@ -54,11 +55,14 @@ export const UsersPage = () => {
     setParams({ page })
   }
 
+  const isInitialLoad = isPending && !users.length
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !users.length) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

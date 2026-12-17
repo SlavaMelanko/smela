@@ -12,6 +12,7 @@ import { useCurrentUser } from '@ui/hooks/useAuth'
 import { useCreateSocialLink } from '@ui/hooks/useCreateSocialLink'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useNavigate } from '@ui/hooks/useRouter'
+import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useSocialLinks } from '@ui/hooks/useSystem'
 import { Link } from 'lucide-react'
 
@@ -49,11 +50,14 @@ export const SocialLinksTab = () => {
     data: socialLinks
   })
 
+  const isInitialLoad = isPending && !socialLinks.length
+  const showSpinner = useSpinDelay(isInitialLoad)
+
   if (isError) {
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending && !socialLinks.length) {
+  if (isInitialLoad || showSpinner) {
     return <Spinner />
   }
 

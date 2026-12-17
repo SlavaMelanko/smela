@@ -18,7 +18,7 @@ const renderForm = (onSubmit = vi.fn(), isLoading = false) => {
       selector: 'input'
     }),
     submitButton: screen.getByRole('button', {
-      name: isLoading ? en.processing : en.password.reset.set.cta
+      name: en.password.reset.set.cta
     })
   }
 }
@@ -73,14 +73,15 @@ describe('Set New Password Form', () => {
     })
   })
 
-  it('shows loading state', () => {
+  it('disables submit button while loading', () => {
     renderWithProviders(
       <ResetPasswordForm onSubmit={vi.fn()} isLoading={true} />
     )
 
-    const submitButton = screen.getByRole('button', { name: en.processing })
+    const submitButton = screen.getByRole('button', {
+      name: en.password.reset.set.cta
+    })
 
-    expect(submitButton).toHaveTextContent(en.processing)
     expect(submitButton).toBeDisabled()
   })
 })
