@@ -4,7 +4,8 @@ const Key = {
   THEME: 'theme',
   LOCALE: 'locale',
   FORMAT: 'locale_format',
-  SIDEBAR_OPEN: 'sidebar_open'
+  SIDEBAR_OPEN: 'sidebar_open',
+  MATCH_CARD_VIEW: 'match_card_view'
 }
 
 //
@@ -70,3 +71,12 @@ export const loadSidebarOpen = () =>
 
 export const storeSidebarOpen = value =>
   localStorage.set(Key.SIDEBAR_OPEN, String(value))
+
+//
+// Match card view
+//
+
+export const loadMatchCardView = () => localStorage.get(Key.MATCH_CARD_VIEW)
+
+export const storeMatchCardView = value =>
+  localStorage.set(Key.MATCH_CARD_VIEW, value)

@@ -1,4 +1,8 @@
-import { MatchesSkeleton } from '@ui/components/matches'
+import {
+  MatchCardViewDropdown,
+  MatchesSkeleton,
+  useMatchCardView
+} from '@ui/components/matches'
 import { PageContent } from '@ui/components/PageContent'
 import { SteamConnectCard } from '@ui/components/profile'
 import { TeamMatchesSection } from '@ui/components/team'
@@ -11,6 +15,7 @@ import { SteamReturnPage } from '@ui/lib/types'
 
 export const MatchesPage = () => {
   const { team } = useCurrentUser()
+  const [view, setView] = useMatchCardView()
 
   useSteamToast()
 
@@ -21,8 +26,13 @@ export const MatchesPage = () => {
 
   return (
     <PageContent className='mx-auto w-full max-w-3xl'>
+      <MatchCardViewDropdown
+        className='self-end'
+        value={view}
+        onChange={setView}
+      />
       {isSteamPending ? (
-        <MatchesSkeleton />
+        <MatchesSkeleton view={view} />
       ) : (
         <>
           {steam === null && (
@@ -34,6 +44,7 @@ export const MatchesPage = () => {
           <TeamMatchesSection
             teamId={team?.id}
             viewerSteamId={steam?.steamId}
+            view={view}
             queryOptions={userTeamQueryOptions}
           />
         </>
