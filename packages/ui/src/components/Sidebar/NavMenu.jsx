@@ -44,9 +44,10 @@ const NavGroup = ({ item, compact, isActive, onNavigate }) => {
   const { t } = useLocale()
   const { isMobile } = useSidebar()
   const hasActiveChild = item.items.some(sub => isActive(sub.url))
-  // Desktop remembers the user's last choice across reloads
-  const storedOpen = isMobile ? undefined : loadSidebarGroupOpen(item.title)
-  const defaultOpen = storedOpen ?? hasActiveChild
+  // The group holding the current page always opens. Otherwise desktop
+  // restores the user's last choice
+  const storedOpen = !isMobile && loadSidebarGroupOpen(item.title) === true
+  const defaultOpen = hasActiveChild || storedOpen
 
   // Opening a group also lands on its first page, unless one of its pages is
   // already shown. A click on the chevron only expands the group

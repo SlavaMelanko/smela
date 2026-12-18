@@ -7,6 +7,13 @@ import { Bot, Home } from 'lucide-react'
 import { Sidebar } from '../Sidebar'
 
 const viewport = vi.hoisted(() => ({ mobile: false }))
+const location = vi.hoisted(() => ({ pathname: '/' }))
+
+vi.mock('@ui/hooks/useRouter', async importOriginal => ({
+  ...(await importOriginal()),
+  useNavigate: () => globalThis.mockNavigate,
+  useLocation: () => location
+}))
 
 vi.mock('@ui/hooks/useMediaQuery', () => ({
   useIsMobile: () => viewport.mobile
@@ -32,6 +39,7 @@ const renderSidebar = (defaultOpen = true) =>
 describe('Sidebar', () => {
   beforeEach(() => {
     viewport.mobile = false
+    location.pathname = '/'
     window.localStorage.clear()
   })
 
@@ -126,6 +134,19 @@ describe('Sidebar', () => {
 
     await user.click(container.querySelector('[data-slot="nav-group-chevron"]'))
     unmount()
+    renderSidebar()
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+  })
+
+  it('opens the group holding the current page even if it was collapsed', () => {
+    window.localStorage.setItem(
+      'sidebar_groups_open',
+      JSON.stringify({ 'AI agents': false })
+    )
+
+    location.pathname = '/ai-agents/chatgpt'
+
     renderSidebar()
 
     expect(screen.getByText('ChatGPT')).toBeVisible()
