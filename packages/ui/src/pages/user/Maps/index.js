@@ -1,1 +1,1 @@
-export { MapsPage } from './MapsPage'
+export { MapsHistoryPage, MapsLegacyPage } from './MapsPage'

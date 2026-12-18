@@ -1,1 +1,1 @@
-export { TeamMapsSection } from './TeamMapsSection'
+export { TeamLegacyMapsSection, TeamMapsSection } from './TeamMapsSection'

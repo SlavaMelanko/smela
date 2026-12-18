@@ -16,7 +16,9 @@ const renderMenu = (teamPermissions = []) => {
 
   const { result } = renderHook(() => useSidebarMenu())
 
-  return result.current.items.map(item => item.url)
+  return result.current.items.map(
+    item => item.url ?? item.items.map(sub => sub.url)
+  )
 }
 
 describe('useSidebarMenu: user menu', () => {
@@ -25,6 +27,10 @@ describe('useSidebarMenu: user menu', () => {
   })
 
   it('shows Matches and Maps with the team view permission', () => {
-    expect(renderMenu(['view:teams'])).toEqual(['/home', '/matches', '/maps'])
+    expect(renderMenu(['view:teams'])).toEqual([
+      '/home',
+      '/matches',
+      ['/maps/history', '/maps/legacy']
+    ])
   })
 })

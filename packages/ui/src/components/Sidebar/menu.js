@@ -23,9 +23,12 @@ export const getUserMenuItems = () => [
   },
   {
     title: 'sidebar.maps',
-    url: '/maps',
     icon: MapIcon,
-    teamPermission: 'view:teams'
+    teamPermission: 'view:teams',
+    items: [
+      { title: 'sidebar.mapsHistory', url: '/maps/history' },
+      { title: 'sidebar.mapsLegacy', url: '/maps/legacy' }
+    ]
   }
 ]
 

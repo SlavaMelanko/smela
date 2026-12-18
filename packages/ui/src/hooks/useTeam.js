@@ -18,6 +18,8 @@ export const teamKeys = {
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
   maps: teamId => [...teamKeys.team(teamId), 'maps'],
   workshopMaps: teamId => [...teamKeys.maps(teamId), 'steam'],
+  legacyMaps: teamId => [...teamKeys.team(teamId), 'legacyMaps'],
+  legacyWorkshopMaps: teamId => [...teamKeys.legacyMaps(teamId), 'steam'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -233,6 +235,25 @@ export const useTeamWorkshopMaps = (teamId, options = {}) => {
     staleTime: 24 * 60 * 60 * 1000, // workshop details rarely change
     refetchOnWindowFocus: false,
     retry: false,
+    ...options
+  })
+}
+
+// The legacy history never changes, so it is fetched once per session
+export const useTeamLegacyMaps = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.legacyMaps(teamId),
+    queryFn: () => teamApi.getLegacyMaps(teamId),
+    enabled: !!teamId,
+    staleTime: Infinity,
+    ...options
+  })
+}
+
+export const useTeamLegacyWorkshopMaps = (teamId, options = {}) => {
+  return useTeamWorkshopMaps(teamId, {
+    queryKey: teamKeys.legacyWorkshopMaps(teamId),
+    queryFn: () => teamApi.getLegacyWorkshopMaps(teamId),
     ...options
   })
 }

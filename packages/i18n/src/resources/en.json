@@ -420,6 +420,8 @@
     "expand": "Expand sidebar",
     "home": "Home",
     "maps": "Maps",
+    "mapsHistory": "History",
+    "mapsLegacy": "Legacy",
     "matches": "Matches",
     "system": "System",
     "teams": "Teams",

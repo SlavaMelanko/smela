@@ -9,25 +9,27 @@ import {
 import { teamApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
 
-import { TeamMapsSection } from '../TeamMapsSection'
+import { TeamLegacyMapsSection, TeamMapsSection } from '../TeamMapsSection'
 
 const en = resources.en.translation
 
 vi.mock('@ui/services/backend', () => ({
   teamApi: {
+    getLegacyMaps: vi.fn(),
+    getLegacyWorkshopMaps: vi.fn(),
     getMaps: vi.fn(),
     getWorkshopMaps: vi.fn()
   }
 }))
 
-const renderSection = () => {
+const renderSection = (Section = TeamMapsSection) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } }
   })
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <TeamMapsSection teamId='team-1' />
+      <Section teamId='team-1' />
     </QueryClientProvider>
   )
 }
@@ -101,5 +103,35 @@ describe('TeamMapsSection', () => {
     await user.click(await screen.findByRole('button', { name: en.tryAgain }))
 
     expect(teamApi.getMaps).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('TeamLegacyMapsSection', () => {
+  const legacyMapsResponse = {
+    maps: [
+      {
+        name: 'Basalt',
+        workshopId: '3329258290',
+        rating: 5,
+        plays: [{ matchId: null, playedAt: '2026-12-05T13:51:34.686Z' }]
+      }
+    ]
+  }
+
+  it('shows the legacy maps with our own rating', async () => {
+    teamApi.getLegacyMaps.mockResolvedValue(legacyMapsResponse)
+    teamApi.getLegacyWorkshopMaps.mockResolvedValue({
+      maps: { 3329258290: { title: 'Basalt', imageUrl: null, rating: null } }
+    })
+
+    renderSection(TeamLegacyMapsSection)
+
+    expect(await screen.findByText('Basalt')).toBeInTheDocument()
+    expect(teamApi.getLegacyMaps).toHaveBeenCalledWith('team-1')
+    expect(
+      screen.getByText(en.map.rating.replace('{{count}}', 5))
+    ).toBeInTheDocument()
+
+    expect(teamApi.getMaps).not.toHaveBeenCalled()
   })
 })

@@ -13,7 +13,7 @@ import type { MapPlay } from '@/data'
 import { ModuleMocker, TEST_TEAM_ID } from '@/__tests__'
 import { env } from '@/env'
 
-import { getTeamWorkshopMaps, toTeamMaps } from '../maps'
+import { getLegacyWorkshopMaps, getTeamWorkshopMaps, toTeamMaps } from '../maps'
 
 describe('toTeamMaps', () => {
   const play = (overrides: Partial<MapPlay>): MapPlay => ({
@@ -121,5 +121,47 @@ describe('getTeamWorkshopMaps', () => {
 
     expect(await getTeamWorkshopMaps(TEST_TEAM_ID)).toEqual({ maps: {} })
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+})
+
+describe('getLegacyWorkshopMaps', () => {
+  const originalKey = env.STEAM_WEB_API_KEY
+
+  let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
+
+  beforeEach(() => {
+    env.STEAM_WEB_API_KEY = 'A'.repeat(32)
+    fetchSpy = spyOn(globalThis, 'fetch')
+  })
+
+  afterEach(() => {
+    env.STEAM_WEB_API_KEY = originalKey
+    fetchSpy.mockRestore()
+  })
+
+  it('returns the title and image without the Steam rating', async () => {
+    // The legacy ids take several Steam calls, and a body is read once
+    const steamResponse = async () =>
+      Response.json({
+        response: {
+          publishedfiledetails: [
+            {
+              publishedfileid: '3329258290',
+              result: 1,
+              title: 'Basalt',
+              preview_url: 'https://img/1',
+              vote_data: { score: 1, votes_up: 10, votes_down: 0 }
+            }
+          ]
+        }
+      })
+
+    fetchSpy.mockImplementation(steamResponse as unknown as typeof fetch)
+
+    const { maps } = await getLegacyWorkshopMaps(TEST_TEAM_ID)
+
+    expect(maps).toEqual({
+      3329258290: { title: 'Basalt', imageUrl: 'https://img/1', rating: null }
+    })
   })
 })

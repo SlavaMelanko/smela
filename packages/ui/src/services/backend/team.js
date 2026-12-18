@@ -6,6 +6,8 @@ import {
   buildPath,
   TEAM_ACCEPT_INVITE_PATH,
   TEAM_DECLINE_INVITE_PATH,
+  TEAM_LEGACY_MAPS_PATH,
+  TEAM_LEGACY_WORKSHOP_MAPS_PATH,
   TEAM_MAPS_PATH,
   TEAM_MATCH_AVATARS_PATH,
   TEAM_MATCHES_PATH,
@@ -87,6 +89,18 @@ export const teamApi = {
 
   getWorkshopMaps(teamId) {
     const path = buildPath(TEAM_WORKSHOP_MAPS_PATH, { teamId })
+
+    return apiClient.get(path)
+  },
+
+  getLegacyMaps(teamId) {
+    const path = buildPath(TEAM_LEGACY_MAPS_PATH, { teamId })
+
+    return apiClient.get(path)
+  },
+
+  getLegacyWorkshopMaps(teamId) {
+    const path = buildPath(TEAM_LEGACY_WORKSHOP_MAPS_PATH, { teamId })
 
     return apiClient.get(path)
   },

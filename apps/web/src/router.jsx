@@ -17,7 +17,8 @@ import {
 import {
   AccountPage,
   HomePage,
-  MapsPage,
+  MapsHistoryPage,
+  MapsLegacyPage,
   MatchesPage,
   TeamGeneralPage,
   TeamMemberPage,
@@ -147,11 +148,25 @@ export const router = createBrowserRouter([
       },
       {
         path: 'maps',
-        element: (
-          <PrivateRoute requireTeamPermissions={['view:teams']}>
-            <MapsPage />
-          </PrivateRoute>
-        )
+        children: [
+          { index: true, element: <Navigate to='history' replace /> },
+          {
+            path: 'history',
+            element: (
+              <PrivateRoute requireTeamPermissions={['view:teams']}>
+                <MapsHistoryPage />
+              </PrivateRoute>
+            )
+          },
+          {
+            path: 'legacy',
+            element: (
+              <PrivateRoute requireTeamPermissions={['view:teams']}>
+                <MapsLegacyPage />
+              </PrivateRoute>
+            )
+          }
+        ]
       },
       {
         path: 'team',
