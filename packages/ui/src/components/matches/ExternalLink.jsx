@@ -1,5 +1,6 @@
 import { Link } from '@ui/components/links'
 import { useLocale } from '@ui/hooks/useLocale'
+import { cn } from '@ui/lib/utils'
 
 // Renders a link only when a URL is present. External links open in a new
 // tab without a visual cue, so only screen readers announce it
@@ -16,7 +17,9 @@ export const ExternalLink = ({ url, className, children }) => {
       size='sm'
       underline='hover'
       openInNewTab
-      className={className}
+      // Anchors the hidden hint inside the link, so a truncated title clips
+      // it instead of pushing it past the page edge
+      className={cn('relative', className)}
     >
       {children}
       <span className='sr-only'>{t('link.newTab')}</span>
