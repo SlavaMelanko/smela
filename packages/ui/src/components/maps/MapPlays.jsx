@@ -25,12 +25,18 @@ export const MapPlays = ({ playedAt, className }) => {
         {label}
       </TooltipTrigger>
       <TooltipContent className='pointer-events-none'>
-        <ol className='list-decimal pl-4'>
-          {playedAt.slice(0, MAX_SHOWN_PLAYS).map(date => (
-            <li key={date}>{formatDate(date)}</li>
+        <ul>
+          {playedAt.slice(0, MAX_SHOWN_PLAYS).map((date, index) => (
+            <li key={date} className={cn(index === 0 && 'font-medium')}>
+              {formatDate(date)}
+            </li>
           ))}
-        </ol>
-        {hiddenCount > 0 && <p>{t('map.morePlays', { count: hiddenCount })}</p>}
+        </ul>
+        {hiddenCount > 0 && (
+          <p className='mt-1 text-xs opacity-70'>
+            {t('map.morePlays', { count: hiddenCount })}
+          </p>
+        )}
       </TooltipContent>
     </Tooltip>
   )

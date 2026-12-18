@@ -214,7 +214,7 @@
     "matches_many": "{{count}} матчів",
     "matches_one": "{{count}} матч",
     "matches_other": "{{count}} матчу",
-    "morePlays": "ще {{count}}",
+    "morePlays": "+{{count}} раніше",
     "period": {
       "all": "За весь час",
       "month": "Останні 30 днів",
