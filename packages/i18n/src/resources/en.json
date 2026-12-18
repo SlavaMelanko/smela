@@ -221,6 +221,7 @@
     },
     "rating": "Rated {{count}} out of 5",
     "sort": {
+      "mostPlayed": "Most played",
       "recent": "Most recent",
       "topRated": "Top rated"
     }
