@@ -86,6 +86,26 @@ describe('Sidebar', () => {
     expect(globalThis.mockNavigate).toHaveBeenCalledWith('/ai-agents/chatgpt')
   })
 
+  it('opens the first page when expanding a group', async () => {
+    const user = userEvent.setup()
+
+    renderSidebar()
+    await user.click(screen.getByRole('button', { name: 'AI agents' }))
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+    expect(globalThis.mockNavigate).toHaveBeenCalledWith('/ai-agents/chatgpt')
+  })
+
+  it('only expands a group when clicking its chevron', async () => {
+    const user = userEvent.setup()
+    const { container } = renderSidebar()
+
+    await user.click(container.querySelector('[data-slot="nav-group-chevron"]'))
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+    expect(globalThis.mockNavigate).not.toHaveBeenCalled()
+  })
+
   it('keeps a group open after collapsing and expanding the sidebar', async () => {
     const user = userEvent.setup()
 
@@ -116,5 +136,19 @@ describe('Sidebar', () => {
 
     expect(globalThis.mockNavigate).toHaveBeenCalledWith('/home')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps the mobile drawer open when expanding a group', async () => {
+    viewport.mobile = true
+    const user = userEvent.setup()
+
+    renderSidebar(false)
+
+    await user.click(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+    await user.click(await screen.findByRole('button', { name: 'AI agents' }))
+
+    expect(globalThis.mockNavigate).toHaveBeenCalledWith('/ai-agents/chatgpt')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('ChatGPT')).toBeVisible()
   })
 })

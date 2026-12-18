@@ -33,13 +33,32 @@ const formatBadge = count => {
   return num > 9 ? '9+' : String(num)
 }
 
+const CHEVRON_SLOT = 'nav-group-chevron'
+
 // Stays one Collapsible in both modes so the group keeps its open state across toggles
 const NavGroup = ({ item, compact, isActive, onNavigate }) => {
   const { t } = useLocale()
   const hasActiveChild = item.items.some(sub => isActive(sub.url))
 
+  // Opening a group also lands on its first page, unless one of its pages is
+  // already shown. A click on the chevron only expands the group
+  const handleOpenChange = (open, { event }) => {
+    const isChevronClick = event?.target?.closest?.(
+      `[data-slot=${CHEVRON_SLOT}]`
+    )
+
+    if (open && !hasActiveChild && !isChevronClick) {
+      // Keep the mobile drawer open so the expanded sub items stay visible
+      onNavigate(item.items[0], { keepMobileOpen: true })
+    }
+  }
+
   return (
-    <Collapsible defaultOpen={hasActiveChild} className='group/collapsible'>
+    <Collapsible
+      defaultOpen={hasActiveChild}
+      onOpenChange={handleOpenChange}
+      className='group/collapsible'
+    >
       <SidebarMenuItem>
         {compact ? (
           <DropdownMenu>
@@ -70,7 +89,12 @@ const NavGroup = ({ item, compact, isActive, onNavigate }) => {
             <SidebarMenuButton render={<CollapsibleTrigger />}>
               {item.icon && <item.icon />}
               <span className='truncate'>{t(item.title)}</span>
-              <ChevronIcon className='ml-auto group-data-open/collapsible:rotate-180' />
+              <span
+                data-slot={CHEVRON_SLOT}
+                className='-m-1 ml-auto flex-none! p-1'
+              >
+                <ChevronIcon className='group-data-open/collapsible:rotate-180' />
+              </span>
             </SidebarMenuButton>
             <CollapsibleContent>
               <SidebarMenuSub>
@@ -130,14 +154,16 @@ export const NavMenu = ({ items, compact }) => {
 
   const isActive = url => pathname === url || pathname.startsWith(`${url}/`)
 
-  const navigateTo = item => {
+  const navigateTo = (item, { keepMobileOpen = false } = {}) => {
     if (item.external) {
       window.open(item.url, '_blank', 'noopener,noreferrer')
     } else {
       navigate(item.url)
     }
 
-    setOpenMobile(false)
+    if (!keepMobileOpen) {
+      setOpenMobile(false)
+    }
   }
 
   return (
