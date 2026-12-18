@@ -5,6 +5,7 @@ const Key = {
   LOCALE: 'locale',
   FORMAT: 'locale_format',
   SIDEBAR_OPEN: 'sidebar_open',
+  SIDEBAR_GROUPS_OPEN: 'sidebar_groups_open',
   MATCH_CARD_VIEW: 'match_card_view'
 }
 
@@ -71,6 +72,23 @@ export const loadSidebarOpen = () =>
 
 export const storeSidebarOpen = value =>
   localStorage.set(Key.SIDEBAR_OPEN, String(value))
+
+// Before: {}. After expanding Maps: { "sidebar.maps": true }
+const loadSidebarGroupsOpen = () => {
+  try {
+    return JSON.parse(localStorage.get(Key.SIDEBAR_GROUPS_OPEN)) ?? {}
+  } catch {
+    return {}
+  }
+}
+
+export const loadSidebarGroupOpen = groupId => loadSidebarGroupsOpen()[groupId]
+
+export const storeSidebarGroupOpen = (groupId, open) =>
+  localStorage.set(
+    Key.SIDEBAR_GROUPS_OPEN,
+    JSON.stringify({ ...loadSidebarGroupsOpen(), [groupId]: open })
+  )
 
 //
 // Match card view

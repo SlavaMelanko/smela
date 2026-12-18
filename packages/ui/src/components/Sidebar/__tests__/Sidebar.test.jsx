@@ -7,6 +7,13 @@ import { Bot, Home } from 'lucide-react'
 import { Sidebar } from '../Sidebar'
 
 const viewport = vi.hoisted(() => ({ mobile: false }))
+const location = vi.hoisted(() => ({ pathname: '/' }))
+
+vi.mock('@ui/hooks/useRouter', async importOriginal => ({
+  ...(await importOriginal()),
+  useNavigate: () => globalThis.mockNavigate,
+  useLocation: () => location
+}))
 
 vi.mock('@ui/hooks/useMediaQuery', () => ({
   useIsMobile: () => viewport.mobile
@@ -32,6 +39,8 @@ const renderSidebar = (defaultOpen = true) =>
 describe('Sidebar', () => {
   beforeEach(() => {
     viewport.mobile = false
+    location.pathname = '/'
+    window.localStorage.clear()
   })
 
   it('collapses to icons and expands with the toggle', async () => {
@@ -86,6 +95,26 @@ describe('Sidebar', () => {
     expect(globalThis.mockNavigate).toHaveBeenCalledWith('/ai-agents/chatgpt')
   })
 
+  it('opens the first page when expanding a group', async () => {
+    const user = userEvent.setup()
+
+    renderSidebar()
+    await user.click(screen.getByRole('button', { name: 'AI agents' }))
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+    expect(globalThis.mockNavigate).toHaveBeenCalledWith('/ai-agents/chatgpt')
+  })
+
+  it('only expands a group when clicking its chevron', async () => {
+    const user = userEvent.setup()
+    const { container } = renderSidebar()
+
+    await user.click(container.querySelector('[data-slot="nav-group-chevron"]'))
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+    expect(globalThis.mockNavigate).not.toHaveBeenCalled()
+  })
+
   it('keeps a group open after collapsing and expanding the sidebar', async () => {
     const user = userEvent.setup()
 
@@ -95,6 +124,30 @@ describe('Sidebar', () => {
 
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
     await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+  })
+
+  it('remembers an expanded group after a reload on desktop', async () => {
+    const user = userEvent.setup()
+    const { container, unmount } = renderSidebar()
+
+    await user.click(container.querySelector('[data-slot="nav-group-chevron"]'))
+    unmount()
+    renderSidebar()
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+  })
+
+  it('opens the group holding the current page even if it was collapsed', () => {
+    window.localStorage.setItem(
+      'sidebar_groups_open',
+      JSON.stringify({ 'AI agents': false })
+    )
+
+    location.pathname = '/ai-agents/chatgpt'
+
+    renderSidebar()
 
     expect(screen.getByText('ChatGPT')).toBeVisible()
   })
@@ -116,5 +169,19 @@ describe('Sidebar', () => {
 
     expect(globalThis.mockNavigate).toHaveBeenCalledWith('/home')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps the mobile drawer open when expanding a group', async () => {
+    viewport.mobile = true
+    const user = userEvent.setup()
+
+    renderSidebar(false)
+
+    await user.click(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+    await user.click(await screen.findByRole('button', { name: 'AI agents' }))
+
+    expect(globalThis.mockNavigate).toHaveBeenCalledWith('/ai-agents/chatgpt')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('ChatGPT')).toBeVisible()
   })
 })

@@ -45,8 +45,9 @@ export const MapRating = ({ rating, className }) => {
 
   const label = t('map.rating', { count: rating })
 
+  // The tooltip lets the pointer through to the card, so the card keeps its hover zoom
   return (
-    <Tooltip>
+    <Tooltip disableHoverablePopup>
       <TooltipTrigger
         render={<div className={cn('flex gap-0.5', className)} />}
       >
@@ -55,7 +56,7 @@ export const MapRating = ({ rating, className }) => {
         ))}
         <span className='sr-only'>{label}</span>
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent className='pointer-events-none'>{label}</TooltipContent>
     </Tooltip>
   )
 }

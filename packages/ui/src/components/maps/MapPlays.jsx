@@ -16,14 +16,15 @@ export const MapPlays = ({ playedAt, className }) => {
 
   const hiddenCount = playedAt.length - MAX_SHOWN_PLAYS
 
+  // The tooltip lets the pointer through to the card, so the card keeps its hover zoom
   return (
-    <Tooltip>
+    <Tooltip disableHoverablePopup>
       <TooltipTrigger
         render={<span className={cn('cursor-default', className)} />}
       >
         {label}
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent className='pointer-events-none'>
         <ol className='list-decimal pl-4'>
           {playedAt.slice(0, MAX_SHOWN_PLAYS).map(date => (
             <li key={date}>{formatDate(date)}</li>
