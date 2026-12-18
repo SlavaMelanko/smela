@@ -19,6 +19,10 @@ import {
 } from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
 import { useLocation, useNavigate } from '@ui/hooks/useRouter'
+import {
+  loadSidebarGroupOpen,
+  storeSidebarGroupOpen
+} from '@ui/lib/userPreferences'
 import { ExternalLink } from 'lucide-react'
 
 import { ActiveIndicator } from './ActiveIndicator'
@@ -38,11 +42,19 @@ const CHEVRON_SLOT = 'nav-group-chevron'
 // Stays one Collapsible in both modes so the group keeps its open state across toggles
 const NavGroup = ({ item, compact, isActive, onNavigate }) => {
   const { t } = useLocale()
+  const { isMobile } = useSidebar()
   const hasActiveChild = item.items.some(sub => isActive(sub.url))
+  // Desktop remembers the user's last choice across reloads
+  const storedOpen = isMobile ? undefined : loadSidebarGroupOpen(item.title)
+  const defaultOpen = storedOpen ?? hasActiveChild
 
   // Opening a group also lands on its first page, unless one of its pages is
   // already shown. A click on the chevron only expands the group
   const handleOpenChange = (open, { event }) => {
+    if (!isMobile) {
+      storeSidebarGroupOpen(item.title, open)
+    }
+
     const isChevronClick = event?.target?.closest?.(
       `[data-slot=${CHEVRON_SLOT}]`
     )
@@ -55,7 +67,7 @@ const NavGroup = ({ item, compact, isActive, onNavigate }) => {
 
   return (
     <Collapsible
-      defaultOpen={hasActiveChild}
+      defaultOpen={defaultOpen}
       onOpenChange={handleOpenChange}
       className='group/collapsible'
     >

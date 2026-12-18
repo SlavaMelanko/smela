@@ -32,6 +32,7 @@ const renderSidebar = (defaultOpen = true) =>
 describe('Sidebar', () => {
   beforeEach(() => {
     viewport.mobile = false
+    window.localStorage.clear()
   })
 
   it('collapses to icons and expands with the toggle', async () => {
@@ -115,6 +116,17 @@ describe('Sidebar', () => {
 
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }))
     await user.click(screen.getByRole('button', { name: 'Expand sidebar' }))
+
+    expect(screen.getByText('ChatGPT')).toBeVisible()
+  })
+
+  it('remembers an expanded group after a reload on desktop', async () => {
+    const user = userEvent.setup()
+    const { container, unmount } = renderSidebar()
+
+    await user.click(container.querySelector('[data-slot="nav-group-chevron"]'))
+    unmount()
+    renderSidebar()
 
     expect(screen.getByText('ChatGPT')).toBeVisible()
   })
