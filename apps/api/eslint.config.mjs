@@ -2,7 +2,7 @@ import { typescriptConfig } from '@smela/eslint/typescript'
 
 export default typescriptConfig({
   type: 'app',
-  ignores: ['src/data/migrations/**', '**/*.md'],
+  ignores: ['src/data/migrations/**', 'src/data/legacy-maps.json', '**/*.md'],
   sortImports: [
     'error',
     {
