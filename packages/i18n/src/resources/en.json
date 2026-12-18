@@ -212,7 +212,7 @@
     "empty": "No maps yet",
     "matches_one": "{{count}} match",
     "matches_other": "{{count}} matches",
-    "morePlays": "+{{count}} more",
+    "morePlays": "+{{count}} earlier",
     "period": {
       "all": "All time",
       "month": "Past 30 days",
