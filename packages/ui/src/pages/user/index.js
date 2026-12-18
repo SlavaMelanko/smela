@@ -1,5 +1,5 @@
 export { AccountPage } from './Account'
 export { HomePage } from './Home'
-export { MapsPage } from './Maps'
+export { MapsHistoryPage, MapsLegacyPage } from './Maps'
 export { MatchesPage } from './Matches'
 export { TeamGeneralPage, TeamMemberPage, TeamMembersPage } from './Team'

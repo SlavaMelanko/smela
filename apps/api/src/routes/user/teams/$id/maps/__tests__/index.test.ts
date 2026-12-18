@@ -28,12 +28,22 @@ describe('user GET /teams/:teamId/maps', () => {
       plays: [{ matchId: testUuids.USER_1, playedAt: '2026-12-16T19:48:40Z' }]
     }
   ]
+  const legacyMaps = [
+    {
+      name: 'Basalt',
+      workshopId: '3329258290',
+      rating: 5,
+      plays: [{ matchId: null, playedAt: '2026-12-05T13:51:34.686Z' }]
+    }
+  ]
   const workshopMap = { title: 'Basalt', imageUrl: 'image', rating: 4 }
 
   let app: Hono
   let mockTeamPermissions: any
   let mockGetTeamMaps: any
   let mockGetTeamWorkshopMaps: any
+  let mockGetLegacyMaps: any
+  let mockGetLegacyWorkshopMaps: any
 
   beforeEach(async () => {
     await moduleMocker.mock('@/data', () => ({
@@ -53,7 +63,14 @@ describe('user GET /teams/:teamId/maps', () => {
       maps: { 3070284539: workshopMap }
     }))
 
+    mockGetLegacyMaps = mock(() => ({ maps: legacyMaps }))
+    mockGetLegacyWorkshopMaps = mock(async () => ({
+      maps: { 3329258290: { ...workshopMap, rating: null } }
+    }))
+
     await moduleMocker.mock('@/use-cases/user', () => ({
+      getLegacyMaps: mockGetLegacyMaps,
+      getLegacyWorkshopMaps: mockGetLegacyWorkshopMaps,
       getTeamMaps: mockGetTeamMaps,
       getTeamWorkshopMaps: mockGetTeamWorkshopMaps
     }))
@@ -106,5 +123,29 @@ describe('user GET /teams/:teamId/maps', () => {
 
     expect(res.status).toBe(HttpStatus.FORBIDDEN)
     expect(mockGetTeamWorkshopMaps).not.toHaveBeenCalled()
+  })
+  it('returns the legacy maps', async () => {
+    const res = await get(app, `${MAPS_URL}/legacy`)
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(await res.json()).toEqual({ maps: legacyMaps })
+  })
+
+  it('returns 403 for legacy maps when membership lacks view permission', async () => {
+    mockTeamPermissions.mockImplementation(async () => [])
+
+    const res = await get(app, `${MAPS_URL}/legacy`)
+
+    expect(res.status).toBe(HttpStatus.FORBIDDEN)
+    expect(mockGetLegacyMaps).not.toHaveBeenCalled()
+  })
+  it('returns the legacy workshop maps', async () => {
+    const res = await get(app, `${MAPS_URL}/legacy/steam`)
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(mockGetLegacyWorkshopMaps).toHaveBeenCalledWith(TEST_TEAM_ID)
+    expect(await res.json()).toEqual({
+      maps: { 3329258290: { ...workshopMap, rating: null } }
+    })
   })
 })

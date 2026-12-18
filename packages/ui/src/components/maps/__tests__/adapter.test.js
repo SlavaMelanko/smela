@@ -39,6 +39,26 @@ describe('toMaps', () => {
     })
   })
 
+  it('prefers our own rating over the workshop one', () => {
+    const [rated, unrated] = toMaps(
+      {
+        maps: [
+          { ...workshopMap, rating: 2 },
+          { ...workshopMap, workshopId: '1' }
+        ]
+      },
+      {
+        workshopMaps: {
+          1: { title: 'Mirage', imageUrl: null, rating: 4 },
+          3850735651: { title: 'Nuke Sunset', imageUrl: null, rating: 4 }
+        }
+      }
+    )
+
+    expect(rated.rating).toBe(2)
+    expect(unrated.rating).toBe(4)
+  })
+
   it('counts all plays without a period', () => {
     const [map] = toMaps({
       maps: [{ ...officialMap, plays: [{ playedAt: '2026-01-01T10:00:00Z' }] }]

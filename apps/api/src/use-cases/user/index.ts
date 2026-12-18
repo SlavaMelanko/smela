@@ -1,6 +1,11 @@
 export { cancelMemberInvite, inviteMember, resendMemberInvite } from './invites'
 
-export { getTeamMaps, getTeamWorkshopMaps } from './maps'
+export {
+  getLegacyMaps,
+  getLegacyWorkshopMaps,
+  getTeamMaps,
+  getTeamWorkshopMaps
+} from './maps'
 
 export { getStandardTeamMatches, getTeamMatchAvatars } from './matches'
 

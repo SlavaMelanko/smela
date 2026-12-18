@@ -5,14 +5,14 @@ import {
   MapSortDropdown
 } from '@ui/components/maps'
 import { PageContent } from '@ui/components/PageContent'
-import { TeamMapsSection } from '@ui/components/team'
+import { TeamLegacyMapsSection, TeamMapsSection } from '@ui/components/team'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { userTeamQueryOptions } from '@ui/hooks/useTeam'
 import { useState } from 'react'
 
-export const MapsPage = () => {
+const MapsPage = ({ Section, defaultPeriod }) => {
   const { team } = useCurrentUser()
-  const [period, setPeriod] = useState(MapPeriod.Quarter)
+  const [period, setPeriod] = useState(defaultPeriod)
   const [sort, setSort] = useState(MapSort.Recent)
 
   return (
@@ -21,7 +21,7 @@ export const MapsPage = () => {
         <MapPeriodDropdown value={period} onChange={setPeriod} />
         <MapSortDropdown value={sort} onChange={setSort} />
       </div>
-      <TeamMapsSection
+      <Section
         teamId={team?.id}
         queryOptions={userTeamQueryOptions}
         period={period}
@@ -30,3 +30,12 @@ export const MapsPage = () => {
     </PageContent>
   )
 }
+
+export const MapsHistoryPage = () => (
+  <MapsPage Section={TeamMapsSection} defaultPeriod={MapPeriod.Quarter} />
+)
+
+// The legacy history has ended, so a recent period would hide most of it
+export const MapsLegacyPage = () => (
+  <MapsPage Section={TeamLegacyMapsSection} defaultPeriod={MapPeriod.All} />
+)
