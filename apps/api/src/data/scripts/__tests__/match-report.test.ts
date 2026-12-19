@@ -50,6 +50,22 @@ describe('parseMatchReport', () => {
     expect(match).toMatchObject({ mode: 'competitive', ctScore: 8, tScore: 8 })
   })
 
+  it('reads a map line wrapped across lines', () => {
+    const { match } = parseMatchReport(
+      report(
+        '`de_olsztyn_zima_v2` (competitive, ended 9:2 after 18 min, 11 rounds, 12:02 to\n12:19 UTC)'
+      )
+    )
+
+    expect(match).toMatchObject({
+      mapName: 'de_olsztyn_zima_v2',
+      ctScore: 9,
+      tScore: 2,
+      startedAt: new Date('2026-12-12T12:02:00Z'),
+      endedAt: new Date('2026-12-12T12:19:00Z')
+    })
+  })
+
   it('maps players: SteamID64, bot, side and headshot kills', () => {
     const { players } = parseMatchReport(
       report(
