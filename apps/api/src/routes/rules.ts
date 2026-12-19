@@ -8,6 +8,7 @@ import {
   NicknameConstraint,
   PasswordConstraint,
   PositionConstraint,
+  SessionLinkConstraint,
   SvgConstraint,
   WebsiteConstraint
 } from '@smela/contracts'
@@ -140,6 +141,21 @@ export const rules = {
     description,
     position: z.string().trim().max(PositionConstraint.MAX_LENGTH),
     search: z.string().trim().max(100)
+  },
+
+  session: {
+    id: uuid,
+    linkId: uuid,
+    linkTitle: z
+      .string()
+      .trim()
+      .min(1)
+      .max(SessionLinkConstraint.TITLE_MAX_LENGTH),
+    linkUrl: z
+      .string()
+      .trim()
+      .max(SessionLinkConstraint.URL_MAX_LENGTH)
+      .refine(isHttpsUrl, 'Invalid URL')
   },
 
   emailSenderProfile: {

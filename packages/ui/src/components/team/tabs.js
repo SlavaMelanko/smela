@@ -1,13 +1,19 @@
-import { Info, Play, Users } from 'lucide-react'
+import { Info, Play, Users, Video } from 'lucide-react'
 
 export const TeamTab = {
   GENERAL: 'general',
   MATCHES: 'matches',
+  SESSIONS: 'sessions',
   MEMBERS: 'members'
 }
 
-// Users see matches on their own page, so only the admin team page asks for the tab
-export const getTeamTabs = (team, t, { withMatches = false } = {}) => [
+// Users see matches and sessions on their own pages, so only the admin team
+// page asks for those tabs
+export const getTeamTabs = (
+  team,
+  t,
+  { withMatches = false, withSessions = false } = {}
+) => [
   {
     value: TeamTab.GENERAL,
     icon: Info,
@@ -19,6 +25,15 @@ export const getTeamTabs = (team, t, { withMatches = false } = {}) => [
           value: TeamTab.MATCHES,
           icon: Play,
           label: () => t('team.tabs.matches')
+        }
+      ]
+    : []),
+  ...(withSessions
+    ? [
+        {
+          value: TeamTab.SESSIONS,
+          icon: Video,
+          label: () => t('team.tabs.sessions')
         }
       ]
     : []),

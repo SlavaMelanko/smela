@@ -13,6 +13,7 @@ import {
   varchar
 } from 'drizzle-orm/pg-core'
 
+import { sessionsTable } from './sessions'
 import { teamsTable } from './teams'
 
 export const matchesTable = pgTable(
@@ -47,11 +48,17 @@ export const matchTeamsTable = pgTable(
       .references(() => matchesTable.id, { onDelete: 'cascade' }),
     teamId: uuid('team_id')
       .notNull()
-      .references(() => teamsTable.id, { onDelete: 'cascade' })
+      .references(() => teamsTable.id, { onDelete: 'cascade' }),
+    // The team's play session for the match day. Missing for matches imported
+    // before sessions existed, until an admin creates them
+    sessionId: uuid('session_id').references(() => sessionsTable.id, {
+      onDelete: 'set null'
+    })
   },
   table => [
     primaryKey({ columns: [table.matchId, table.teamId] }),
-    index('match_teams_team_index').on(table.teamId)
+    index('match_teams_team_index').on(table.teamId),
+    index('match_teams_session_index').on(table.sessionId)
   ]
 )
 

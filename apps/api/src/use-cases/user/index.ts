@@ -22,6 +22,13 @@ export {
 } from './members'
 
 export {
+  addSessionLink,
+  createTeamSessionsFromMatches,
+  getTeamSessions,
+  removeSessionLink
+} from './sessions'
+
+export {
   completeSteamConnect,
   disconnectSteam,
   getSteamAccount,

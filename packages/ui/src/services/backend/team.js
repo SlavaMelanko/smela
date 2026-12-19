@@ -19,6 +19,10 @@ import {
   TEAM_MEMBERS_DEFAULT_PERMISSIONS_PATH,
   TEAM_MEMBERS_PATH,
   TEAM_PATH,
+  TEAM_SESSION_LINK_PATH,
+  TEAM_SESSION_LINKS_PATH,
+  TEAM_SESSIONS_FROM_MATCHES_PATH,
+  TEAM_SESSIONS_PATH,
   TEAM_SWITCH_PATH,
   TEAM_WORKSHOP_MAPS_PATH,
   TEAMS_PATH
@@ -85,6 +89,34 @@ export const teamApi = {
     const path = buildPath(TEAM_MAPS_PATH, { teamId })
 
     return apiClient.get(path)
+  },
+
+  getSessions(teamId) {
+    const path = buildPath(TEAM_SESSIONS_PATH, { teamId })
+
+    return apiClient.get(path)
+  },
+
+  createSessionsFromMatches(teamId) {
+    const path = buildPath(TEAM_SESSIONS_FROM_MATCHES_PATH, { teamId })
+
+    return apiClient.post(path)
+  },
+
+  addSessionLink(teamId, sessionId, data) {
+    const path = buildPath(TEAM_SESSION_LINKS_PATH, { teamId, sessionId })
+
+    return apiClient.post(path, data)
+  },
+
+  removeSessionLink(teamId, sessionId, linkId) {
+    const path = buildPath(TEAM_SESSION_LINK_PATH, {
+      teamId,
+      sessionId,
+      linkId
+    })
+
+    return apiClient.delete(path)
   },
 
   getWorkshopMaps(teamId) {

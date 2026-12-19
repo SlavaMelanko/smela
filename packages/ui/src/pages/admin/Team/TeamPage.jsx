@@ -8,6 +8,7 @@ import {
   TeamGeneralSection,
   TeamMatchesSection,
   TeamMembersSection,
+  TeamSessionsSection,
   TeamTab
 } from '@ui/components/team'
 import { Tabs, TabsContent, TabsLine } from '@ui/components/ui'
@@ -17,19 +18,21 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { useLocation, useNavigate, useParams } from '@ui/hooks/useRouter'
 import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTeam } from '@ui/hooks/useTeam'
+import { isAdmin } from '@ui/lib/types'
 
 export const TeamPage = () => {
   const { id: teamId } = useParams()
   const { state } = useLocation()
   const navigate = useNavigate()
   const { t } = useLocale()
-  const { can } = useCurrentUser()
+  const { can, user } = useCurrentUser()
   const [activeTab, setActiveTab] = useHashTab(
     Object.values(TeamTab),
     TeamTab.GENERAL
   )
 
   const canManageTeams = can('manage:teams')
+  const canManageSessions = isAdmin(user?.role)
 
   const {
     data: team,
@@ -57,7 +60,12 @@ export const TeamPage = () => {
     <PageContent>
       <TeamPageHeader id={team.id} name={team.name} website={team.website} />
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsLine tabs={getTeamTabs(team, t, { withMatches: true })} />
+        <TabsLine
+          tabs={getTeamTabs(team, t, {
+            withMatches: true,
+            withSessions: true
+          })}
+        />
         <TabsContent value={TeamTab.GENERAL}>
           <TeamGeneralSection team={team} canManageTeams={canManageTeams} />
         </TabsContent>
@@ -66,6 +74,12 @@ export const TeamPage = () => {
           className='mx-auto w-full max-w-3xl'
         >
           <TeamMatchesSection teamId={teamId} view={MatchCardView.Minimal} />
+        </TabsContent>
+        <TabsContent
+          value={TeamTab.SESSIONS}
+          className='mx-auto w-full max-w-3xl'
+        >
+          <TeamSessionsSection teamId={teamId} canManage={canManageSessions} />
         </TabsContent>
         <TabsContent value={TeamTab.MEMBERS}>
           <TeamMembersSection

@@ -414,6 +414,47 @@
     "users": "Search by ID, name, email..."
   },
   "security": "Security",
+  "session": {
+    "empty": "No sessions yet",
+    "fromMatches": {
+      "cta": "Create sessions from matches",
+      "description_one": "{{count}} earlier match isn't in a session yet.",
+      "description_other": "{{count}} earlier matches aren't in a session yet.",
+      "success_one": "{{count}} match added to its session.",
+      "success_other": "{{count}} matches added to their sessions."
+    },
+    "matches_one": "{{count}} match",
+    "matches_other": "{{count}} matches",
+    "noLinks": "No recordings yet"
+  },
+  "sessionLink": {
+    "add": {
+      "cta": "Add",
+      "description": "Add a recording or other media for {{date}}.",
+      "success": "Link added.",
+      "title": "Add link"
+    },
+    "remove": {
+      "cta": "Remove",
+      "description": "Are you sure you want to remove {{title}}?",
+      "label": "Remove {{title}}",
+      "success": "Link removed.",
+      "title": "Remove link"
+    },
+    "title": {
+      "error": {
+        "max": "Title can't be longer than 100 characters.",
+        "required": "Title is required."
+      },
+      "label": "Title",
+      "placeholder": "Stream recording"
+    },
+    "url": {
+      "error": {
+        "max": "URL can't be longer than 2048 characters."
+      }
+    }
+  },
   "sidebar": {
     "admins": "Admins",
     "collapse": "Collapse sidebar",
@@ -424,6 +465,7 @@
     "mapsHistory": "History",
     "mapsLegacy": "Legacy",
     "matches": "Matches",
+    "sessions": "Sessions",
     "system": "System",
     "teams": "Teams",
     "users": "Users"
@@ -585,7 +627,8 @@
       "members": {
         "label": "Members",
         "withCount": "Members ({{count}})"
-      }
+      },
+      "sessions": "Sessions"
     }
   },
   "termsAndPrivacy": {

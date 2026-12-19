@@ -19,6 +19,12 @@ export const WebsiteConstraint = {
   MAX_LENGTH: 255
 }
 
+// Media link added to a play session, e.g. a stream recording
+export const SessionLinkConstraint = {
+  TITLE_MAX_LENGTH: 100,
+  URL_MAX_LENGTH: 2048
+}
+
 // Pasted SVG markup for a social link's icon
 export const SvgConstraint = {
   MIN_LENGTH: 1,

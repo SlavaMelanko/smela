@@ -1,3 +1,5 @@
+export { requireAdminRole } from './admin-role'
+
 export {
   requireAdminAuth,
   requireOwnerAuth,

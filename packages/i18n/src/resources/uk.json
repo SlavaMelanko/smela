@@ -416,6 +416,53 @@
     "users": "Шукати за ID, ім'ям, email..."
   },
   "security": "Безпека",
+  "session": {
+    "empty": "Ще немає сесій",
+    "fromMatches": {
+      "cta": "Створити сесії з матчів",
+      "description_few": "{{count}} попередні матчі ще не в сесіях.",
+      "description_many": "{{count}} попередніх матчів ще не в сесіях.",
+      "description_one": "{{count}} попередній матч ще не в сесії.",
+      "description_other": "{{count}} попереднього матчу ще не в сесіях.",
+      "success_few": "{{count}} матчі додано до сесій.",
+      "success_many": "{{count}} матчів додано до сесій.",
+      "success_one": "{{count}} матч додано до сесії.",
+      "success_other": "{{count}} матчу додано до сесій."
+    },
+    "matches_few": "{{count}} матчі",
+    "matches_many": "{{count}} матчів",
+    "matches_one": "{{count}} матч",
+    "matches_other": "{{count}} матчу",
+    "noLinks": "Ще немає записів"
+  },
+  "sessionLink": {
+    "add": {
+      "cta": "Додати",
+      "description": "Додайте запис або інше медіа за {{date}}.",
+      "success": "Посилання додано.",
+      "title": "Додати посилання"
+    },
+    "remove": {
+      "cta": "Видалити",
+      "description": "Ви впевнені, що хочете видалити {{title}}?",
+      "label": "Видалити {{title}}",
+      "success": "Посилання видалено.",
+      "title": "Видалити посилання"
+    },
+    "title": {
+      "error": {
+        "max": "Назва не може перевищувати 100 символів.",
+        "required": "Назва обовʼязкова."
+      },
+      "label": "Назва",
+      "placeholder": "Запис стріму"
+    },
+    "url": {
+      "error": {
+        "max": "URL не може перевищувати 2048 символів."
+      }
+    }
+  },
   "sidebar": {
     "admins": "Адміни",
     "collapse": "Згорнути бічну панель",
@@ -426,6 +473,7 @@
     "mapsHistory": "Історія",
     "mapsLegacy": "Архів",
     "matches": "Матчі",
+    "sessions": "Сесії",
     "system": "Система",
     "teams": "Команди",
     "users": "Користувачі"
@@ -587,7 +635,8 @@
       "members": {
         "label": "Учасники",
         "withCount": "Учасники ({{count}})"
-      }
+      },
+      "sessions": "Сесії"
     }
   },
   "termsAndPrivacy": {

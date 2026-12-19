@@ -6,7 +6,8 @@ import {
   Play,
   ShieldCheck,
   User,
-  Users
+  Users,
+  Video
 } from 'lucide-react'
 
 export const getUserMenuItems = () => [
@@ -19,6 +20,12 @@ export const getUserMenuItems = () => [
     title: 'sidebar.matches',
     url: '/matches',
     icon: Play,
+    teamPermission: 'view:teams'
+  },
+  {
+    title: 'sidebar.sessions',
+    url: '/sessions',
+    icon: Video,
     teamPermission: 'view:teams'
   },
   {

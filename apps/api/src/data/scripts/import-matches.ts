@@ -4,7 +4,8 @@
  * Import finished matches from log parser reports (Markdown) into the database
  *
  * Every match is linked to the team in TEAM_ID. A match that is already
- * imported is skipped, but it is still linked to the team.
+ * imported is skipped, but it is still linked to the team. Each match joins
+ * the team's session for its day, and a missing session is created.
  *
  * Usage:
  *   TEAM_ID=<team uuid> bun --env-file=src/data/scripts/.env src/data/scripts/import-matches.ts <report.md>...
@@ -15,6 +16,7 @@ import { and, eq } from 'drizzle-orm'
 import { readFile } from 'node:fs/promises'
 
 import { db } from '../clients'
+import { sessionRepo } from '../repositories'
 import { matchesTable, matchPlayersTable, matchTeamsTable } from '../schema'
 import { parseMatchReport } from './match-report'
 
@@ -81,6 +83,8 @@ const importReport = async (file: string) => {
         }))
       )
     }
+
+    await sessionRepo.assignTeamMatchesToSessions(teamId, tx)
   })
 
   console.log(`✅ ${file}: ${label}`)

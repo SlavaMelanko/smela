@@ -26,10 +26,11 @@ describe('useSidebarMenu: user menu', () => {
     expect(renderMenu()).toEqual(['/home'])
   })
 
-  it('shows Matches and Maps with the team view permission', () => {
+  it('shows Matches, Sessions and Maps with the team view permission', () => {
     expect(renderMenu(['view:teams'])).toEqual([
       '/home',
       '/matches',
+      '/sessions',
       ['/maps/history', '/maps/legacy']
     ])
   })

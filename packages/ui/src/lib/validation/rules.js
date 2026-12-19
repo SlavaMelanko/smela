@@ -11,6 +11,7 @@ import {
   NicknameConstraint,
   PasswordConstraint,
   PositionConstraint,
+  SessionLinkConstraint,
   SvgConstraint,
   WebsiteConstraint
 } from './constants'
@@ -80,6 +81,16 @@ export const url = {
 
   required: requiredStr('url.error.required')
     .max(WebsiteConstraint.MAX_LENGTH, 'url.error.max')
+    .refine(isHttpsUrl, 'url.error.format')
+}
+
+export const sessionLink = {
+  title: requiredStr('sessionLink.title.error.required').max(
+    SessionLinkConstraint.TITLE_MAX_LENGTH,
+    'sessionLink.title.error.max'
+  ),
+  url: requiredStr('url.error.required')
+    .max(SessionLinkConstraint.URL_MAX_LENGTH, 'sessionLink.url.error.max')
     .refine(isHttpsUrl, 'url.error.format')
 }
 

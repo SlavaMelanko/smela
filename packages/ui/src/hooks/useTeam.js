@@ -18,6 +18,7 @@ export const teamKeys = {
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
   maps: teamId => [...teamKeys.team(teamId), 'maps'],
   workshopMaps: teamId => [...teamKeys.maps(teamId), 'steam'],
+  sessions: teamId => [...teamKeys.team(teamId), 'sessions'],
   legacyMaps: teamId => [...teamKeys.team(teamId), 'legacyMaps'],
   legacyWorkshopMaps: teamId => [...teamKeys.legacyMaps(teamId), 'steam'],
   members: teamId => [...teamKeys.team(teamId), 'members'],
@@ -481,3 +482,39 @@ export const useLeaveUserTeam = (teamId, memberId) => {
     }
   })
 }
+
+export const useTeamSessions = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.sessions(teamId),
+    queryFn: () => teamApi.getSessions(teamId),
+    enabled: !!teamId,
+    ...teamQueryOptions,
+    ...options
+  })
+}
+
+const useTeamSessionsMutation = (teamId, mutationFn) => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: teamKeys.sessions(teamId) })
+    }
+  })
+}
+
+export const useCreateTeamSessionsFromMatches = teamId =>
+  useTeamSessionsMutation(teamId, () =>
+    teamApi.createSessionsFromMatches(teamId)
+  )
+
+export const useAddTeamSessionLink = teamId =>
+  useTeamSessionsMutation(teamId, ({ sessionId, ...data }) =>
+    teamApi.addSessionLink(teamId, sessionId, data)
+  )
+
+export const useRemoveTeamSessionLink = teamId =>
+  useTeamSessionsMutation(teamId, ({ sessionId, linkId }) =>
+    teamApi.removeSessionLink(teamId, sessionId, linkId)
+  )

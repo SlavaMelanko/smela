@@ -16,6 +16,7 @@ import { teamsMapsRoute } from './maps'
 import { teamsMatchesRoute } from './matches'
 import { teamsMembersRoute } from './members'
 import { teamIdParamsSchema, updateTeamBodySchema } from './schema'
+import { teamsSessionsRoute } from './sessions'
 
 export const teamByIdRoute = new Hono<AppContext>()
 
@@ -86,3 +87,4 @@ teamByIdRoute.post(
 teamByIdRoute.route('/members', teamsMembersRoute)
 teamByIdRoute.route('/matches', teamsMatchesRoute)
 teamByIdRoute.route('/maps', teamsMapsRoute)
+teamByIdRoute.route('/sessions', teamsSessionsRoute)

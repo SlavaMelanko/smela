@@ -22,6 +22,13 @@
       "when": 1797164851282,
       "tag": "0002_absurd_loa",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797708468744,
+      "tag": "0003_match_sessions",
+      "breakpoints": true
     }
   ]
 }
