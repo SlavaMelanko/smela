@@ -5,10 +5,12 @@ import { useTeamSessions, useTeamWorkshopMaps } from '@ui/hooks/useTeam'
 import { ManagedSessions } from './ManagedSessions'
 
 // Everyone with team access sees the sessions. Links and creating sessions
-// from older matches are admin-only, so canManage comes from the admin app
+// from older matches are admin-only, so canManage comes from the admin app.
+// getMatchLink points each match at the feed that holds it, which differs per app
 export const TeamSessionsSection = ({
   teamId,
   queryOptions,
+  getMatchLink,
   canManage = false
 }) => {
   const { data, isPending, isError, error, refetch } = useTeamSessions(
@@ -30,13 +32,14 @@ export const TeamSessionsSection = ({
   const sessions = toSessions(data, { workshopMaps })
 
   if (!canManage) {
-    return <Sessions sessions={sessions} />
+    return <Sessions sessions={sessions} getMatchLink={getMatchLink} />
   }
 
   return (
     <ManagedSessions
       teamId={teamId}
       sessions={sessions}
+      getMatchLink={getMatchLink}
       unassignedMatchCount={data.unassignedMatchCount}
     />
   )

@@ -7,7 +7,7 @@ export {
 } from './alert'
 export { Avatar, AvatarFallback, AvatarImage, AvatarStatus } from './avatar'
 export { Badge } from './badge'
-export { Button } from './button'
+export { Button, buttonVariants } from './button'
 export {
   Card,
   CardAction,

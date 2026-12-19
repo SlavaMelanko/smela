@@ -1,5 +1,5 @@
 export { toMap, toMatch, toMatches } from './adapter'
-export { MatchCardView } from './match'
+export { MatchCardView, matchElementId } from './match'
 export { MatchCard } from './MatchCard'
 export { MatchCardViewDropdown } from './MatchCardViewDropdown'
 export { Matches } from './Matches'

@@ -11,7 +11,8 @@ export const TeamMatchesSection = ({
   teamId,
   viewerSteamId,
   view,
-  queryOptions
+  queryOptions,
+  focusedMatchId
 }) => {
   const { data, isPending, isError, error, refetch } = useTeamMatches(
     teamId,
@@ -36,6 +37,7 @@ export const TeamMatchesSection = ({
     <Matches
       matches={toMatches(data, viewerSteamId, { avatars, workshopMaps })}
       view={view}
+      focusedMatchId={focusedMatchId}
     />
   )
 }

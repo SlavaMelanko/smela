@@ -3,6 +3,8 @@ import { TeamSessionsSection } from '@ui/components/team'
 import { useCurrentUser } from '@ui/hooks/useAuth'
 import { userTeamQueryOptions } from '@ui/hooks/useTeam'
 
+const getMatchLink = match => `/matches?match=${match.id}`
+
 export const SessionsPage = () => {
   const { team } = useCurrentUser()
 
@@ -11,6 +13,7 @@ export const SessionsPage = () => {
       <TeamSessionsSection
         teamId={team?.id}
         queryOptions={userTeamQueryOptions}
+        getMatchLink={getMatchLink}
       />
     </PageContent>
   )

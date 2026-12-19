@@ -5,7 +5,12 @@ import { CreateSessionsFromMatches } from './CreateSessionsFromMatches'
 
 // Admin view: link controls on every session, and a way to put older
 // matches into sessions
-export const ManagedSessions = ({ teamId, sessions, unassignedMatchCount }) => {
+export const ManagedSessions = ({
+  teamId,
+  sessions,
+  getMatchLink,
+  unassignedMatchCount
+}) => {
   const formatSessionDate = useSessionDate()
   const { openAddLinkDialog, openRemoveLinkDialog } =
     useSessionLinkDialogs(teamId)
@@ -20,6 +25,7 @@ export const ManagedSessions = ({ teamId, sessions, unassignedMatchCount }) => {
       )}
       <Sessions
         sessions={sessions}
+        getMatchLink={getMatchLink}
         onAddLink={session =>
           openAddLinkDialog(session, formatSessionDate(session.date))
         }

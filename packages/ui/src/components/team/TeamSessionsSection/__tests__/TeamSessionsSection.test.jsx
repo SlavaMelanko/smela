@@ -96,6 +96,24 @@ describe('TeamSessionsSection', () => {
     )
   })
 
+  it('links each match to the feed that holds it', async () => {
+    renderSection({ getMatchLink: match => `/matches?match=${match.id}` })
+
+    expect(
+      await screen.findByRole('link', { name: 'Open the Dust2 match' })
+    ).toHaveAttribute('href', '/matches?match=match-1')
+  })
+
+  it('shows no match links when the app gives none', async () => {
+    renderSection()
+
+    await screen.findByText('Dust2')
+
+    expect(
+      screen.queryByRole('link', { name: /Open the/ })
+    ).not.toBeInTheDocument()
+  })
+
   it('hides admin controls from members', async () => {
     renderSection()
 

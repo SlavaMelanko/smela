@@ -3,6 +3,9 @@ export const Side = {
   T: 't'
 }
 
+// DOM id of a match card in the feed, so a link can scroll to it
+export const matchElementId = matchId => `match-${matchId}`
+
 export const MatchResult = {
   Win: 'win',
   Loss: 'loss',

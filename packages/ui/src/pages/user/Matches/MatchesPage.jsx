@@ -11,11 +11,13 @@ import { useConnectSteamFlow } from '@ui/hooks/useConnectSteamFlow'
 import { useSteamAccount } from '@ui/hooks/useSteam'
 import { useSteamToast } from '@ui/hooks/useSteamToast'
 import { userTeamQueryOptions } from '@ui/hooks/useTeam'
+import { useUrlParams } from '@ui/hooks/useUrlParams'
 import { SteamReturnPage } from '@ui/lib/types'
 
 export const MatchesPage = () => {
   const { team } = useCurrentUser()
   const [view, setView] = useMatchCardView()
+  const { match: focusedMatchId } = useUrlParams(['match'])
 
   useSteamToast()
 
@@ -46,6 +48,7 @@ export const MatchesPage = () => {
             viewerSteamId={steam?.steamId}
             view={view}
             queryOptions={userTeamQueryOptions}
+            focusedMatchId={focusedMatchId}
           />
         </>
       )}

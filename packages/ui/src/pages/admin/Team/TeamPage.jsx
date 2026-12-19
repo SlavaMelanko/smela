@@ -18,7 +18,11 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { useLocation, useNavigate, useParams } from '@ui/hooks/useRouter'
 import { useSpinDelay } from '@ui/hooks/useSpinDelay'
 import { useTeam } from '@ui/hooks/useTeam'
+import { useUrlParams } from '@ui/hooks/useUrlParams'
 import { isAdmin } from '@ui/lib/types'
+
+// Stays on this team page and switches to the Matches tab
+const getMatchLink = match => `?match=${match.id}#${TeamTab.MATCHES}`
 
 export const TeamPage = () => {
   const { id: teamId } = useParams()
@@ -30,6 +34,8 @@ export const TeamPage = () => {
     Object.values(TeamTab),
     TeamTab.GENERAL
   )
+
+  const { match: focusedMatchId } = useUrlParams(['match'])
 
   const canManageTeams = can('manage:teams')
   const canManageSessions = isAdmin(user?.role)
@@ -73,13 +79,21 @@ export const TeamPage = () => {
           value={TeamTab.MATCHES}
           className='mx-auto w-full max-w-3xl'
         >
-          <TeamMatchesSection teamId={teamId} view={MatchCardView.Minimal} />
+          <TeamMatchesSection
+            teamId={teamId}
+            view={MatchCardView.Minimal}
+            focusedMatchId={focusedMatchId}
+          />
         </TabsContent>
         <TabsContent
           value={TeamTab.SESSIONS}
           className='mx-auto w-full max-w-3xl'
         >
-          <TeamSessionsSection teamId={teamId} canManage={canManageSessions} />
+          <TeamSessionsSection
+            teamId={teamId}
+            getMatchLink={getMatchLink}
+            canManage={canManageSessions}
+          />
         </TabsContent>
         <TabsContent value={TeamTab.MEMBERS}>
           <TeamMembersSection

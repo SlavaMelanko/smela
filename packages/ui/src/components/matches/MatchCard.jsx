@@ -4,6 +4,7 @@ import {
   CollapsibleContent,
   Separator
 } from '@ui/components/ui'
+import { cn } from '@ui/lib/utils'
 import { useState } from 'react'
 
 import { ExpandToggle } from './ExpandToggle'
@@ -13,8 +14,10 @@ import { MatchPlayerStats } from './MatchPlayerStats'
 import { MatchTeamStats } from './MatchTeamStats'
 import { ToggleRow } from './ToggleRow'
 
-const TeamCard = ({ match }) => (
-  <Card className='gap-4'>
+const highlightClass = 'ring-2 ring-primary'
+
+const TeamCard = ({ match, className }) => (
+  <Card className={cn('gap-4', className)}>
     <MatchHeader match={match} />
     <Separator />
     <MatchPlayerStats match={match} />
@@ -24,12 +27,12 @@ const TeamCard = ({ match }) => (
 )
 
 // Personal and minimal cards hide team stats until the viewer expands them
-const CollapsibleCard = ({ match, view, defaultOpen }) => {
+const CollapsibleCard = ({ match, view, defaultOpen, className }) => {
   const [open, setOpen] = useState(defaultOpen)
   const toggle = () => setOpen(prev => !prev)
 
   return (
-    <Card>
+    <Card className={className}>
       <Collapsible
         open={open}
         onOpenChange={setOpen}
@@ -60,10 +63,19 @@ const CollapsibleCard = ({ match, view, defaultOpen }) => {
 export const MatchCard = ({
   match,
   view = MatchCardView.Personal,
-  defaultOpen = false
-}) =>
-  view === MatchCardView.Team ? (
-    <TeamCard match={match} />
+  defaultOpen = false,
+  highlighted = false
+}) => {
+  const className = highlighted ? highlightClass : undefined
+
+  return view === MatchCardView.Team ? (
+    <TeamCard match={match} className={className} />
   ) : (
-    <CollapsibleCard match={match} view={view} defaultOpen={defaultOpen} />
+    <CollapsibleCard
+      match={match}
+      view={view}
+      defaultOpen={defaultOpen}
+      className={className}
+    />
   )
+}

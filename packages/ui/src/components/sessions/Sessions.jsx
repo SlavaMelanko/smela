@@ -3,7 +3,12 @@ import { useLocale } from '@ui/hooks/useLocale'
 
 import { SessionCard } from './SessionCard'
 
-export const Sessions = ({ sessions, onAddLink, onRemoveLink }) => {
+export const Sessions = ({
+  sessions,
+  getMatchLink,
+  onAddLink,
+  onRemoveLink
+}) => {
   const { t } = useLocale()
 
   if (!sessions.length) {
@@ -16,6 +21,7 @@ export const Sessions = ({ sessions, onAddLink, onRemoveLink }) => {
         <li key={session.id}>
           <SessionCard
             session={session}
+            getMatchLink={getMatchLink}
             onAddLink={onAddLink}
             onRemoveLink={onRemoveLink}
           />

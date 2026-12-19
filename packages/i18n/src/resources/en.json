@@ -425,7 +425,8 @@
     },
     "matches_one": "{{count}} match",
     "matches_other": "{{count}} matches",
-    "noLinks": "No recordings yet"
+    "noLinks": "No recordings yet",
+    "openMatch": "Open the {{map}} match"
   },
   "sessionLink": {
     "add": {

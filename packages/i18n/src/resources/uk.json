@@ -433,7 +433,8 @@
     "matches_many": "{{count}} матчів",
     "matches_one": "{{count}} матч",
     "matches_other": "{{count}} матчу",
-    "noLinks": "Ще немає записів"
+    "noLinks": "Ще немає записів",
+    "openMatch": "Відкрити матч на {{map}}"
   },
   "sessionLink": {
     "add": {

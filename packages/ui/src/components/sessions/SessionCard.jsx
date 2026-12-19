@@ -1,12 +1,39 @@
 import { MatchHeader } from '@ui/components/matches'
-import { Badge, Button, Card, Separator } from '@ui/components/ui'
+import {
+  Badge,
+  Button,
+  buttonVariants,
+  Card,
+  Separator
+} from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
-import { Plus } from 'lucide-react'
+import { RouterLink } from '@ui/hooks/useRouter'
+import { ArrowUpRight, Plus } from 'lucide-react'
 
 import { SessionLinks } from './SessionLinks'
 import { useSessionDate } from './useSessionDate'
 
-export const SessionCard = ({ session, onAddLink, onRemoveLink }) => {
+const OpenMatchLink = ({ match, to }) => {
+  const { t } = useLocale()
+
+  return (
+    <RouterLink
+      to={to}
+      aria-label={t('session.openMatch', { map: match.map.name })}
+      title={t('session.openMatch', { map: match.map.name })}
+      className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+    >
+      <ArrowUpRight />
+    </RouterLink>
+  )
+}
+
+export const SessionCard = ({
+  session,
+  getMatchLink,
+  onAddLink,
+  onRemoveLink
+}) => {
   const { t } = useLocale()
   const formatSessionDate = useSessionDate()
 
@@ -42,7 +69,14 @@ export const SessionCard = ({ session, onAddLink, onRemoveLink }) => {
           <ul className='flex flex-col gap-3'>
             {session.matches.map(match => (
               <li key={match.id}>
-                <MatchHeader match={match} />
+                <MatchHeader
+                  match={match}
+                  action={
+                    getMatchLink && (
+                      <OpenMatchLink match={match} to={getMatchLink(match)} />
+                    )
+                  }
+                />
               </li>
             ))}
           </ul>

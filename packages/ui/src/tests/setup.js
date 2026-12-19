@@ -18,6 +18,9 @@ Object.defineProperty(navigator, 'locks', {
   value: { request: (_name, callback) => callback() }
 })
 
+// JSDOM has no layout, so scrolling is a no-op that tests can assert on
+Element.prototype.scrollIntoView = vi.fn()
+
 // Mock fetch globally
 globalThis.fetch = vi.fn()
 
