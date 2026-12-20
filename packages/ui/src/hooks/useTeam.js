@@ -16,10 +16,11 @@ export const teamKeys = {
   teamsList: params => [...teamKeys.teams(), 'list', params],
   team: id => [...teamKeys.teams(), id],
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
+  matchesLists: teamId => [...teamKeys.matches(teamId), 'list'],
+  matchesList: (teamId, filter) => [...teamKeys.matchesLists(teamId), filter],
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
   maps: teamId => [...teamKeys.team(teamId), 'maps'],
   mapsList: (teamId, filter) => [...teamKeys.maps(teamId), 'list', filter],
-  workshopMaps: teamId => [...teamKeys.maps(teamId), 'steam'],
   legacyMaps: teamId => [...teamKeys.team(teamId), 'legacyMaps'],
   legacyMapsList: (teamId, filter) => [
     ...teamKeys.legacyMaps(teamId),
@@ -196,34 +197,11 @@ export const useUpdateTeam = teamId => {
   })
 }
 
-export const useTeamMatches = (teamId, options = {}) => {
-  return useQuery({
-    queryKey: teamKeys.matches(teamId),
-    queryFn: () => teamApi.getMatches(teamId),
-    enabled: !!teamId,
-    ...teamQueryOptions,
-    ...options
-  })
-}
-
-// Best effort: Steam can be slow or down, and the matches show letters until avatars arrive
-export const useTeamMatchAvatars = (teamId, options = {}) => {
-  return useQuery({
-    queryKey: teamKeys.matchAvatars(teamId),
-    queryFn: () => teamApi.getMatchAvatars(teamId),
-    select: data => data.avatars,
-    enabled: !!teamId,
-    staleTime: 60 * 60 * 1000, // avatars rarely change, so spare Steam calls
-    refetchOnWindowFocus: false,
-    retry: false,
-    ...options
-  })
-}
-
-// Maps come from our cache at once. A stale cache is synced with Steam once
-// per team and visit, and the lists are fetched again only when something
-// changed, so a Steam failure keeps the cached copy without retrying in a
-// loop. The sync is silent: its failure never leaves the page
+// Map details come from our cache at once, on the maps and matches pages. A
+// stale cache is synced with Steam once per team and visit, and the list is
+// fetched again only when something changed, so a Steam failure keeps the
+// cached copy without retrying in a loop. The sync is silent: its failure
+// never leaves the page
 const useRefreshWhenStale = ({ teamId, stale, refresh, queryKey }) => {
   const queryClient = useQueryClient()
   const refreshedTeamId = useRef(null)
@@ -251,6 +229,41 @@ const useRefreshWhenStale = ({ teamId, stale, refresh, queryKey }) => {
 const keepTeamPreviousData = teamId => (previousData, previousQuery) =>
   previousQuery?.queryKey.includes(teamId) ? previousData : undefined
 
+// Its map details come from the same cache as the maps list
+export const useTeamMatches = (teamId, filter, options = {}) => {
+  const query = useQuery({
+    queryKey: teamKeys.matchesList(teamId, filter),
+    queryFn: () => teamApi.getMatches(teamId, filter),
+    enabled: !!teamId,
+    placeholderData: keepTeamPreviousData(teamId),
+    ...teamQueryOptions,
+    ...options
+  })
+
+  useRefreshWhenStale({
+    teamId,
+    stale: query.data?.stale,
+    refresh: () => teamApi.refreshMaps(teamId),
+    queryKey: teamKeys.matchesLists(teamId)
+  })
+
+  return query
+}
+
+// Best effort: Steam can be slow or down, and the matches show letters until avatars arrive
+export const useTeamMatchAvatars = (teamId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.matchAvatars(teamId),
+    queryFn: () => teamApi.getMatchAvatars(teamId),
+    select: data => data.avatars,
+    enabled: !!teamId,
+    staleTime: 60 * 60 * 1000, // avatars rarely change, so spare Steam calls
+    refetchOnWindowFocus: false,
+    retry: false,
+    ...options
+  })
+}
+
 export const useTeamMaps = (teamId, filter, options = {}) => {
   const query = useQuery({
     queryKey: teamKeys.mapsList(teamId, filter),
@@ -269,21 +282,6 @@ export const useTeamMaps = (teamId, filter, options = {}) => {
   })
 
   return query
-}
-
-// Best effort like avatars: maps show letters and an id-based name until
-// workshop details arrive, and official maps always do
-export const useTeamWorkshopMaps = (teamId, options = {}) => {
-  return useQuery({
-    queryKey: teamKeys.workshopMaps(teamId),
-    queryFn: () => teamApi.getWorkshopMaps(teamId),
-    select: data => data.maps,
-    enabled: !!teamId,
-    staleTime: 24 * 60 * 60 * 1000, // workshop details rarely change
-    refetchOnWindowFocus: false,
-    retry: false,
-    ...options
-  })
 }
 
 // The legacy history never changes, so each list is fetched once per session

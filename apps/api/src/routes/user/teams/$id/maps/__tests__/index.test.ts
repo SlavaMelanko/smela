@@ -38,12 +38,10 @@ describe('user GET /teams/:teamId/maps', () => {
       plays: [{ matchId: null, playedAt: '2026-12-05T13:51:34.686Z' }]
     }
   ]
-  const workshopMap = { title: 'Basalt', imageUrl: 'image', rating: 4 }
 
   let app: Hono
   let mockTeamPermissions: any
   let mockGetTeamMaps: any
-  let mockGetTeamWorkshopMaps: any
   let mockGetLegacyMaps: any
   let mockRefreshTeamWorkshopMaps: any
   let mockRefreshLegacyWorkshopMaps: any
@@ -62,9 +60,6 @@ describe('user GET /teams/:teamId/maps', () => {
     }))
 
     mockGetTeamMaps = mock(async () => ({ maps, stale: false }))
-    mockGetTeamWorkshopMaps = mock(async () => ({
-      maps: { 3070284539: workshopMap }
-    }))
 
     mockGetLegacyMaps = mock(async () => ({ maps: legacyMaps, stale: true }))
     mockRefreshTeamWorkshopMaps = mock(async () => ({ refreshed: 2 }))
@@ -73,7 +68,6 @@ describe('user GET /teams/:teamId/maps', () => {
     await moduleMocker.mock('@/use-cases/user', () => ({
       getLegacyMaps: mockGetLegacyMaps,
       getTeamMaps: mockGetTeamMaps,
-      getTeamWorkshopMaps: mockGetTeamWorkshopMaps,
       refreshLegacyWorkshopMaps: mockRefreshLegacyWorkshopMaps,
       refreshTeamWorkshopMaps: mockRefreshTeamWorkshopMaps
     }))
@@ -152,22 +146,6 @@ describe('user GET /teams/:teamId/maps', () => {
     expect(mockGetTeamMaps).not.toHaveBeenCalled()
   })
 
-  it('returns the workshop maps', async () => {
-    const res = await get(app, `${MAPS_URL}/steam`)
-
-    expect(res.status).toBe(HttpStatus.OK)
-    expect(mockGetTeamWorkshopMaps).toHaveBeenCalledWith(TEST_TEAM_ID)
-    expect(await res.json()).toEqual({ maps: { 3070284539: workshopMap } })
-  })
-
-  it('returns 403 for workshop maps when membership lacks view permission', async () => {
-    mockTeamPermissions.mockImplementation(async () => [])
-
-    const res = await get(app, `${MAPS_URL}/steam`)
-
-    expect(res.status).toBe(HttpStatus.FORBIDDEN)
-    expect(mockGetTeamWorkshopMaps).not.toHaveBeenCalled()
-  })
   it('returns the legacy maps', async () => {
     const res = await get(app, `${MAPS_URL}/legacy?sort=topRated`)
 

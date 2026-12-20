@@ -21,7 +21,6 @@ import {
   TEAM_MEMBERS_PATH,
   TEAM_PATH,
   TEAM_SWITCH_PATH,
-  TEAM_WORKSHOP_MAPS_PATH,
   TEAMS_PATH
 } from './paths'
 
@@ -70,10 +69,10 @@ export const teamApi = {
     return apiClient.post(path)
   },
 
-  getMatches(teamId) {
+  getMatches(teamId, params) {
     const path = buildPath(TEAM_MATCHES_PATH, { teamId })
 
-    return apiClient.get(path)
+    return apiClient.get(withQuery(path, params))
   },
 
   getMatchAvatars(teamId) {
@@ -92,12 +91,6 @@ export const teamApi = {
     const path = buildPath(TEAM_MAPS_REFRESH_PATH, { teamId })
 
     return apiClient.post(path)
-  },
-
-  getWorkshopMaps(teamId) {
-    const path = buildPath(TEAM_WORKSHOP_MAPS_PATH, { teamId })
-
-    return apiClient.get(path)
   },
 
   getLegacyMaps(teamId, params) {

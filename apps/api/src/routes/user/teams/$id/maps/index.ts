@@ -8,7 +8,6 @@ import { Permission } from '@/types'
 import {
   getLegacyMaps,
   getTeamMaps,
-  getTeamWorkshopMaps,
   refreshLegacyWorkshopMaps,
   refreshTeamWorkshopMaps
 } from '@/use-cases/user'
@@ -68,20 +67,6 @@ teamsMapsRoute.post(
     const { teamId } = c.req.valid('param')
 
     const result = await refreshLegacyWorkshopMaps(teamId)
-
-    return c.json(result, HttpStatus.OK)
-  }
-)
-
-// Follow-up to the maps list: calls Steam, so it can fail without breaking the list
-teamsMapsRoute.get(
-  '/steam',
-  validateParams(teamIdParamsSchema),
-  requireTeamAccess(Permission.ViewTeams),
-  async c => {
-    const { teamId } = c.req.valid('param')
-
-    const result = await getTeamWorkshopMaps(teamId)
 
     return c.json(result, HttpStatus.OK)
   }
