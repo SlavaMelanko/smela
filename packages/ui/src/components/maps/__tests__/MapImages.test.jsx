@@ -19,7 +19,7 @@ describe('MapImages', () => {
     ).toEqual(['1 of 3', '2 of 3', '3 of 3'])
   })
 
-  it('loads only the first image before it is scrolled to', () => {
+  it('loads only the end images before they are scrolled to', () => {
     const { container } = renderWithProviders(
       <MapImages imageUrls={imageUrls} />
     )
@@ -28,7 +28,7 @@ describe('MapImages', () => {
       [...container.querySelectorAll('img')].map(img =>
         img.getAttribute('loading')
       )
-    ).toEqual(['eager', 'lazy', 'lazy'])
+    ).toEqual(['eager', 'lazy', 'eager'])
   })
 
   it('keeps both buttons enabled, since they wrap around', () => {
