@@ -12,7 +12,7 @@ const SlideButton = ({ ref, label, className, children, ...props }) => (
     type='button'
     aria-label={label}
     className={cn(
-      'absolute top-1/2 flex size-8 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full text-white opacity-0 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)] transition-opacity focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none enabled:group-hover/card:opacity-100 enabled:focus-visible:opacity-100 disabled:pointer-events-none',
+      'absolute top-1/2 flex size-8 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center rounded-full text-white opacity-0 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)] transition-opacity focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none enabled:group-hover/card:opacity-100 enabled:focus-visible:opacity-100 disabled:pointer-events-none',
       className
     )}
     {...props}
