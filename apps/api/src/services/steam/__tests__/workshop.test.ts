@@ -29,7 +29,7 @@ describe('fetchWorkshopMaps', () => {
     fetchSpy.mockRestore()
   })
 
-  it('maps each visible workshop id to its title, image, and rating', async () => {
+  it('maps each visible workshop id to its title, images, and rating', async () => {
     fetchSpy.mockResolvedValueOnce(
       detailsResponse([
         {
@@ -47,13 +47,14 @@ describe('fetchWorkshopMaps', () => {
 
     expect(maps).toEqual(
       new Map([
-        ['1', { title: 'Basalt', imageUrl: 'https://img/1', rating: 4.5 }]
+        ['1', { title: 'Basalt', imageUrls: ['https://img/1'], rating: 4.5 }]
       ])
     )
 
     const url = new URL(String(fetchSpy.mock.calls[0]?.[0]))
 
     expect(url.searchParams.get('includevotes')).toBe('true')
+    expect(url.searchParams.get('includeadditionalpreviews')).toBe('true')
     expect(url.searchParams.get('publishedfileids[1]')).toBe('2')
   })
 
@@ -67,6 +68,55 @@ describe('fetchWorkshopMaps', () => {
     await fetchWorkshopMaps(ids)
 
     expect(fetchSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('puts the cover first, then image previews in Steam order', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      detailsResponse([
+        {
+          publishedfileid: '1',
+          result: 1,
+          preview_url: 'https://img/cover',
+          previews: [
+            { sortorder: 3, url: 'https://img/b', preview_type: 0 },
+            { sortorder: 2, preview_type: 1 },
+            { sortorder: 1, url: 'https://img/a', preview_type: 0 }
+          ]
+        }
+      ])
+    )
+
+    const maps = await fetchWorkshopMaps(['1'])
+
+    expect(maps.get('1')?.imageUrls).toEqual([
+      'https://img/cover',
+      'https://img/a',
+      'https://img/b'
+    ])
+  })
+
+  it('reads a preview without zero-value fields as the first image', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      detailsResponse([
+        {
+          publishedfileid: '1',
+          result: 1,
+          preview_url: 'https://img/cover',
+          previews: [
+            { sortorder: 1, url: 'https://img/b', preview_type: 0 },
+            { url: 'https://img/a' }
+          ]
+        }
+      ])
+    )
+
+    const maps = await fetchWorkshopMaps(['1'])
+
+    expect(maps.get('1')?.imageUrls).toEqual([
+      'https://img/cover',
+      'https://img/a',
+      'https://img/b'
+    ])
   })
 
   it('has no rating for an item without votes', async () => {
