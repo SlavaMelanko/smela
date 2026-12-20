@@ -1,8 +1,7 @@
 import { OptionsDropdown } from '@ui/components/OptionsDropdown'
 import { useLocale } from '@ui/hooks/useLocale'
+import { MapSort } from '@ui/lib/types'
 import { ArrowDownWideNarrow } from 'lucide-react'
-
-import { MapSort } from './map'
 
 export const MapSortDropdown = ({ className, value, onChange }) => {
   const { t } = useLocale()

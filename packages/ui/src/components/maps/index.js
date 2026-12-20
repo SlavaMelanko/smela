@@ -1,5 +1,4 @@
 export { toMaps } from './adapter'
-export { MapPeriod, MapSort, periodStart, sortMaps } from './map'
 export { MapCard } from './MapCard'
 export { MapPeriodDropdown } from './MapPeriodDropdown'
 export { Maps } from './Maps'

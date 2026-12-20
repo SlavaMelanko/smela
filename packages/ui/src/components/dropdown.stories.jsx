@@ -1,12 +1,7 @@
 import { useTable } from '@tanstack/react-table'
 import { AccountDropdown } from '@ui/components/Header/AccountDropdown'
 import { LanguageDropdown } from '@ui/components/LanguageDropdown'
-import {
-  MapPeriod,
-  MapPeriodDropdown,
-  MapSort,
-  MapSortDropdown
-} from '@ui/components/maps'
+import { MapPeriodDropdown, MapSortDropdown } from '@ui/components/maps'
 import { MatchCardView, MatchCardViewDropdown } from '@ui/components/matches'
 import {
   CopyIdMenuItem,
@@ -30,7 +25,7 @@ import {
 } from '@ui/components/ui/table'
 import { StatusDropdown } from '@ui/components/UserStatus'
 import { useLocale } from '@ui/hooks/useLocale'
-import { UserStatus } from '@ui/lib/types'
+import { MapPeriod, MapSort, UserStatus } from '@ui/lib/types'
 import { LogOut, MapIcon, User } from 'lucide-react'
 import { useState } from 'react'
 

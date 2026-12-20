@@ -1,11 +1,9 @@
-import { Side, toMapName } from './match'
+import { Side, toMapName, toWorkshopUrl } from './match'
 
 // Same values as match_players.side
 const sideByNumber = { 2: Side.T, 3: Side.CT }
 
 const STEAM_PROFILE_URL = 'https://steamcommunity.com/profiles/'
-const STEAM_WORKSHOP_URL =
-  'https://steamcommunity.com/sharedfiles/filedetails/?id='
 
 // Bots have no Steam id, so they never match the viewer
 const isOwner = (steamId, viewerSteamId) =>
@@ -44,7 +42,7 @@ export const toMap = ({ mapName, workshopId }, workshopMaps) => {
   return {
     id: mapName,
     name: toMapName(workshopMap?.title || mapName),
-    url: workshopId ? `${STEAM_WORKSHOP_URL}${workshopId}` : null,
+    url: toWorkshopUrl(workshopId),
     imageUrl: workshopMap?.imageUrl ?? null,
     rating: workshopMap?.rating ?? null
   }

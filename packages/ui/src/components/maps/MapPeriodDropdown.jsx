@@ -1,8 +1,7 @@
 import { OptionsDropdown } from '@ui/components/OptionsDropdown'
 import { useLocale } from '@ui/hooks/useLocale'
+import { MapPeriod } from '@ui/lib/types'
 import { CalendarRange } from 'lucide-react'
-
-import { MapPeriod } from './map'
 
 export const MapPeriodDropdown = ({ className, value, onChange }) => {
   const { t } = useLocale()
