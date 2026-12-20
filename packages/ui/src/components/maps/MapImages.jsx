@@ -103,7 +103,7 @@ export const MapImages = ({ imageUrls }) => {
       </SlideButton>
       <span
         aria-hidden
-        className='absolute top-3 left-3 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white tabular-nums'
+        className='absolute top-3 left-3 text-xs font-medium text-white tabular-nums drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]'
       >
         {current + 1} / {count}
       </span>
