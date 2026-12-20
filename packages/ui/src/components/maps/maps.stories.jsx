@@ -1,10 +1,9 @@
-import { MapCard, MapPeriod, Maps, MapsSkeleton, periodStart, toMaps } from '.'
+import { MapCard, Maps, MapsSkeleton, toMaps } from '.'
 import {
-  mapsNow,
   mapsResponse,
+  singleImageMap,
   unratedWorkshopMap,
-  workshopMap,
-  workshopMapsResponse
+  workshopMap
 } from './maps.mock'
 
 const withCardContainer = Story => (
@@ -33,9 +32,14 @@ export const Loading = {
   render: () => <MapsSkeleton />
 }
 
-export const Workshop = {
+export const Carousel = {
   decorators: [withCardContainer],
   render: () => <MapCard map={workshopMap} />
+}
+
+export const SingleImage = {
+  decorators: [withCardContainer],
+  render: () => <MapCard map={singleImageMap} />
 }
 
 export const Unrated = {
@@ -44,16 +48,5 @@ export const Unrated = {
 }
 
 export const Grid = {
-  args: { period: MapPeriod.Quarter },
-  argTypes: {
-    period: { control: 'select', options: Object.values(MapPeriod) }
-  },
-  render: ({ period }) => (
-    <Maps
-      maps={toMaps(mapsResponse, {
-        workshopMaps: workshopMapsResponse.maps,
-        since: periodStart(period, mapsNow)
-      })}
-    />
-  )
+  render: () => <Maps maps={toMaps(mapsResponse)} />
 }

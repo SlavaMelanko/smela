@@ -210,6 +210,14 @@
   },
   "map": {
     "empty": "No maps yet",
+    "images": {
+      "carousel": "carousel",
+      "label": "Map images",
+      "next": "Next image",
+      "position": "{{current}} of {{count}}",
+      "previous": "Previous image",
+      "slide": "slide"
+    },
     "matches_one": "{{count}} match",
     "matches_other": "{{count}} matches",
     "morePlays": "+{{count}} earlier",
@@ -410,6 +418,7 @@
   },
   "save": "Save",
   "searchBy": {
+    "maps": "Search by map name...",
     "teams": "Search by ID, name, website...",
     "users": "Search by ID, name, email..."
   },

@@ -7,7 +7,6 @@ import { HttpStatus } from '@/net/http'
 import { Permission } from '@/types'
 import {
   getLegacyMaps,
-  getLegacyWorkshopMaps,
   getTeamMaps,
   getTeamWorkshopMaps,
   refreshLegacyWorkshopMaps,
@@ -69,20 +68,6 @@ teamsMapsRoute.post(
     const { teamId } = c.req.valid('param')
 
     const result = await refreshLegacyWorkshopMaps(teamId)
-
-    return c.json(result, HttpStatus.OK)
-  }
-)
-
-// Follow-up to the legacy maps, like the Steam one for the maps list
-teamsMapsRoute.get(
-  '/legacy/steam',
-  validateParams(teamIdParamsSchema),
-  requireTeamAccess(Permission.ViewTeams),
-  async c => {
-    const { teamId } = c.req.valid('param')
-
-    const result = await getLegacyWorkshopMaps(teamId)
 
     return c.json(result, HttpStatus.OK)
   }

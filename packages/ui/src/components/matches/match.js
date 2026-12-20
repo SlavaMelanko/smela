@@ -1,3 +1,10 @@
+const STEAM_WORKSHOP_URL =
+  'https://steamcommunity.com/sharedfiles/filedetails/?id='
+
+// Official maps are not on the workshop, so they have no page
+export const toWorkshopUrl = workshopId =>
+  workshopId ? `${STEAM_WORKSHOP_URL}${workshopId}` : null
+
 export const Side = {
   CT: 'ct',
   T: 't'

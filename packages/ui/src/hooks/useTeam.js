@@ -8,6 +8,7 @@ import { defaultOptions } from '@ui/components/Pagination'
 import { authKeys } from '@ui/hooks/useAuth'
 import { UserStatus } from '@ui/lib/types'
 import { teamApi } from '@ui/services/backend'
+import { useEffect, useRef } from 'react'
 
 export const teamKeys = {
   all: () => ['teams'],
@@ -17,9 +18,14 @@ export const teamKeys = {
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
   maps: teamId => [...teamKeys.team(teamId), 'maps'],
+  mapsList: (teamId, filter) => [...teamKeys.maps(teamId), 'list', filter],
   workshopMaps: teamId => [...teamKeys.maps(teamId), 'steam'],
   legacyMaps: teamId => [...teamKeys.team(teamId), 'legacyMaps'],
-  legacyWorkshopMaps: teamId => [...teamKeys.legacyMaps(teamId), 'steam'],
+  legacyMapsList: (teamId, filter) => [
+    ...teamKeys.legacyMaps(teamId),
+    'list',
+    filter
+  ],
   members: teamId => [...teamKeys.team(teamId), 'members'],
   member: (teamId, memberId) => [...teamKeys.members(teamId), memberId],
   memberSteam: (teamId, memberId) => [
@@ -214,14 +220,49 @@ export const useTeamMatchAvatars = (teamId, options = {}) => {
   })
 }
 
-export const useTeamMaps = (teamId, options = {}) => {
-  return useQuery({
-    queryKey: teamKeys.maps(teamId),
-    queryFn: () => teamApi.getMaps(teamId),
+// Maps come from our cache at once. A stale cache is synced with Steam once
+// per visit, and the lists are fetched again only when something changed, so
+// a Steam failure keeps the cached copy without retrying in a loop
+const useRefreshWhenStale = (stale, refresh, queryKey) => {
+  const queryClient = useQueryClient()
+  const requested = useRef(false)
+
+  const { mutate } = useMutation({
+    mutationFn: refresh,
+    onSuccess: ({ refreshed }) => {
+      if (refreshed > 0) {
+        queryClient.invalidateQueries({ queryKey })
+      }
+    }
+  })
+
+  useEffect(() => {
+    if (stale && !requested.current) {
+      requested.current = true
+      mutate()
+    }
+  }, [stale, mutate])
+}
+
+// A new search, period, or sort keeps the current list on screen until the
+// next one arrives
+export const useTeamMaps = (teamId, filter, options = {}) => {
+  const query = useQuery({
+    queryKey: teamKeys.mapsList(teamId, filter),
+    queryFn: () => teamApi.getMaps(teamId, filter),
     enabled: !!teamId,
+    placeholderData: keepPreviousData,
     ...teamQueryOptions,
     ...options
   })
+
+  useRefreshWhenStale(
+    query.data?.stale,
+    () => teamApi.refreshMaps(teamId),
+    teamKeys.maps(teamId)
+  )
+
+  return query
 }
 
 // Best effort like avatars: maps show letters and an id-based name until
@@ -239,23 +280,24 @@ export const useTeamWorkshopMaps = (teamId, options = {}) => {
   })
 }
 
-// The legacy history never changes, so it is fetched once per session
-export const useTeamLegacyMaps = (teamId, options = {}) => {
-  return useQuery({
-    queryKey: teamKeys.legacyMaps(teamId),
-    queryFn: () => teamApi.getLegacyMaps(teamId),
+// The legacy history never changes, so each list is fetched once per session
+export const useTeamLegacyMaps = (teamId, filter, options = {}) => {
+  const query = useQuery({
+    queryKey: teamKeys.legacyMapsList(teamId, filter),
+    queryFn: () => teamApi.getLegacyMaps(teamId, filter),
     enabled: !!teamId,
     staleTime: Infinity,
+    placeholderData: keepPreviousData,
     ...options
   })
-}
 
-export const useTeamLegacyWorkshopMaps = (teamId, options = {}) => {
-  return useTeamWorkshopMaps(teamId, {
-    queryKey: teamKeys.legacyWorkshopMaps(teamId),
-    queryFn: () => teamApi.getLegacyWorkshopMaps(teamId),
-    ...options
-  })
+  useRefreshWhenStale(
+    query.data?.stale,
+    () => teamApi.refreshLegacyMaps(teamId),
+    teamKeys.legacyMaps(teamId)
+  )
+
+  return query
 }
 
 export const useTeamMembers = (teamId, options = {}) => {

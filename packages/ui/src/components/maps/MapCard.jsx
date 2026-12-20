@@ -2,14 +2,19 @@ import { Card } from '@ui/components/ui'
 
 import { ExternalLink } from '../matches/ExternalLink'
 import { mapAbbr } from '../matches/match'
+import { MapImages } from './MapImages'
 import { MapPlays } from './MapPlays'
 import { MapRating } from './MapRating'
 
 const MapCover = ({ map }) => {
-  if (map.imageUrl) {
+  if (map.imageUrls.length > 1) {
+    return <MapImages imageUrls={map.imageUrls} />
+  }
+
+  if (map.imageUrls.length === 1) {
     return (
       <img
-        src={map.imageUrl}
+        src={map.imageUrls[0]}
         alt=''
         className='size-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover/card:scale-105'
       />

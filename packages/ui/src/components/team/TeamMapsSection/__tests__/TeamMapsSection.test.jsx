@@ -1,11 +1,9 @@
 import { resources } from '@smela/i18n/resources'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import {
-  mapsResponse,
-  workshopMapsResponse
-} from '@ui/components/maps/maps.mock'
+import { mapsResponse } from '@ui/components/maps/maps.mock'
+import { MapPeriod, MapSort } from '@ui/lib/types'
 import { teamApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
 
@@ -16,11 +14,13 @@ const en = resources.en.translation
 vi.mock('@ui/services/backend', () => ({
   teamApi: {
     getLegacyMaps: vi.fn(),
-    getLegacyWorkshopMaps: vi.fn(),
     getMaps: vi.fn(),
-    getWorkshopMaps: vi.fn()
+    refreshLegacyMaps: vi.fn(),
+    refreshMaps: vi.fn()
   }
 }))
+
+const filter = { period: MapPeriod.All, sort: MapSort.Recent }
 
 const renderSection = (Section = TeamMapsSection) => {
   const queryClient = new QueryClient({
@@ -29,23 +29,18 @@ const renderSection = (Section = TeamMapsSection) => {
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <Section teamId='team-1' />
+      <Section teamId='team-1' filter={filter} />
     </QueryClientProvider>
   )
 }
 
 describe('TeamMapsSection', () => {
-  beforeEach(() => {
-    teamApi.getWorkshopMaps.mockResolvedValue(workshopMapsResponse)
-  })
-
-  it('shows one card per map, newest first, with workshop titles', async () => {
+  it('shows one card per map in the order the API sends', async () => {
     teamApi.getMaps.mockResolvedValue(mapsResponse)
     renderSection()
 
-    // Workshop titles arrive after the maps, which show id-based names first
     expect(await screen.findByText('Inferno (Mirror)')).toBeInTheDocument()
-    expect(teamApi.getMaps).toHaveBeenCalledWith('team-1')
+    expect(teamApi.getMaps).toHaveBeenCalledWith('team-1', filter)
     expect(
       screen.getAllByRole('listitem').map(item => item.textContent)
     ).toEqual([
@@ -54,8 +49,10 @@ describe('TeamMapsSection', () => {
       expect.stringContaining('Dust2'),
       expect.stringContaining('Inferno (Mirror)'),
       expect.stringContaining('de_concrete [CS2]'),
-      expect.stringContaining('Nuke Sunset')
+      expect.stringContaining('Nukesunset')
     ])
+
+    expect(teamApi.refreshMaps).not.toHaveBeenCalled()
   })
 
   it('shows how many times the team played each map', async () => {
@@ -68,14 +65,25 @@ describe('TeamMapsSection', () => {
     ).toBeInTheDocument()
   })
 
-  it('keeps id-based names when workshop details fail', async () => {
-    teamApi.getMaps.mockResolvedValue(mapsResponse)
-    teamApi.getWorkshopMaps.mockRejectedValue(new Error('Steam down'))
+  it('syncs a stale list with Steam, then shows the fresh one', async () => {
+    teamApi.getMaps
+      .mockResolvedValueOnce({ ...mapsResponse, stale: true })
+      .mockResolvedValue(mapsResponse)
+
+    teamApi.refreshMaps.mockResolvedValue({ refreshed: 2 })
     renderSection()
 
-    expect(await screen.findByText('Thera')).toBeInTheDocument()
-    expect(screen.getByText('Mirror De Inferno')).toBeInTheDocument()
-    expect(screen.getByText('Nukesunset')).toBeInTheDocument()
+    await waitFor(() => expect(teamApi.getMaps).toHaveBeenCalledTimes(2))
+    expect(teamApi.refreshMaps).toHaveBeenCalledExactlyOnceWith('team-1')
+  })
+
+  it('keeps the cached list when the sync changes nothing', async () => {
+    teamApi.getMaps.mockResolvedValue({ ...mapsResponse, stale: true })
+    teamApi.refreshMaps.mockResolvedValue({ refreshed: 0 })
+    renderSection()
+
+    await waitFor(() => expect(teamApi.refreshMaps).toHaveBeenCalledOnce())
+    expect(teamApi.getMaps).toHaveBeenCalledOnce()
   })
 
   it('shows skeletons while the maps load', async () => {
@@ -87,8 +95,8 @@ describe('TeamMapsSection', () => {
     ).toBeInTheDocument()
   })
 
-  it('shows the empty state when the team has no maps', async () => {
-    teamApi.getMaps.mockResolvedValue({ maps: [] })
+  it('shows the empty state when no map matches', async () => {
+    teamApi.getMaps.mockResolvedValue({ maps: [], stale: false })
     renderSection()
 
     expect(await screen.findByText(en.map.empty)).toBeInTheDocument()
@@ -107,27 +115,25 @@ describe('TeamMapsSection', () => {
 })
 
 describe('TeamLegacyMapsSection', () => {
-  const legacyMapsResponse = {
-    maps: [
-      {
-        name: 'Basalt',
-        workshopId: '3329258290',
-        rating: 5,
-        plays: [{ matchId: null, playedAt: '2026-12-05T13:51:34.686Z' }]
-      }
-    ]
-  }
-
   it('shows the legacy maps with our own rating', async () => {
-    teamApi.getLegacyMaps.mockResolvedValue(legacyMapsResponse)
-    teamApi.getLegacyWorkshopMaps.mockResolvedValue({
-      maps: { 3329258290: { title: 'Basalt', imageUrl: null, rating: null } }
+    teamApi.getLegacyMaps.mockResolvedValue({
+      maps: [
+        {
+          name: 'Basalt',
+          workshopId: '3329258290',
+          title: 'Basalt',
+          imageUrls: [],
+          rating: 5,
+          plays: [{ matchId: null, playedAt: '2026-12-05T13:51:34.686Z' }]
+        }
+      ],
+      stale: false
     })
 
     renderSection(TeamLegacyMapsSection)
 
     expect(await screen.findByText('Basalt')).toBeInTheDocument()
-    expect(teamApi.getLegacyMaps).toHaveBeenCalledWith('team-1')
+    expect(teamApi.getLegacyMaps).toHaveBeenCalledWith('team-1', filter)
     expect(
       screen.getByText(en.map.rating.replace('{{count}}', 5))
     ).toBeInTheDocument()

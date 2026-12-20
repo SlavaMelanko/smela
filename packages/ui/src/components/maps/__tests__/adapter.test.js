@@ -1,7 +1,13 @@
 import { toMaps } from '../adapter'
 
-const officialMap = { name: 'de_dust2', workshopId: null, plays: [] }
-const workshopMap = { name: 'nukesunset', workshopId: '3850735651', plays: [] }
+const officialMap = {
+  name: 'de_dust2',
+  workshopId: null,
+  title: null,
+  imageUrls: [],
+  rating: null,
+  plays: []
+}
 
 describe('toMaps', () => {
   it('keeps the order of the response', () => {
@@ -20,72 +26,39 @@ describe('toMaps', () => {
     )
   })
 
-  it('adds workshop details by workshop id', () => {
-    const details = {
-      title: 'Nuke Sunset',
-      imageUrl: 'https://images.example/nuke.jpg',
-      rating: 4
-    }
-
-    const [map] = toMaps(
-      { maps: [workshopMap] },
-      { workshopMaps: { 3850735651: details } }
-    )
+  it('shows the Steam title and links the workshop page', () => {
+    const [map] = toMaps({
+      maps: [
+        {
+          ...officialMap,
+          name: 'nukesunset',
+          workshopId: '3850735651',
+          title: 'Nuke Sunset',
+          imageUrls: ['https://img/1'],
+          rating: 4
+        }
+      ]
+    })
 
     expect(map).toMatchObject({
-      name: details.title,
-      imageUrl: details.imageUrl,
-      rating: details.rating
+      name: 'Nuke Sunset',
+      url: expect.stringContaining('3850735651'),
+      imageUrls: ['https://img/1'],
+      rating: 4
     })
   })
 
-  it('prefers our own rating over the workshop one', () => {
-    const [rated, unrated] = toMaps(
-      {
-        maps: [
-          { ...workshopMap, rating: 2 },
-          { ...workshopMap, workshopId: '1' }
-        ]
-      },
-      {
-        workshopMaps: {
-          1: { title: 'Mirage', imageUrl: null, rating: 4 },
-          3850735651: { title: 'Nuke Sunset', imageUrl: null, rating: 4 }
-        }
-      }
-    )
+  it('formats the file name when there is no title', () => {
+    const [map] = toMaps({ maps: [officialMap] })
 
-    expect(rated.rating).toBe(2)
-    expect(unrated.rating).toBe(4)
+    expect(map).toMatchObject({ name: 'Dust2', url: null })
   })
 
-  it('counts all plays without a period', () => {
+  it('lists the play times', () => {
     const [map] = toMaps({
       maps: [{ ...officialMap, plays: [{ playedAt: '2026-01-01T10:00:00Z' }] }]
     })
 
     expect(map.playedAt).toEqual(['2026-01-01T10:00:00Z'])
-  })
-
-  it('counts only plays since the start of the period', () => {
-    const plays = [
-      { playedAt: '2026-12-10T20:00:00Z' },
-      { playedAt: '2026-12-01T20:00:00Z' },
-      { playedAt: '2026-11-01T20:00:00Z' }
-    ]
-
-    const [map] = toMaps(
-      { maps: [{ ...officialMap, plays }] },
-      { since: new Date('2026-12-01T00:00:00Z') }
-    )
-
-    expect(map.playedAt).toEqual([
-      '2026-12-10T20:00:00Z',
-      '2026-12-01T20:00:00Z'
-    ])
-  })
-
-  it('returns no maps for an empty response', () => {
-    expect(toMaps({ maps: [] })).toEqual([])
   })
 })

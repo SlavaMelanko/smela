@@ -210,6 +210,14 @@
   },
   "map": {
     "empty": "Ще немає мап",
+    "images": {
+      "carousel": "карусель",
+      "label": "Зображення мапи",
+      "next": "Наступне зображення",
+      "position": "{{current}} з {{count}}",
+      "previous": "Попереднє зображення",
+      "slide": "слайд"
+    },
     "matches_few": "{{count}} матчі",
     "matches_many": "{{count}} матчів",
     "matches_one": "{{count}} матч",
@@ -412,6 +420,7 @@
   },
   "save": "Зберегти",
   "searchBy": {
+    "maps": "Шукати за назвою мапи...",
     "teams": "Шукати за ID, назвою, сайтом...",
     "users": "Шукати за ID, ім'ям, email..."
   },

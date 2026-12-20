@@ -7,8 +7,9 @@ import {
   TEAM_ACCEPT_INVITE_PATH,
   TEAM_DECLINE_INVITE_PATH,
   TEAM_LEGACY_MAPS_PATH,
-  TEAM_LEGACY_WORKSHOP_MAPS_PATH,
+  TEAM_LEGACY_MAPS_REFRESH_PATH,
   TEAM_MAPS_PATH,
+  TEAM_MAPS_REFRESH_PATH,
   TEAM_MATCH_AVATARS_PATH,
   TEAM_MATCHES_PATH,
   TEAM_MEMBER_CANCEL_INVITE_PATH,
@@ -81,10 +82,16 @@ export const teamApi = {
     return apiClient.get(path)
   },
 
-  getMaps(teamId) {
+  getMaps(teamId, params) {
     const path = buildPath(TEAM_MAPS_PATH, { teamId })
 
-    return apiClient.get(path)
+    return apiClient.get(withQuery(path, params))
+  },
+
+  refreshMaps(teamId) {
+    const path = buildPath(TEAM_MAPS_REFRESH_PATH, { teamId })
+
+    return apiClient.post(path)
   },
 
   getWorkshopMaps(teamId) {
@@ -93,16 +100,16 @@ export const teamApi = {
     return apiClient.get(path)
   },
 
-  getLegacyMaps(teamId) {
+  getLegacyMaps(teamId, params) {
     const path = buildPath(TEAM_LEGACY_MAPS_PATH, { teamId })
 
-    return apiClient.get(path)
+    return apiClient.get(withQuery(path, params))
   },
 
-  getLegacyWorkshopMaps(teamId) {
-    const path = buildPath(TEAM_LEGACY_WORKSHOP_MAPS_PATH, { teamId })
+  refreshLegacyMaps(teamId) {
+    const path = buildPath(TEAM_LEGACY_MAPS_REFRESH_PATH, { teamId })
 
-    return apiClient.get(path)
+    return apiClient.post(path)
   },
 
   getMembers(teamId) {

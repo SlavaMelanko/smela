@@ -1,16 +1,19 @@
-import { toMap } from '../matches'
+import { toMapName, toWorkshopUrl } from '../matches/match'
 
-// Maps and their plays come newest first. Only plays since the start of the
-// period stay, if there is one. Our own rating, when a map has one, wins over
-// the workshop one
-// Before: { maps: [{ name: 'de_dust2', workshopId: null, plays: [{ matchId: 'm1', playedAt: '2026-12-12T14:12:00Z' }] }] }
-// After: [{ key: 'de_dust2', id: 'de_dust2', playedAt: ['2026-12-12T14:12:00Z'] }]
-export const toMaps = (response, { workshopMaps = {}, since = null } = {}) =>
-  response.maps.map(({ name, workshopId, rating, plays }) => ({
-    key: workshopId ?? name,
-    ...toMap({ mapName: name, workshopId }, workshopMaps),
-    ...(rating != null && { rating }),
-    playedAt: plays
-      .map(play => play.playedAt)
-      .filter(playedAt => !since || new Date(playedAt) >= since)
-  }))
+// The API filters, sorts, and adds the cached Steam details, so the list only
+// needs display fields. A workshop remake can share a name with an official
+// map, so the workshop id tells them apart
+// Before: { maps: [{ name: 'de_basalt', workshopId: '1', title: 'Basalt', imageUrls: ['a'], rating: 4.5, plays: [{ playedAt: '2026-12-12T14:12:00Z' }] }] }
+// After: [{ key: '1', id: 'de_basalt', name: 'Basalt', url: 'https://…?id=1', imageUrls: ['a'], rating: 4.5, playedAt: ['2026-12-12T14:12:00Z'] }]
+export const toMaps = response =>
+  response.maps.map(
+    ({ name, workshopId, title, imageUrls, rating, plays }) => ({
+      key: workshopId ?? name,
+      id: name,
+      name: toMapName(title || name),
+      url: toWorkshopUrl(workshopId),
+      imageUrls,
+      rating,
+      playedAt: plays.map(play => play.playedAt)
+    })
+  )

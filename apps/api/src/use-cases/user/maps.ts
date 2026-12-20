@@ -151,20 +151,3 @@ export const getTeamWorkshopMaps = async (teamId: string) => {
 
   return { maps: Object.fromEntries(maps) }
 }
-
-// Legacy maps show our own rating, so the Steam one is left out
-// Before: { '3329258290': { title: 'Basalt', imageUrl: 'https://…', rating: 4 } }
-// After: { '3329258290': { title: 'Basalt', imageUrl: 'https://…', rating: null } }
-export const getLegacyWorkshopMaps = async (teamId: string) => {
-  const workshopIds = legacyMaps.maps.map(map => map.workshopId)
-  const maps = await fetchWorkshopMapsSafely(teamId, workshopIds)
-
-  return {
-    maps: Object.fromEntries(
-      [...maps].map(([workshopId, map]) => [
-        workshopId,
-        { ...map, rating: null }
-      ])
-    )
-  }
-}
