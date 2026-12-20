@@ -12,7 +12,7 @@ const SlideButton = ({ ref, label, className, children, ...props }) => (
     type='button'
     aria-label={label}
     className={cn(
-      'absolute top-1/2 flex size-8 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full bg-black/60 text-white transition-opacity hover:bg-black/80 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none disabled:pointer-events-none disabled:opacity-0',
+      'absolute top-1/2 flex size-8 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full text-white opacity-0 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)] transition-opacity focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none enabled:group-hover/card:opacity-100 enabled:focus-visible:opacity-100 disabled:pointer-events-none',
       className
     )}
     {...props}
@@ -21,8 +21,9 @@ const SlideButton = ({ ref, label, className, children, ...props }) => (
   </button>
 )
 
-// Native scroll snap does the swiping. The buttons stop at the first and last
-// image, and only the first image loads before it is scrolled into view
+// Native scroll snap does the swiping. The buttons show only on card hover or
+// keyboard focus, stop at the first and last image, and only the first image
+// loads before it is scrolled into view
 export const MapImages = ({ imageUrls }) => {
   const { t } = useLocale()
   const trackRef = useRef(null)
@@ -90,7 +91,7 @@ export const MapImages = ({ imageUrls }) => {
         disabled={current === 0}
         onClick={() => go(-1)}
       >
-        <ChevronLeft className='size-5' />
+        <ChevronLeft className='size-6' />
       </SlideButton>
       <SlideButton
         ref={nextRef}
@@ -99,7 +100,7 @@ export const MapImages = ({ imageUrls }) => {
         disabled={current === last}
         onClick={() => go(1)}
       >
-        <ChevronRight className='size-5' />
+        <ChevronRight className='size-6' />
       </SlideButton>
       <span
         aria-hidden
