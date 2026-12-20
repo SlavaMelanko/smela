@@ -3,6 +3,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
 import { LogOut, Users } from 'lucide-react'
 
+import { CopyIdMenuItem, MoreActions } from './MoreActions'
 import {
   PageHeader,
   PageHeaderContent,
@@ -11,7 +12,6 @@ import {
   PageHeaderTitle,
   PageHeaderWebsite
 } from './PageHeader'
-import { CopyIdMenuItem, PageHeaderMenu } from './PageHeaderMenu'
 
 export const TeamPageHeader = ({ id, name, website, onLeave, isLeaving }) => {
   const { t } = useLocale()
@@ -26,7 +26,7 @@ export const TeamPageHeader = ({ id, name, website, onLeave, isLeaving }) => {
           <PageHeaderWebsite url={website} />
         </PageHeaderContent>
       </PageHeaderGroup>
-      <PageHeaderMenu>
+      <MoreActions>
         <CopyIdMenuItem id={id} label={t('team.copyId')} />
         {onLeave && (
           <>
@@ -41,7 +41,7 @@ export const TeamPageHeader = ({ id, name, website, onLeave, isLeaving }) => {
             </DropdownMenuItem>
           </>
         )}
-      </PageHeaderMenu>
+      </MoreActions>
     </PageHeader>
   )
 }

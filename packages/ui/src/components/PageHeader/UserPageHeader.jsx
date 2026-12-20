@@ -2,6 +2,7 @@ import { TimeAgoBadge, YouBadge } from '@ui/components/badges'
 import { BackButton } from '@ui/components/buttons'
 import { useLocale } from '@ui/hooks/useLocale'
 
+import { CopyIdMenuItem, MoreActions } from './MoreActions'
 import {
   PageHeader,
   PageHeaderContent,
@@ -10,7 +11,6 @@ import {
   PageHeaderTitle
 } from './PageHeader'
 import { PageHeaderAvatar } from './PageHeaderAvatar'
-import { CopyIdMenuItem, PageHeaderMenu } from './PageHeaderMenu'
 
 const LastActiveInfo = ({ date }) => {
   const { t } = useLocale()
@@ -46,9 +46,9 @@ export const UserPageHeader = ({ user, avatarUrl, isMe = false }) => {
             <LastActiveInfo date={user.lastActive} />
           </div>
         )}
-        <PageHeaderMenu>
+        <MoreActions>
           <CopyIdMenuItem id={user?.id} label={t('user.copyId')} />
-        </PageHeaderMenu>
+        </MoreActions>
       </PageHeaderGroup>
     </PageHeader>
   )
