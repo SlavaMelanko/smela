@@ -198,15 +198,17 @@ export const useUpdateTeam = teamId => {
 }
 
 // Map details come from our cache at once, on the maps and matches pages. A
-// stale cache is synced with Steam once per visit, and the list is fetched
-// again only when something changed, so a Steam failure keeps the cached copy
-// without retrying in a loop
-const useRefreshWhenStale = (stale, refresh, queryKey) => {
+// stale cache is synced with Steam once per team and visit, and the list is
+// fetched again only when something changed, so a Steam failure keeps the
+// cached copy without retrying in a loop. The sync is silent: its failure
+// never leaves the page
+const useRefreshWhenStale = ({ teamId, stale, refresh, queryKey }) => {
   const queryClient = useQueryClient()
-  const requested = useRef(false)
+  const refreshedTeamId = useRef(null)
 
   const { mutate } = useMutation({
     mutationFn: refresh,
+    meta: { silent: true },
     onSuccess: ({ refreshed }) => {
       if (refreshed > 0) {
         queryClient.invalidateQueries({ queryKey })
@@ -215,30 +217,35 @@ const useRefreshWhenStale = (stale, refresh, queryKey) => {
   })
 
   useEffect(() => {
-    if (stale && !requested.current) {
-      requested.current = true
+    if (stale && refreshedTeamId.current !== teamId) {
+      refreshedTeamId.current = teamId
       mutate()
     }
-  }, [stale, mutate])
+  }, [stale, teamId, mutate])
 }
 
-// A new search keeps the current feed on screen until the next one arrives.
+// Keeps the current list on screen while a new search, period, or sort
+// loads, but never shows one team's list for another
+const keepTeamPreviousData = teamId => (previousData, previousQuery) =>
+  previousQuery?.queryKey.includes(teamId) ? previousData : undefined
+
 // Its map details come from the same cache as the maps list
 export const useTeamMatches = (teamId, filter, options = {}) => {
   const query = useQuery({
     queryKey: teamKeys.matchesList(teamId, filter),
     queryFn: () => teamApi.getMatches(teamId, filter),
     enabled: !!teamId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepTeamPreviousData(teamId),
     ...teamQueryOptions,
     ...options
   })
 
-  useRefreshWhenStale(
-    query.data?.stale,
-    () => teamApi.refreshMaps(teamId),
-    teamKeys.matchesLists(teamId)
-  )
+  useRefreshWhenStale({
+    teamId,
+    stale: query.data?.stale,
+    refresh: () => teamApi.refreshMaps(teamId),
+    queryKey: teamKeys.matchesLists(teamId)
+  })
 
   return query
 }
@@ -257,23 +264,22 @@ export const useTeamMatchAvatars = (teamId, options = {}) => {
   })
 }
 
-// A new search, period, or sort keeps the current list on screen until the
-// next one arrives
 export const useTeamMaps = (teamId, filter, options = {}) => {
   const query = useQuery({
     queryKey: teamKeys.mapsList(teamId, filter),
     queryFn: () => teamApi.getMaps(teamId, filter),
     enabled: !!teamId,
-    placeholderData: keepPreviousData,
+    placeholderData: keepTeamPreviousData(teamId),
     ...teamQueryOptions,
     ...options
   })
 
-  useRefreshWhenStale(
-    query.data?.stale,
-    () => teamApi.refreshMaps(teamId),
-    teamKeys.maps(teamId)
-  )
+  useRefreshWhenStale({
+    teamId,
+    stale: query.data?.stale,
+    refresh: () => teamApi.refreshMaps(teamId),
+    queryKey: teamKeys.maps(teamId)
+  })
 
   return query
 }
@@ -285,15 +291,16 @@ export const useTeamLegacyMaps = (teamId, filter, options = {}) => {
     queryFn: () => teamApi.getLegacyMaps(teamId, filter),
     enabled: !!teamId,
     staleTime: Infinity,
-    placeholderData: keepPreviousData,
+    placeholderData: keepTeamPreviousData(teamId),
     ...options
   })
 
-  useRefreshWhenStale(
-    query.data?.stale,
-    () => teamApi.refreshLegacyMaps(teamId),
-    teamKeys.legacyMaps(teamId)
-  )
+  useRefreshWhenStale({
+    teamId,
+    stale: query.data?.stale,
+    refresh: () => teamApi.refreshLegacyMaps(teamId),
+    queryKey: teamKeys.legacyMaps(teamId)
+  })
 
   return query
 }

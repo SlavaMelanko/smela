@@ -6,6 +6,7 @@ import { MatchCardView } from '@ui/components/matches'
 import { matchesFeed } from '@ui/components/matches/matches.mock'
 import { teamApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
+import { useState } from 'react'
 
 import { TeamMatchesSection } from '../TeamMatchesSection'
 
@@ -30,6 +31,20 @@ const renderSection = props => {
     <QueryClientProvider client={queryClient}>
       <TeamMatchesSection teamId='team-1' filter={filter} {...props} />
     </QueryClientProvider>
+  )
+}
+
+// Switching team keeps the page mounted, as the team switcher does
+const TeamSwitcher = () => {
+  const [teamId, setTeamId] = useState('team-1')
+
+  return (
+    <>
+      <button type='button' onClick={() => setTeamId('team-2')}>
+        Switch team
+      </button>
+      <TeamMatchesSection teamId={teamId} filter={filter} />
+    </>
   )
 }
 
@@ -68,6 +83,33 @@ describe('TeamMatchesSection', () => {
     await waitFor(() => expect(teamApi.getMatches).toHaveBeenCalledTimes(2))
     expect(teamApi.refreshMaps).toHaveBeenCalledExactlyOnceWith('team-1')
     expect(teamApi.getMatchAvatars).toHaveBeenCalledOnce()
+  })
+
+  it('never shows the previous team matches for another team', async () => {
+    const user = userEvent.setup()
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } }
+    })
+
+    teamApi.getMatches.mockImplementation(async teamId =>
+      teamId === 'team-1' ? matchesFeed : new Promise(() => {})
+    )
+
+    renderWithProviders(
+      <QueryClientProvider client={queryClient}>
+        <TeamSwitcher />
+      </QueryClientProvider>
+    )
+
+    expect(await screen.findByText('Dust2')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Switch team' }))
+
+    expect(
+      await screen.findByRole('list', { name: en.loading })
+    ).toBeInTheDocument()
+
+    expect(screen.queryByText('Dust2')).not.toBeInTheDocument()
   })
 
   it('hides personal stats in the minimal view', async () => {

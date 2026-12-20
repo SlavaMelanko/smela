@@ -49,7 +49,13 @@ const queryCache = new QueryCache({
 })
 
 const mutationCache = new MutationCache({
-  onError: handleError,
+  // A silent mutation runs in the background, like a cache refresh, so its
+  // failure must never replace the page the user is on
+  onError: (error, _variables, _context, mutation) => {
+    if (!mutation.meta?.silent) {
+      handleError(error)
+    }
+  },
   onSettled: (_data, _error, _variables, _context, mutation) => {
     const { invalidatesQueries, refetchType } = mutation.meta ?? {}
 

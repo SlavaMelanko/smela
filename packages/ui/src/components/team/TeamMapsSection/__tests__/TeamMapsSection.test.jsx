@@ -6,6 +6,7 @@ import { mapsResponse } from '@ui/components/maps/maps.mock'
 import { MapPeriod, MapSort } from '@ui/lib/types'
 import { teamApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
+import { useState } from 'react'
 
 import { TeamLegacyMapsSection, TeamMapsSection } from '../TeamMapsSection'
 
@@ -30,6 +31,32 @@ const renderSection = (Section = TeamMapsSection) => {
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
       <Section teamId='team-1' filter={filter} />
+    </QueryClientProvider>
+  )
+}
+
+// Switching team keeps the page mounted, as the team switcher does
+const TeamSwitcher = () => {
+  const [teamId, setTeamId] = useState('team-1')
+
+  return (
+    <>
+      <button type='button' onClick={() => setTeamId('team-2')}>
+        Switch team
+      </button>
+      <TeamMapsSection teamId={teamId} filter={filter} />
+    </>
+  )
+}
+
+const renderTeamSwitcher = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } }
+  })
+
+  return renderWithProviders(
+    <QueryClientProvider client={queryClient}>
+      <TeamSwitcher />
     </QueryClientProvider>
   )
 }
@@ -84,6 +111,46 @@ describe('TeamMapsSection', () => {
 
     await waitFor(() => expect(teamApi.refreshMaps).toHaveBeenCalledOnce())
     expect(teamApi.getMaps).toHaveBeenCalledOnce()
+  })
+
+  it('never shows the previous team maps for another team', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMaps.mockImplementation(async teamId =>
+      teamId === 'team-1' ? mapsResponse : new Promise(() => {})
+    )
+
+    renderTeamSwitcher()
+
+    expect(await screen.findByText('Basalt')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Switch team' }))
+
+    expect(
+      await screen.findByRole('list', { name: en.loading })
+    ).toBeInTheDocument()
+
+    expect(screen.queryByText('Basalt')).not.toBeInTheDocument()
+  })
+
+  it('syncs a stale list again after a team switch', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMaps.mockResolvedValue({ ...mapsResponse, stale: true })
+    teamApi.refreshMaps.mockResolvedValue({ refreshed: 0 })
+    renderTeamSwitcher()
+
+    await waitFor(() =>
+      expect(teamApi.refreshMaps).toHaveBeenCalledWith('team-1')
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Switch team' }))
+
+    await waitFor(() =>
+      expect(teamApi.refreshMaps).toHaveBeenLastCalledWith('team-2')
+    )
+
+    expect(teamApi.refreshMaps).toHaveBeenCalledTimes(2)
   })
 
   it('shows skeletons while the maps load', async () => {
