@@ -31,17 +31,12 @@ export const MapImages = ({ imageUrls }) => {
 
   const syncCurrent = () => setCurrent(slideAt(trackRef.current))
 
-  // A wrap jumps straight to the other end instead of scrolling back past
-  // every image. Steps keep the smooth scroll of the track
+  // A wrap scrolls back to the other end, as smooth as a step
   const go = step => {
     const track = trackRef.current
-    const next = slideAt(track) + step
-    const target = (next + count) % count
+    const target = (slideAt(track) + step + count) % count
 
-    track.scrollTo({
-      left: target * track.clientWidth,
-      ...(target !== next && { behavior: 'instant' })
-    })
+    track.scrollTo({ left: target * track.clientWidth })
   }
 
   return (
