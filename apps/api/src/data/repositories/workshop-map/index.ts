@@ -1,9 +1,9 @@
 import { upsertWorkshopMaps } from './mutations'
-import { findStaleTeamWorkshopIds } from './queries'
+import { findWorkshopMapsByIds } from './queries'
 
 export * from './types'
 
 export const workshopMapRepo = {
-  findStaleTeamIds: findStaleTeamWorkshopIds,
+  findByIds: findWorkshopMapsByIds,
   upsert: upsertWorkshopMaps
 }

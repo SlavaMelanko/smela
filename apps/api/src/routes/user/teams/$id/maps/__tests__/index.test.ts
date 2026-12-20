@@ -1,5 +1,6 @@
 import type { Hono } from 'hono'
 
+import { MapPeriod, MapSort } from '@smela/contracts'
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
 
 import {
@@ -8,6 +9,7 @@ import {
   createTestApp,
   get,
   ModuleMocker,
+  post,
   TEST_TEAM_ID,
   testUuids,
   withClaims
@@ -44,6 +46,8 @@ describe('user GET /teams/:teamId/maps', () => {
   let mockGetTeamWorkshopMaps: any
   let mockGetLegacyMaps: any
   let mockGetLegacyWorkshopMaps: any
+  let mockRefreshTeamWorkshopMaps: any
+  let mockRefreshLegacyWorkshopMaps: any
 
   beforeEach(async () => {
     await moduleMocker.mock('@/data', () => ({
@@ -58,21 +62,25 @@ describe('user GET /teams/:teamId/maps', () => {
       resolveMembershipPermissionList: mockTeamPermissions
     }))
 
-    mockGetTeamMaps = mock(async () => ({ maps }))
+    mockGetTeamMaps = mock(async () => ({ maps, stale: false }))
     mockGetTeamWorkshopMaps = mock(async () => ({
       maps: { 3070284539: workshopMap }
     }))
 
-    mockGetLegacyMaps = mock(() => ({ maps: legacyMaps }))
+    mockGetLegacyMaps = mock(async () => ({ maps: legacyMaps, stale: true }))
     mockGetLegacyWorkshopMaps = mock(async () => ({
       maps: { 3329258290: { ...workshopMap, rating: null } }
     }))
+    mockRefreshTeamWorkshopMaps = mock(async () => ({ refreshed: 2 }))
+    mockRefreshLegacyWorkshopMaps = mock(async () => ({ refreshed: 0 }))
 
     await moduleMocker.mock('@/use-cases/user', () => ({
       getLegacyMaps: mockGetLegacyMaps,
       getLegacyWorkshopMaps: mockGetLegacyWorkshopMaps,
       getTeamMaps: mockGetTeamMaps,
-      getTeamWorkshopMaps: mockGetTeamWorkshopMaps
+      getTeamWorkshopMaps: mockGetTeamWorkshopMaps,
+      refreshLegacyWorkshopMaps: mockRefreshLegacyWorkshopMaps,
+      refreshTeamWorkshopMaps: mockRefreshTeamWorkshopMaps
     }))
 
     app = createTestApp('/api/v1/user/verified', teamsRoute, [
@@ -84,12 +92,53 @@ describe('user GET /teams/:teamId/maps', () => {
     await moduleMocker.clear()
   })
 
-  it('returns the team maps', async () => {
+  it('returns the team maps with every play by default', async () => {
     const res = await get(app, MAPS_URL)
 
     expect(res.status).toBe(HttpStatus.OK)
-    expect(mockGetTeamMaps).toHaveBeenCalledWith(TEST_TEAM_ID)
-    expect(await res.json()).toEqual({ maps })
+    expect(mockGetTeamMaps).toHaveBeenCalledWith(TEST_TEAM_ID, {
+      period: MapPeriod.All,
+      sort: MapSort.Recent
+    })
+    expect(await res.json()).toEqual({ maps, stale: false })
+  })
+
+  it('passes the search, period, and sort', async () => {
+    const res = await get(
+      app,
+      `${MAPS_URL}?search=%20dust%20&period=month&sort=mostPlayed`
+    )
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(mockGetTeamMaps).toHaveBeenCalledWith(TEST_TEAM_ID, {
+      search: 'dust',
+      period: MapPeriod.Month,
+      sort: MapSort.MostPlayed
+    })
+  })
+
+  it('rejects an unknown sort', async () => {
+    const res = await get(app, `${MAPS_URL}?sort=name`)
+
+    expect(res.status).toBe(HttpStatus.BAD_REQUEST)
+    expect(mockGetTeamMaps).not.toHaveBeenCalled()
+  })
+
+  it('refreshes the team workshop maps', async () => {
+    const res = await post(app, `${MAPS_URL}/refresh`, {})
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(mockRefreshTeamWorkshopMaps).toHaveBeenCalledWith(TEST_TEAM_ID)
+    expect(await res.json()).toEqual({ refreshed: 2 })
+  })
+
+  it('returns 403 for refresh when membership lacks view permission', async () => {
+    mockTeamPermissions.mockImplementation(async () => [])
+
+    const res = await post(app, `${MAPS_URL}/refresh`, {})
+
+    expect(res.status).toBe(HttpStatus.FORBIDDEN)
+    expect(mockRefreshTeamWorkshopMaps).not.toHaveBeenCalled()
   })
 
   it('rejects invalid team id', async () => {
@@ -125,10 +174,22 @@ describe('user GET /teams/:teamId/maps', () => {
     expect(mockGetTeamWorkshopMaps).not.toHaveBeenCalled()
   })
   it('returns the legacy maps', async () => {
-    const res = await get(app, `${MAPS_URL}/legacy`)
+    const res = await get(app, `${MAPS_URL}/legacy?sort=topRated`)
 
     expect(res.status).toBe(HttpStatus.OK)
-    expect(await res.json()).toEqual({ maps: legacyMaps })
+    expect(mockGetLegacyMaps).toHaveBeenCalledWith({
+      period: MapPeriod.All,
+      sort: MapSort.TopRated
+    })
+    expect(await res.json()).toEqual({ maps: legacyMaps, stale: true })
+  })
+
+  it('refreshes the legacy workshop maps', async () => {
+    const res = await post(app, `${MAPS_URL}/legacy/refresh`, {})
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(mockRefreshLegacyWorkshopMaps).toHaveBeenCalledWith(TEST_TEAM_ID)
+    expect(await res.json()).toEqual({ refreshed: 0 })
   })
 
   it('returns 403 for legacy maps when membership lacks view permission', async () => {
