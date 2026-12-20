@@ -9,7 +9,7 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { useToast } from '@ui/hooks/useToast'
 import { Copy, EllipsisVertical } from 'lucide-react'
 
-export const PageHeaderMenu = ({ children }) => {
+export const MoreActions = ({ children }) => {
   const { t } = useLocale()
 
   return (

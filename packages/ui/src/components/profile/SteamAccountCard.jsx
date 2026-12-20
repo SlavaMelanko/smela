@@ -1,15 +1,15 @@
 import { FormField, FormReadOnly, FormRow } from '@ui/components/form'
 import {
+  CopyIdMenuItem,
+  MoreActions
+} from '@ui/components/PageHeader/MoreActions'
+import {
   PageHeader,
   PageHeaderContent,
   PageHeaderGroup,
   PageHeaderTitle,
   PageHeaderWebsite
 } from '@ui/components/PageHeader/PageHeader'
-import {
-  CopyIdMenuItem,
-  PageHeaderMenu
-} from '@ui/components/PageHeader/PageHeaderMenu'
 import {
   Avatar,
   AvatarImage,
@@ -49,7 +49,7 @@ export const SteamAccountCard = ({
               <PageHeaderWebsite url={steam.profileUrl} />
             </PageHeaderContent>
           </PageHeaderGroup>
-          <PageHeaderMenu>
+          <MoreActions>
             <CopyIdMenuItem id={steam.steamId} label={t('steam.copyId')} />
             {(onSync || readOnly) && (
               <DropdownMenuItem
@@ -73,7 +73,7 @@ export const SteamAccountCard = ({
                 </DropdownMenuItem>
               </>
             )}
-          </PageHeaderMenu>
+          </MoreActions>
         </PageHeader>
       </div>
       <FormRow forceColumns>
