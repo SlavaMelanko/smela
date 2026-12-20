@@ -1,26 +1,22 @@
 import { Matches, MatchesSkeleton, toMatches } from '@ui/components/matches'
 import { ErrorState } from '@ui/components/states'
-import {
-  useTeamMatchAvatars,
-  useTeamMatches,
-  useTeamWorkshopMaps
-} from '@ui/hooks/useTeam'
+import { useTeamMatchAvatars, useTeamMatches } from '@ui/hooks/useTeam'
 
-// Without viewerSteamId no player is marked as the viewer
+// Without viewerSteamId no player is marked as the viewer. The filter holds
+// the map search, which the API applies
 export const TeamMatchesSection = ({
   teamId,
   viewerSteamId,
   view,
+  filter,
   queryOptions
 }) => {
   const { data, isPending, isError, error, refetch } = useTeamMatches(
     teamId,
+    filter,
     queryOptions
   )
   const { data: avatars } = useTeamMatchAvatars(teamId, {
-    enabled: !!teamId && !!data
-  })
-  const { data: workshopMaps } = useTeamWorkshopMaps(teamId, {
     enabled: !!teamId && !!data
   })
 
@@ -34,7 +30,7 @@ export const TeamMatchesSection = ({
 
   return (
     <Matches
-      matches={toMatches(data, viewerSteamId, { avatars, workshopMaps })}
+      matches={toMatches(data, viewerSteamId, { avatars })}
       view={view}
     />
   )

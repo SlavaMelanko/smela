@@ -36,35 +36,28 @@ const toTeam = (side, score, players) => ({
 })
 
 // Official maps are not on the workshop, so their name comes from the map id
-export const toMap = ({ mapName, workshopId }, workshopMaps) => {
-  const workshopMap = workshopId ? workshopMaps[workshopId] : null
-
-  return {
-    id: mapName,
-    name: toMapName(workshopMap?.title || mapName),
-    url: toWorkshopUrl(workshopId),
-    imageUrl: workshopMap?.imageUrl ?? null,
-    rating: workshopMap?.rating ?? null
-  }
-}
+// The feed adds the cached Steam details, which are missing until the map is
+// synced. The card shows only the cover, the first image
+const toMap = ({ mapName, workshopId, workshopMap }) => ({
+  id: mapName,
+  name: toMapName(workshopMap?.title || mapName),
+  url: toWorkshopUrl(workshopId),
+  imageUrl: workshopMap?.imageUrls[0] ?? null,
+  rating: workshopMap?.rating ?? null
+})
 
 // Before: { ctScore: 3, players: [{ steamId: '7656…', side: 3, damage: 1348, headshotKills: 5, kills: 15 }] }
 // After: { score: { ct: 3 }, teams: [{ side: 'ct', score: 3, players: [{ steamId, side: 'ct', damage: 1348, headshotPercent: 33 }] }] }
 // The viewer is the user's connected Steam id. Without it, nobody is the owner.
-// Avatars (by Steam id) and workshop maps (by workshop id) come from separate
-// requests, so they may be missing
-export const toMatch = (
-  raw,
-  viewerSteamId,
-  { avatars = {}, workshopMaps = {} } = {}
-) => {
+// Avatars (by Steam id) come from a separate request, so they may be missing
+export const toMatch = (raw, viewerSteamId, { avatars = {} } = {}) => {
   const players = raw.players.map(player =>
     toPlayer(player, viewerSteamId, avatars)
   )
 
   return {
     id: raw.id,
-    map: toMap(raw, workshopMaps),
+    map: toMap(raw),
     score: { ct: raw.ctScore, t: raw.tScore },
     startedAt: raw.startedAt,
     endedAt: raw.endedAt,

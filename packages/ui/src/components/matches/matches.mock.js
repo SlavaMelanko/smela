@@ -48,6 +48,7 @@ export const winWithBots = {
   id: '01a26fb0-0000-7000-8000-000000000001',
   mapName: 'de_dust2',
   workshopId: null,
+  workshopMap: null,
   mode: 'casual',
   ctScore: 3,
   tScore: 2,
@@ -71,6 +72,8 @@ export const lossOnWorkshopMap = {
   id: '01a26fb0-0000-7000-8000-000000000002',
   mapName: 'gachi_arena',
   workshopId: 3070284539,
+  // Not synced with Steam yet, so the card falls back to the file name
+  workshopMap: null,
   mode: 'competitive',
   ctScore: 13,
   tScore: 9,
@@ -93,6 +96,7 @@ export const draw = {
   id: '01a26fb0-0000-7000-8000-000000000003',
   mapName: 'de_mirage',
   workshopId: null,
+  workshopMap: null,
   mode: 'competitive',
   ctScore: 12,
   tScore: 12,
@@ -111,6 +115,13 @@ export const winOnAimMap = {
   id: '01a26fb0-0000-7000-8000-000000000004',
   mapName: 'aim_redline',
   workshopId: 3121217565,
+  workshopMap: {
+    title: 'Thera',
+    imageUrls: [
+      'https://images.steamusercontent.com/ugc/2461861298276034226/759A5D8D908293A1FF42A7DDEBC9CADBC2DCCB45/'
+    ],
+    rating: 5
+  },
   mode: 'casual',
   ctScore: 4,
   tScore: 16,
@@ -124,5 +135,6 @@ export const winOnAimMap = {
 }
 
 export const matchesFeed = {
-  matches: [winWithBots, lossOnWorkshopMap, draw, winOnAimMap]
+  matches: [winWithBots, lossOnWorkshopMap, draw, winOnAimMap],
+  stale: false
 }

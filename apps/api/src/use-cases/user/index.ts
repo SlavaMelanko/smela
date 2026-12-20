@@ -3,7 +3,6 @@ export { cancelMemberInvite, inviteMember, resendMemberInvite } from './invites'
 export {
   getLegacyMaps,
   getTeamMaps,
-  getTeamWorkshopMaps,
   refreshLegacyWorkshopMaps,
   refreshTeamWorkshopMaps
 } from './maps'

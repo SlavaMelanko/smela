@@ -30,26 +30,27 @@ describe('toMatch', () => {
     expect(toMatch(winWithBots, OWNER_STEAM_ID).map.url).toBeNull()
   })
 
-  it('takes the title, image, and rating by workshop id', () => {
-    const workshopMaps = {
-      3070284539: {
-        title: 'Gachi Arena',
-        imageUrl: 'https://images.steamusercontent.com/1/',
+  it('takes the title, cover, and rating from the cached workshop map', () => {
+    const raw = {
+      ...lossOnWorkshopMap,
+      workshopMap: {
+        title: 'Arena',
+        imageUrls: ['https://img/cover', 'https://img/shot'],
         rating: 4
       }
     }
 
-    expect(
-      toMatch(lossOnWorkshopMap, OWNER_STEAM_ID, { workshopMaps }).map
-    ).toMatchObject({
-      name: 'Gachi Arena',
-      imageUrl: 'https://images.steamusercontent.com/1/',
+    expect(toMatch(raw, OWNER_STEAM_ID).map).toMatchObject({
+      name: 'Arena',
+      imageUrl: 'https://img/cover',
       rating: 4
     })
 
-    expect(
-      toMatch(winWithBots, OWNER_STEAM_ID, { workshopMaps }).map
-    ).toMatchObject({ name: 'Dust2', imageUrl: null, rating: null })
+    expect(toMatch(winWithBots, OWNER_STEAM_ID).map).toMatchObject({
+      name: 'Dust2',
+      imageUrl: null,
+      rating: null
+    })
   })
 
   it('puts CT first and maps side numbers to sides', () => {

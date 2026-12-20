@@ -55,9 +55,30 @@ describe('MatchesPage', () => {
     renderPage()
 
     expect(await screen.findByText('Dust2')).toBeInTheDocument()
-    expect(teamApi.getMatches).toHaveBeenCalledWith('team-1')
+    expect(teamApi.getMatches).toHaveBeenCalledWith('team-1', {
+      search: undefined
+    })
+
     expect(screen.getAllByText(en.match.kda)).toHaveLength(
       matchesFeed.matches.length
+    )
+  })
+
+  it('searches the feed by map once typing stops', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMatches.mockResolvedValue(matchesFeed)
+    renderPage()
+
+    await user.type(
+      await screen.findByPlaceholderText(en.searchBy.maps),
+      ' dust 2 '
+    )
+
+    await waitFor(() =>
+      expect(teamApi.getMatches).toHaveBeenLastCalledWith('team-1', {
+        search: 'dust 2'
+      })
     )
   })
 

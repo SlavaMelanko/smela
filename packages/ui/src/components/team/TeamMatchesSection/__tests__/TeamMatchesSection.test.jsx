@@ -1,6 +1,6 @@
 import { resources } from '@smela/i18n/resources'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MatchCardView } from '@ui/components/matches'
 import { matchesFeed } from '@ui/components/matches/matches.mock'
@@ -15,9 +15,11 @@ vi.mock('@ui/services/backend', () => ({
   teamApi: {
     getMatches: vi.fn(),
     getMatchAvatars: vi.fn(),
-    getWorkshopMaps: vi.fn()
+    refreshMaps: vi.fn()
   }
 }))
+
+const filter = { search: 'dust' }
 
 const renderSection = props => {
   const queryClient = new QueryClient({
@@ -26,7 +28,7 @@ const renderSection = props => {
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <TeamMatchesSection teamId='team-1' {...props} />
+      <TeamMatchesSection teamId='team-1' filter={filter} {...props} />
     </QueryClientProvider>
   )
 }
@@ -34,7 +36,6 @@ const renderSection = props => {
 describe('TeamMatchesSection', () => {
   beforeEach(() => {
     teamApi.getMatchAvatars.mockResolvedValue({ avatars: {} })
-    teamApi.getWorkshopMaps.mockResolvedValue({ maps: {} })
   })
 
   it('loads the feed of the given team with personal stats', async () => {
@@ -42,10 +43,31 @@ describe('TeamMatchesSection', () => {
     renderSection()
 
     expect(await screen.findByText('Dust2')).toBeInTheDocument()
-    expect(teamApi.getMatches).toHaveBeenCalledWith('team-1')
+    expect(teamApi.getMatches).toHaveBeenCalledWith('team-1', filter)
     expect(screen.getAllByText(en.match.kda)).toHaveLength(
       matchesFeed.matches.length
     )
+  })
+
+  it('shows the cached Steam title of a workshop map', async () => {
+    teamApi.getMatches.mockResolvedValue(matchesFeed)
+    renderSection()
+
+    expect(await screen.findByText('Thera')).toBeInTheDocument()
+    expect(teamApi.refreshMaps).not.toHaveBeenCalled()
+  })
+
+  it('syncs stale map details with Steam, then reloads the feed', async () => {
+    teamApi.getMatches
+      .mockResolvedValueOnce({ ...matchesFeed, stale: true })
+      .mockResolvedValue(matchesFeed)
+
+    teamApi.refreshMaps.mockResolvedValue({ refreshed: 1 })
+    renderSection()
+
+    await waitFor(() => expect(teamApi.getMatches).toHaveBeenCalledTimes(2))
+    expect(teamApi.refreshMaps).toHaveBeenCalledExactlyOnceWith('team-1')
+    expect(teamApi.getMatchAvatars).toHaveBeenCalledOnce()
   })
 
   it('hides personal stats in the minimal view', async () => {
@@ -66,7 +88,7 @@ describe('TeamMatchesSection', () => {
   })
 
   it('shows the empty state when the team has no matches', async () => {
-    teamApi.getMatches.mockResolvedValue({ matches: [] })
+    teamApi.getMatches.mockResolvedValue({ matches: [], stale: false })
     renderSection()
 
     expect(await screen.findByText(en.match.empty)).toBeInTheDocument()

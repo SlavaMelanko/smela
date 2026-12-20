@@ -1,10 +1,7 @@
 import type { MapPlay } from '@/data'
-import type { WorkshopMap } from '@/services/steam'
 
 import { mapRepo } from '@/data'
 import legacyMaps from '@/data/legacy-maps.json'
-import { logger } from '@/logging'
-import { fetchWorkshopMaps } from '@/services/steam'
 
 import type { MapFilter, MapView } from './map-list'
 
@@ -90,56 +87,3 @@ export const refreshLegacyWorkshopMaps = async (teamId: string) =>
     legacyMaps.maps.map(map => map.workshopId),
     teamId
   )
-
-// The UI still shows only the cover, until it reads the cached workshop maps
-type WorkshopMapView = Omit<WorkshopMap, 'imageUrls'> & {
-  imageUrl: string | null
-}
-
-// Before: { title: 'Basalt', imageUrls: ['cover', 'shot'], rating: 4 }
-// After: { title: 'Basalt', imageUrl: 'cover', rating: 4 }
-const toWorkshopMapView = ({
-  imageUrls,
-  ...map
-}: WorkshopMap): WorkshopMapView => ({
-  ...map,
-  imageUrl: imageUrls[0] ?? null
-})
-
-// Workshop details never break a maps list, so a Steam failure leaves the
-// maps without them
-const fetchWorkshopMapsSafely = async (
-  teamId: string,
-  workshopIds: string[]
-): Promise<Map<string, WorkshopMapView>> => {
-  if (workshopIds.length === 0) {
-    return new Map()
-  }
-
-  return fetchWorkshopMaps(workshopIds).then(
-    maps =>
-      new Map(
-        [...maps].map(([workshopId, map]) => [
-          workshopId,
-          toWorkshopMapView(map)
-        ])
-      ),
-    (err: unknown) => {
-      logger.warn({ err, teamId }, 'Steam workshop maps unavailable')
-
-      return new Map<string, WorkshopMapView>()
-    }
-  )
-}
-
-// Separate from the maps list, so a Steam failure never breaks it. Official
-// maps are not on the workshop, so they keep their letters and id, and so
-// does every map on a Steam failure
-// Before: ['3070284539']
-// After: { maps: { '3070284539': { title: 'Basalt', imageUrl: 'https://…', rating: 4 } } }
-export const getTeamWorkshopMaps = async (teamId: string) => {
-  const workshopIds = await mapRepo.findTeamWorkshopIds(teamId)
-  const maps = await fetchWorkshopMapsSafely(teamId, workshopIds)
-
-  return { maps: Object.fromEntries(maps) }
-}
