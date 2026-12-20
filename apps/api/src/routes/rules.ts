@@ -4,6 +4,8 @@ import {
   DescriptionConstraint,
   EmailConstraint,
   isHttpsUrl,
+  MapPeriod,
+  MapSort,
   NameConstraint,
   NicknameConstraint,
   PasswordConstraint,
@@ -140,6 +142,12 @@ export const rules = {
     description,
     position: z.string().trim().max(PositionConstraint.MAX_LENGTH),
     search: z.string().trim().max(100)
+  },
+
+  map: {
+    search: z.string().trim().max(100),
+    period: z.enum(MapPeriod),
+    sort: z.enum(MapSort)
   },
 
   emailSenderProfile: {

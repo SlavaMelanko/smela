@@ -1,34 +1,20 @@
-import { and, eq, isNotNull, isNull, lt, or } from 'drizzle-orm'
+import { inArray } from 'drizzle-orm'
+
+import type { WorkshopMapRecord } from './types'
 
 import { db } from '../../clients'
-import { matchesTable, matchTeamsTable, workshopMapsTable } from '../../schema'
+import { workshopMapsTable } from '../../schema'
 
-// Workshop ids of the team's matches that were never synced, or were synced
-// before the given time
-export const findStaleTeamWorkshopIds = async (
-  teamId: string,
-  syncedBefore: Date
-): Promise<string[]> => {
-  const rows = await db
-    .selectDistinct({ workshopId: matchesTable.workshopId })
-    .from(matchTeamsTable)
-    .innerJoin(matchesTable, eq(matchesTable.id, matchTeamsTable.matchId))
-    .leftJoin(
-      workshopMapsTable,
-      eq(workshopMapsTable.workshopId, matchesTable.workshopId)
-    )
-    .where(
-      and(
-        eq(matchTeamsTable.teamId, teamId),
-        isNotNull(matchesTable.workshopId),
-        or(
-          isNull(workshopMapsTable.workshopId),
-          lt(workshopMapsTable.syncedAt, syncedBefore)
-        )
-      )
-    )
+// Maps never synced have no row, so the result can be shorter than the input
+export const findWorkshopMapsByIds = async (
+  workshopIds: string[]
+): Promise<WorkshopMapRecord[]> => {
+  if (workshopIds.length === 0) {
+    return []
+  }
 
-  return rows.flatMap(({ workshopId }) =>
-    workshopId ? [String(workshopId)] : []
-  )
+  return db
+    .select()
+    .from(workshopMapsTable)
+    .where(inArray(workshopMapsTable.workshopId, workshopIds.map(Number)))
 }

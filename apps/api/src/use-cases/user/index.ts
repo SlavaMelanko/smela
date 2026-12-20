@@ -4,7 +4,9 @@ export {
   getLegacyMaps,
   getLegacyWorkshopMaps,
   getTeamMaps,
-  getTeamWorkshopMaps
+  getTeamWorkshopMaps,
+  refreshLegacyWorkshopMaps,
+  refreshTeamWorkshopMaps
 } from './maps'
 
 export { getStandardTeamMatches, getTeamMatchAvatars } from './matches'
