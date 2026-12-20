@@ -6,9 +6,14 @@
  * Every match is linked to the team in TEAM_ID. A match that is already
  * imported is skipped, but it is still linked to the team.
  *
- * Usage:
- *   TEAM_ID=<team uuid> bun --env-file=src/data/scripts/.env src/data/scripts/import-matches.ts <report.md>...
+ * Usage (from apps/api):
+ *   TEAM_ID=<team uuid> bun src/data/scripts/import-matches.ts <report.md>...
  *   Add --dry-run to print what would be imported without writing.
+ *
+ * Bun loads apps/api/.env* (the local database by default). Exported
+ * POSTGRES_* variables take precedence, so to target the managed database:
+ *   eval "$(bash ../../infra/run.sh database output -json connection \
+ *     | jq -r 'to_entries[] | "export \(.key)=\(.value | tostring | @sh)"')"
  */
 
 import { and, eq } from 'drizzle-orm'
