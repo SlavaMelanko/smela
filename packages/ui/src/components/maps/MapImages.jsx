@@ -6,25 +6,41 @@ import { useRef, useState } from 'react'
 // Slides fill the track, so the scroll position tells the current slide
 const slideAt = track => Math.round(track.scrollLeft / track.clientWidth)
 
+// The slide's own offset, not index times width: a fractional card width
+// would put the last slide past the furthest scroll point
+const leftOf = (track, slide) =>
+  Math.min(
+    slide.offsetLeft - track.offsetLeft,
+    track.scrollWidth - track.clientWidth
+  )
+
 // Runs once the scroll stops at left. The check on left skips the scrollend
 // of an instant jump just before. Browsers without scrollend get a short
-// pause in scroll events instead
+// pause in scroll events instead. A deadline makes sure it always runs
 const afterScrollTo = (track, left, done) => {
   const event = 'onscrollend' in track ? 'scrollend' : 'scroll'
   let timer
+
+  const finish = () => {
+    clearTimeout(timer)
+    clearTimeout(deadline)
+    track.removeEventListener(event, check)
+    done()
+  }
 
   const check = () => {
     clearTimeout(timer)
     timer = setTimeout(
       () => {
         if (Math.abs(track.scrollLeft - left) < 1) {
-          track.removeEventListener(event, check)
-          done()
+          finish()
         }
       },
       event === 'scroll' ? 100 : 0
     )
   }
+
+  const deadline = setTimeout(finish, 1000)
 
   track.addEventListener(event, check)
   check()
@@ -71,23 +87,24 @@ export const MapImages = ({ imageUrls }) => {
   // browser never snaps to a different image
   const loop = step => {
     const track = trackRef.current
-    const width = track.clientWidth
     const forward = step > 0
-    const slide = forward ? track.firstElementChild : track.lastElementChild
+    const [slide, shown] = forward
+      ? [track.firstElementChild, track.lastElementChild]
+      : [track.lastElementChild, track.firstElementChild]
 
     loopingRef.current = true
     setCurrent(forward ? 0 : last)
     track.style.scrollSnapType = 'none'
     slide.style.order = forward ? '1' : '-1'
-    jumpTo(track, forward ? (last - 1) * width : width)
+    jumpTo(track, leftOf(track, shown))
 
-    const left = forward ? last * width : 0
+    const left = leftOf(track, slide)
 
     track.scrollTo({ left })
 
     afterScrollTo(track, left, () => {
       slide.style.order = ''
-      jumpTo(track, forward ? 0 : last * width)
+      jumpTo(track, leftOf(track, slide))
       track.style.scrollSnapType = ''
       loopingRef.current = false
     })
