@@ -15,6 +15,9 @@ const REQUEST_TIMEOUT_MS = seconds(5)
 // Steam's result code for an item that exists and is visible
 const RESULT_OK = 1
 
+// Previews can also be YouTube videos (1) or Sketchfab models (2)
+const PREVIEW_TYPE_IMAGE = 0
+
 const MAX_STARS = 5
 
 // Ids go in the query string, so keep each URL well under proxy limits
@@ -28,6 +31,17 @@ const detailsResponseSchema = z.object({
         result: z.number(),
         title: z.string().nullish(),
         preview_url: z.string().nullish(),
+        previews: z
+          .array(
+            z.object({
+              sortorder: z.number().default(0),
+              // Missing for video and 3D previews
+              url: z.string().nullish(),
+              // Protobuf leaves out zero values, and 0 is an image
+              preview_type: z.number().default(PREVIEW_TYPE_IMAGE)
+            })
+          )
+          .nullish(),
         vote_data: z
           .object({
             score: z.number(),
@@ -40,14 +54,27 @@ const detailsResponseSchema = z.object({
   })
 })
 
-type VoteData = z.infer<
+type WorkshopItem = z.infer<
   typeof detailsResponseSchema
->['response']['publishedfiledetails'][number]['vote_data']
+>['response']['publishedfiledetails'][number]
+
+type VoteData = WorkshopItem['vote_data']
 
 export interface WorkshopMap {
   title: string | null
-  imageUrl: string | null
+  imageUrls: string[] // cover first
   rating: number | null // 0-5 in half-star steps
+}
+
+// Before: { preview_url: 'cover', previews: [{ sortorder: 2, url: 'b', preview_type: 0 }, { sortorder: 1, url: 'a', preview_type: 0 }] }
+// After: ['cover', 'a', 'b']
+const toImageUrls = ({ preview_url, previews }: WorkshopItem) => {
+  const images = (previews ?? [])
+    .filter(preview => preview.preview_type === PREVIEW_TYPE_IMAGE)
+    .sort((a, b) => a.sortorder - b.sortorder)
+    .flatMap(preview => (preview.url ? [preview.url] : []))
+
+  return preview_url ? [preview_url, ...images] : images
 }
 
 // Before: { score: 0.89, votes_up: 577, votes_down: 26 }
@@ -64,7 +91,8 @@ const toRating = (votes: VoteData) => {
 const requestDetails = async (workshopIds: string[]): Promise<unknown> => {
   const params = new URLSearchParams({
     key: requireSteamApiKey(),
-    includevotes: 'true'
+    includevotes: 'true',
+    includeadditionalpreviews: 'true'
   })
 
   workshopIds.forEach((id, index) => {
@@ -97,7 +125,7 @@ const fetchDetailsChunk = async (workshopIds: string[]) => {
 }
 
 // Before: ['3070284539', '1']
-// After: Map { '3070284539' => { title: 'de_train', imageUrl: 'https://…', rating: 4.5 } }
+// After: Map { '3070284539' => { title: 'de_train', imageUrls: ['https://…'], rating: 4.5 } }
 // Removed or private items are left out, so the map can be smaller than the input
 export const fetchWorkshopMaps = async (
   workshopIds: string[]
@@ -114,7 +142,7 @@ export const fetchWorkshopMaps = async (
               item.publishedfileid,
               {
                 title: item.title || null,
-                imageUrl: item.preview_url || null,
+                imageUrls: toImageUrls(item),
                 rating: toRating(item.vote_data)
               }
             ]

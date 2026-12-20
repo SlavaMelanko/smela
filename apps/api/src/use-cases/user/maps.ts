@@ -38,21 +38,45 @@ export const getTeamMaps = async (teamId: string) => ({
 // Plays from the old desktop app: no matches, and our own rating per map
 export const getLegacyMaps = () => legacyMaps
 
+// The UI still shows only the cover, until it reads the cached workshop maps
+type WorkshopMapView = Omit<WorkshopMap, 'imageUrls'> & {
+  imageUrl: string | null
+}
+
+// Before: { title: 'Basalt', imageUrls: ['cover', 'shot'], rating: 4 }
+// After: { title: 'Basalt', imageUrl: 'cover', rating: 4 }
+const toWorkshopMapView = ({
+  imageUrls,
+  ...map
+}: WorkshopMap): WorkshopMapView => ({
+  ...map,
+  imageUrl: imageUrls[0] ?? null
+})
+
 // Workshop details never break a maps list, so a Steam failure leaves the
 // maps without them
 const fetchWorkshopMapsSafely = async (
   teamId: string,
   workshopIds: string[]
-): Promise<Map<string, WorkshopMap>> => {
+): Promise<Map<string, WorkshopMapView>> => {
   if (workshopIds.length === 0) {
     return new Map()
   }
 
-  return fetchWorkshopMaps(workshopIds).catch((err: unknown) => {
-    logger.warn({ err, teamId }, 'Steam workshop maps unavailable')
+  return fetchWorkshopMaps(workshopIds).then(
+    maps =>
+      new Map(
+        [...maps].map(([workshopId, map]) => [
+          workshopId,
+          toWorkshopMapView(map)
+        ])
+      ),
+    (err: unknown) => {
+      logger.warn({ err, teamId }, 'Steam workshop maps unavailable')
 
-    return new Map<string, WorkshopMap>()
-  })
+      return new Map<string, WorkshopMapView>()
+    }
+  )
 }
 
 // Separate from the maps list, so a Steam failure never breaks it. Official
