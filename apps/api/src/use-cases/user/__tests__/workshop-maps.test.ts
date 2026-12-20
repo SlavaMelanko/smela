@@ -96,6 +96,22 @@ describe('refreshWorkshopMaps', () => {
     ])
   })
 
+  it('keeps the cached copy of a map Steam leaves out', async () => {
+    fetchSpy.mockResolvedValueOnce(
+      Response.json({
+        response: {
+          publishedfiledetails: [{ publishedfileid: '2', result: 2 }]
+        }
+      })
+    )
+
+    await refreshWorkshopMaps(['2'], TEST_TEAM_ID)
+
+    expect(mockWorkshopMapRepo.upsert).toHaveBeenCalledWith([
+      { workshopId: 2, title: 'Cached', imageUrls: [], rating: null }
+    ])
+  })
+
   it('skips Steam when every map is fresh', async () => {
     const result = await refreshWorkshopMaps(['1'], TEST_TEAM_ID)
 
