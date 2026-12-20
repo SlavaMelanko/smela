@@ -18,7 +18,7 @@ const SIDE = { T: 2, CT: 3 } as const
 
 // The report wraps long lines, so any whitespace can be a line break
 const MAP_LINE =
-  /^`([^`]+)` \((\w+),\s+(?:ended|draw)\s+(\d+):(\d+)\s+after\s+\d+\s+min,\s+\d+\s+rounds,\s+(\d+):(\d+)\s+to\s+(\d+):(\d+)\s+UTC\)/m
+  /^`([^`]+)` \((\w+),\s+\w+\s+(\d+):(\d+)\s+after[^,]+,[^,]+,\s+(\d+):(\d+)\s+to\s+(\d+):(\d+)\s+UTC\)/m
 
 const toSteamId = (accountId: string) =>
   accountId === '0' ? null : String(BigInt(accountId) + STEAM_ID_BASE)
