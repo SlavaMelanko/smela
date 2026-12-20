@@ -1,7 +1,7 @@
 import type { MapPlay } from '@/data'
 import type { WorkshopMap } from '@/services/steam'
 
-import { mapRepo, workshopMapRepo } from '@/data'
+import { mapRepo } from '@/data'
 import legacyMaps from '@/data/legacy-maps.json'
 import { logger } from '@/logging'
 import { fetchWorkshopMaps } from '@/services/steam'
@@ -9,7 +9,7 @@ import { fetchWorkshopMaps } from '@/services/steam'
 import type { MapFilter, MapView } from './map-list'
 
 import { toMapList } from './map-list'
-import { findStaleWorkshopIds, refreshWorkshopMaps } from './workshop-maps'
+import { loadWorkshopMaps, refreshWorkshopMaps } from './workshop-maps'
 
 interface TeamMap {
   name: string
@@ -42,15 +42,10 @@ type SourceMap = Omit<MapView, 'title' | 'imageUrls' | 'rating'> & {
   rating?: number | null
 }
 
-// Adds the cached Steam details, then filters and sorts. Stale tells the page
-// to ask for a refresh, while it shows the cached copy
+// Adds the cached Steam details, then filters and sorts
 const toMapListResponse = async (maps: SourceMap[], filter: MapFilter) => {
-  const workshopIds = [
-    ...new Set(maps.flatMap(map => (map.workshopId ? [map.workshopId] : [])))
-  ]
-  const records = await workshopMapRepo.findByIds(workshopIds)
-  const workshopMaps = new Map(
-    records.map(record => [String(record.workshopId), record])
+  const { workshopMaps, stale } = await loadWorkshopMaps(
+    maps.flatMap(map => (map.workshopId ? [map.workshopId] : []))
   )
 
   const views = maps.map(({ rating, ...map }): MapView => {
@@ -66,10 +61,7 @@ const toMapListResponse = async (maps: SourceMap[], filter: MapFilter) => {
     }
   })
 
-  return {
-    maps: toMapList(views, filter),
-    stale: findStaleWorkshopIds(workshopIds, records).length > 0
-  }
+  return { maps: toMapList(views, filter), stale }
 }
 
 export const getTeamMaps = async (teamId: string, filter: MapFilter) =>

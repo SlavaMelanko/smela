@@ -34,10 +34,18 @@ const periodDays: Partial<Record<MapPeriod, number>> = {
 const toSearchKey = (text: string) =>
   text.toLowerCase().replaceAll(/[^\p{L}\p{N}]/gu, '')
 
-const matchesSearch = (map: MapView, searchKey: string) =>
-  [map.title, map.name].some(
-    text => text && toSearchKey(text).includes(searchKey)
-  )
+// Returns a test for a map's names, or null when there is nothing to search
+// for, such as a search without letters or digits
+export const toMapSearch = (search?: string) => {
+  const searchKey = search ? toSearchKey(search) : ''
+
+  if (!searchKey) {
+    return null
+  }
+
+  return (...names: (string | null)[]) =>
+    names.some(name => name && toSearchKey(name).includes(searchKey))
+}
 
 const compareBy: Partial<Record<MapSort, (a: MapView, b: MapView) => number>> =
   {
@@ -55,12 +63,12 @@ export const toMapList = (
   { search, period, sort }: MapFilter,
   now = Date.now()
 ): MapView[] => {
-  const searchKey = search ? toSearchKey(search) : ''
+  const matchesSearch = toMapSearch(search)
   const periodLength = periodDays[period]
   const since = periodLength ? new Date(now - days(periodLength)) : null
 
   const list = maps
-    .filter(map => !searchKey || matchesSearch(map, searchKey))
+    .filter(map => !matchesSearch || matchesSearch(map.title, map.name))
     .map(map =>
       since
         ? { ...map, plays: map.plays.filter(play => play.playedAt >= since) }

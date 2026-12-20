@@ -42,7 +42,10 @@ describe('user GET /teams/:teamId/matches', () => {
     }))
 
     mockMatches = [{ id: testUuids.USER_1, mapName: 'de_dust2', players: [] }]
-    mockGetStandardTeamMatches = mock(async () => ({ matches: mockMatches }))
+    mockGetStandardTeamMatches = mock(async () => ({
+      matches: mockMatches,
+      stale: false
+    }))
 
     mockGetTeamMatchAvatars = mock(async () => ({
       avatars: { '76561198000000000': 'avatar' }
@@ -66,8 +69,24 @@ describe('user GET /teams/:teamId/matches', () => {
     const res = await get(app, MATCHES_URL)
 
     expect(res.status).toBe(HttpStatus.OK)
-    expect(mockGetStandardTeamMatches).toHaveBeenCalledWith(TEST_TEAM_ID)
-    expect(await res.json()).toEqual({ matches: mockMatches })
+    expect(mockGetStandardTeamMatches).toHaveBeenCalledWith(TEST_TEAM_ID, {})
+    expect(await res.json()).toEqual({ matches: mockMatches, stale: false })
+  })
+
+  it('passes the trimmed search', async () => {
+    const res = await get(app, `${MATCHES_URL}?search=%20dust%20`)
+
+    expect(res.status).toBe(HttpStatus.OK)
+    expect(mockGetStandardTeamMatches).toHaveBeenCalledWith(TEST_TEAM_ID, {
+      search: 'dust'
+    })
+  })
+
+  it('rejects a search over 100 characters', async () => {
+    const res = await get(app, `${MATCHES_URL}?search=${'a'.repeat(101)}`)
+
+    expect(res.status).toBe(HttpStatus.BAD_REQUEST)
+    expect(mockGetStandardTeamMatches).not.toHaveBeenCalled()
   })
 
   it('rejects invalid team id', async () => {
