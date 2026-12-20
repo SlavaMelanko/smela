@@ -6,6 +6,32 @@ import { useRef, useState } from 'react'
 // Slides fill the track, so the scroll position tells the current slide
 const slideAt = track => Math.round(track.scrollLeft / track.clientWidth)
 
+// Runs once the scroll stops at left. The check on left skips the scrollend
+// of an instant jump just before. Browsers without scrollend get a short
+// pause in scroll events instead
+const afterScrollTo = (track, left, done) => {
+  const event = 'onscrollend' in track ? 'scrollend' : 'scroll'
+  let timer
+
+  const check = () => {
+    clearTimeout(timer)
+    timer = setTimeout(
+      () => {
+        if (Math.abs(track.scrollLeft - left) < 1) {
+          track.removeEventListener(event, check)
+          done()
+        }
+      },
+      event === 'scroll' ? 100 : 0
+    )
+  }
+
+  track.addEventListener(event, check)
+  check()
+}
+
+const jumpTo = (track, left) => track.scrollTo({ left, behavior: 'instant' })
+
 const SlideButton = ({ label, className, children, ...props }) => (
   <button
     type='button'
@@ -21,20 +47,65 @@ const SlideButton = ({ label, className, children, ...props }) => (
 )
 
 // Native scroll snap does the swiping. The buttons show only on card hover or
-// keyboard focus, and wrap around: past the last image comes the first. Only
-// the first image loads before it is scrolled into view
+// keyboard focus, and loop: the first image slides in after the last one, and
+// the last before the first. Only the end images load before they are
+// scrolled into view, so a loop never slides in a blank image
 export const MapImages = ({ imageUrls }) => {
   const { t } = useLocale()
   const trackRef = useRef(null)
+  const loopingRef = useRef(false)
   const [current, setCurrent] = useState(0)
   const count = imageUrls.length
+  const last = count - 1
 
-  const syncCurrent = () => setCurrent(slideAt(trackRef.current))
+  // While looping, the visual order differs from the image order
+  const syncCurrent = () => {
+    if (!loopingRef.current) {
+      setCurrent(slideAt(trackRef.current))
+    }
+  }
 
-  // A wrap scrolls back to the other end, as smooth as a step
+  // Parks the other end image next to the current one with CSS order, keeps
+  // the view still, and scrolls into it. Then it puts the image back and
+  // moves the scroll to its real place. Snap stays off meanwhile, so the
+  // browser never snaps to a different image
+  const loop = step => {
+    const track = trackRef.current
+    const width = track.clientWidth
+    const forward = step > 0
+    const slide = forward ? track.firstElementChild : track.lastElementChild
+
+    loopingRef.current = true
+    setCurrent(forward ? 0 : last)
+    track.style.scrollSnapType = 'none'
+    slide.style.order = forward ? '1' : '-1'
+    jumpTo(track, forward ? (last - 1) * width : width)
+
+    const left = forward ? last * width : 0
+
+    track.scrollTo({ left })
+
+    afterScrollTo(track, left, () => {
+      slide.style.order = ''
+      jumpTo(track, forward ? 0 : last * width)
+      track.style.scrollSnapType = ''
+      loopingRef.current = false
+    })
+  }
+
   const go = step => {
     const track = trackRef.current
-    const target = (slideAt(track) + step + count) % count
+    const target = slideAt(track) + step
+
+    if (loopingRef.current) {
+      return
+    }
+
+    if (target < 0 || target > last) {
+      loop(step)
+
+      return
+    }
 
     track.scrollTo({ left: target * track.clientWidth })
   }
@@ -65,7 +136,7 @@ export const MapImages = ({ imageUrls }) => {
             <img
               src={url}
               alt=''
-              loading={index === 0 ? 'eager' : 'lazy'}
+              loading={index === 0 || index === last ? 'eager' : 'lazy'}
               draggable={false}
               className='size-full object-cover'
             />
