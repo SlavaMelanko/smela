@@ -6,13 +6,12 @@ import { useRef, useState } from 'react'
 // Slides fill the track, so the scroll position tells the current slide
 const slideAt = track => Math.round(track.scrollLeft / track.clientWidth)
 
-const SlideButton = ({ ref, label, className, children, ...props }) => (
+const SlideButton = ({ label, className, children, ...props }) => (
   <button
-    ref={ref}
     type='button'
     aria-label={label}
     className={cn(
-      'absolute top-1/2 flex size-8 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center rounded-full text-white opacity-0 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)] transition-opacity focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none enabled:group-hover/card:opacity-100 enabled:focus-visible:opacity-100 disabled:pointer-events-none',
+      'absolute top-1/2 flex size-8 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center rounded-full text-white opacity-0 drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)] transition-opacity group-hover/card:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none',
       className
     )}
     {...props}
@@ -22,33 +21,27 @@ const SlideButton = ({ ref, label, className, children, ...props }) => (
 )
 
 // Native scroll snap does the swiping. The buttons show only on card hover or
-// keyboard focus, stop at the first and last image, and only the first image
-// loads before it is scrolled into view
+// keyboard focus, and wrap around: past the last image comes the first. Only
+// the first image loads before it is scrolled into view
 export const MapImages = ({ imageUrls }) => {
   const { t } = useLocale()
   const trackRef = useRef(null)
-  const previousRef = useRef(null)
-  const nextRef = useRef(null)
   const [current, setCurrent] = useState(0)
   const count = imageUrls.length
-  const last = count - 1
 
   const syncCurrent = () => setCurrent(slideAt(trackRef.current))
 
-  // A button hidden at an end would drop focus, so it moves to the other one
+  // A wrap jumps straight to the other end instead of scrolling back past
+  // every image. Steps keep the smooth scroll of the track
   const go = step => {
     const track = trackRef.current
-    const target = Math.min(Math.max(slideAt(track) + step, 0), last)
+    const next = slideAt(track) + step
+    const target = (next + count) % count
 
-    if (target === 0 && document.activeElement === previousRef.current) {
-      nextRef.current.focus()
-    }
-
-    if (target === last && document.activeElement === nextRef.current) {
-      previousRef.current.focus()
-    }
-
-    track.scrollTo({ left: target * track.clientWidth })
+    track.scrollTo({
+      left: target * track.clientWidth,
+      ...(target !== next && { behavior: 'instant' })
+    })
   }
 
   return (
@@ -85,19 +78,15 @@ export const MapImages = ({ imageUrls }) => {
         ))}
       </div>
       <SlideButton
-        ref={previousRef}
         label={t('map.images.previous')}
         className='left-2'
-        disabled={current === 0}
         onClick={() => go(-1)}
       >
         <ChevronLeft className='size-6' />
       </SlideButton>
       <SlideButton
-        ref={nextRef}
         label={t('map.images.next')}
         className='right-2'
-        disabled={current === last}
         onClick={() => go(1)}
       >
         <ChevronRight className='size-6' />

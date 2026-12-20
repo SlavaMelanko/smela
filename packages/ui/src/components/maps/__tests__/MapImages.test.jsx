@@ -31,12 +31,12 @@ describe('MapImages', () => {
     ).toEqual(['eager', 'lazy', 'lazy'])
   })
 
-  it('starts on the first image, so only Next is enabled', () => {
+  it('keeps both buttons enabled, since they wrap around', () => {
     renderWithProviders(<MapImages imageUrls={imageUrls} />)
 
     expect(
       screen.getByRole('button', { name: en.map.images.previous })
-    ).toBeDisabled()
+    ).toBeEnabled()
 
     expect(
       screen.getByRole('button', { name: en.map.images.next })
