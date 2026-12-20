@@ -8,10 +8,90 @@ import {
   spyOn
 } from 'bun:test'
 
+import type { matchRepo, StandardMatch, workshopMapRepo } from '@/data'
+
 import { ModuleMocker, TEST_TEAM_ID } from '@/__tests__'
 import { env } from '@/env'
 
-import { getTeamMatchAvatars } from '../matches'
+import { getStandardTeamMatches, getTeamMatchAvatars } from '../matches'
+
+describe('getStandardTeamMatches', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  const match = (overrides: Partial<StandardMatch>): StandardMatch => ({
+    id: 'match',
+    mapName: 'de_dust2',
+    workshopId: null,
+    mode: 'competitive',
+    ctScore: 13,
+    tScore: 7,
+    startedAt: new Date('2026-12-16T19:00:00Z'),
+    endedAt: new Date('2026-12-16T19:48:40Z'),
+    players: [],
+    ...overrides
+  })
+
+  let mockWorkshopMapRepo: any
+
+  beforeEach(async () => {
+    mockWorkshopMapRepo = {
+      findByIds: mock(async () => [
+        {
+          workshopId: 1,
+          title: 'Basalt',
+          imageUrls: ['https://img/1'],
+          rating: 4.5,
+          syncedAt: new Date()
+        }
+      ])
+    } satisfies Partial<typeof workshopMapRepo>
+
+    await moduleMocker.mock('@/data', () => ({
+      matchRepo: {
+        findStandardTeamMatches: mock(async () => [
+          match({ id: 'm1', mapName: 'de_basalt', workshopId: 1 }),
+          match({ id: 'm2' })
+        ])
+      } satisfies Partial<typeof matchRepo>,
+      workshopMapRepo: mockWorkshopMapRepo
+    }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('adds the cached map details to workshop matches', async () => {
+    const { matches, stale } = await getStandardTeamMatches(TEST_TEAM_ID)
+
+    expect(stale).toBe(false)
+    expect(matches.map(({ workshopMap }) => workshopMap)).toEqual([
+      { title: 'Basalt', imageUrls: ['https://img/1'], rating: 4.5 },
+      null
+    ])
+  })
+
+  it('finds matches by map title or name', async () => {
+    const byTitle = await getStandardTeamMatches(TEST_TEAM_ID, {
+      search: 'BASALT'
+    })
+    const byName = await getStandardTeamMatches(TEST_TEAM_ID, {
+      search: 'dust 2'
+    })
+
+    expect(byTitle.matches.map(({ id }) => id)).toEqual(['m1'])
+    expect(byName.matches.map(({ id }) => id)).toEqual(['m2'])
+  })
+
+  it('is stale when a workshop map was never synced', async () => {
+    mockWorkshopMapRepo.findByIds.mockImplementation(async () => [])
+
+    const { matches, stale } = await getStandardTeamMatches(TEST_TEAM_ID)
+
+    expect(stale).toBe(true)
+    expect(matches[0]?.workshopMap).toBeNull()
+  })
+})
 
 describe('getTeamMatchAvatars', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
