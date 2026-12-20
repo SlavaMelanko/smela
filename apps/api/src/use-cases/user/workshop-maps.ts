@@ -11,11 +11,11 @@ const WORKSHOP_MAP_TTL_MS = hours(24)
 
 const NO_DETAILS: WorkshopMap = { title: null, imageUrls: [], rating: null }
 
-const toDetails = ({ title, imageUrls, rating }: WorkshopMapRecord) => ({
+const toDetails = ({
   title,
   imageUrls,
   rating
-})
+}: WorkshopMapRecord): WorkshopMap => ({ title, imageUrls, rating })
 
 // Before: ['1', '2', '3'] with rows for 1 (synced now) and 2 (synced 2 days ago)
 // After: ['2', '3']
@@ -33,6 +33,20 @@ export const findStaleWorkshopIds = (
 
     return !synced || now - synced.getTime() > WORKSHOP_MAP_TTL_MS
   })
+}
+
+// Cached Steam details by workshop id. Stale tells the page to ask for a
+// refresh, while it shows the cached copy
+export const loadWorkshopMaps = async (workshopIds: string[]) => {
+  const ids = [...new Set(workshopIds)]
+  const records = await workshopMapRepo.findByIds(ids)
+
+  return {
+    workshopMaps: new Map(
+      records.map(record => [String(record.workshopId), toDetails(record)])
+    ),
+    stale: findStaleWorkshopIds(ids, records).length > 0
+  }
 }
 
 // Pages show the cached copy at once and call this when it is stale, so a
