@@ -1,3 +1,4 @@
+import { useLocale } from '@ui/hooks/useLocale'
 import { cn } from '@ui/lib/utils'
 
 export const FormRoot = ({ children, className, ...props }) => (
@@ -33,25 +34,29 @@ export const FormFields = ({ children, className }) => (
   <div className={cn('flex flex-col gap-4', className)}>{children}</div>
 )
 
-export const FormLabel = ({ htmlFor, children, optional, className }) => (
-  <label
-    htmlFor={htmlFor}
-    className={cn(
-      'block cursor-pointer text-base leading-normal text-muted-foreground',
-      className
-    )}
-  >
-    {children}
-    {!optional && (
-      <>
-        <span aria-hidden='true' className='ml-1 text-destructive'>
-          *
-        </span>
-        <span className='sr-only'>required</span>
-      </>
-    )}
-  </label>
-)
+export const FormLabel = ({ htmlFor, children, optional, className }) => {
+  const { t } = useLocale()
+
+  return (
+    <label
+      htmlFor={htmlFor}
+      className={cn(
+        'block cursor-pointer text-base leading-normal text-muted-foreground',
+        className
+      )}
+    >
+      {children}
+      {!optional && (
+        <>
+          <span aria-hidden='true' className='ml-1 text-destructive'>
+            *
+          </span>
+          <span className='sr-only'>{t('required')}</span>
+        </>
+      )}
+    </label>
+  )
+}
 
 export const FormFieldWrapper = ({ children, hasError, className }) => (
   <div className={cn('relative flex flex-col', hasError && 'mb-4', className)}>

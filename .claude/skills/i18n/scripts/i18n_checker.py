@@ -1,241 +1,167 @@
 #!/usr/bin/env python3
 """
-i18n Checker - Detects hardcoded strings and missing translations.
-Scans for untranslated text in React, Vue, and Python files.
+i18n checker for smela. Reports:
+- keys that differ between locales in packages/i18n/src/resources
+- $t(...) references in locale files that point to missing keys
+- static t('key') / te(error, 'key') calls whose key is missing in en.json
+- JSX text and attributes that look hardcoded
+
+Usage: i18n_checker.py [path ...]  (files or folders, default: all UI sources)
 """
-import sys
-import re
 import json
+import re
+import sys
 from pathlib import Path
 
-# Fix Windows console encoding for Unicode output
-try:
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-except AttributeError:
-    pass  # Python < 3.7
+ROOT = Path(__file__).resolve().parents[4]
+RESOURCES = ROOT / 'packages/i18n/src/resources'
+BASE_LOCALE = 'en'
+DEFAULT_TARGETS = ['packages/ui/src', 'apps/web/src', 'apps/admin/src']
 
-# Patterns that indicate hardcoded strings (should be translated)
-HARDCODED_PATTERNS = {
-    'jsx': [
-        # Text directly in JSX: <div>Hello World</div>
-        r'>\s*[A-Z][a-zA-Z\s]{3,30}\s*</',
-        # JSX attribute strings: title="Welcome"
-        r'(title|placeholder|label|alt|aria-label)="[A-Z][a-zA-Z\s]{2,}"',
-        # Button/heading text
-        r'<(button|h[1-6]|p|span|label)[^>]*>\s*[A-Z][a-zA-Z\s!?.,]{3,}\s*</',
-    ],
-    'vue': [
-        # Vue template text
-        r'>\s*[A-Z][a-zA-Z\s]{3,30}\s*</',
-        r'(placeholder|label|title)="[A-Z][a-zA-Z\s]{2,}"',
-    ],
-    'python': [
-        # print/raise with string literals
-        r'(print|raise\s+\w+)\s*\(\s*["\'][A-Z][^"\']{5,}["\']',
-        # Flask flash messages
-        r'flash\s*\(\s*["\'][A-Z][^"\']{5,}["\']',
-    ]
-}
+CODE_EXTENSIONS = {'.js', '.jsx'}
+SKIPPED_DIRS = {'node_modules', 'dist', '__tests__', '__mocks__'}
+SKIPPED_SUFFIXES = ('.test.js', '.test.jsx', '.mock.js', '.mock.jsx', '.stories.jsx')
+# Vendored shadcn primitives take their text from callers
+SKIPPED_PATHS = ('packages/ui/src/components/ui/',)
 
-# Patterns that indicate proper i18n usage
-I18N_PATTERNS = [
-    r't\(["\']',           # t('key') - react-i18next
-    r'useTranslation',     # React hook
-    r'\$t\(',              # Vue i18n
-    r'_\(["\']',           # Python gettext
-    r'gettext\(',          # Python gettext
-    r'useTranslations',    # next-intl
-    r'FormattedMessage',   # react-intl
-    r'i18n\.',             # Generic i18n
+# Before: "items_few". After: "items" (uk has more plural forms than en)
+PLURAL_SUFFIX = re.compile(r'_(zero|one|two|few|many|other)$')
+
+KEY_CALL = re.compile(r"""\bt\(\s*['"]([\w.-]+)['"]""")
+FALLBACK_KEY_CALL = re.compile(r"""\bte\([^,()]+,\s*['"]([\w.-]+)['"]""")
+NESTED_REF = re.compile(r'\$t\(([\w.-]+)')
+# JSDoc and line comments often hold usage examples, not real calls
+COMMENT_LINE = re.compile(r'^\s*(//|/?\*)')
+
+HARDCODED_PATTERNS = [
+    # Text between tags: <h1>Home</h1>
+    re.compile(r'>\s*([A-Za-z][^<>{}=;]*[A-Za-z.!?])\s*</'),
+    # Text attributes: aria-label="Close"
+    re.compile(r'\b(?:title|placeholder|label|alt|aria-label)="([A-Za-z][^"]*)"'),
 ]
 
-def find_locale_files(project_path: Path) -> list:
-    """Find translation/locale files."""
-    patterns = [
-        "**/locales/**/*.json",
-        "**/translations/**/*.json",
-        "**/lang/**/*.json",
-        "**/i18n/**/*.json",
-        "**/messages/*.json",
-        "**/*.po",  # gettext
-    ]
 
-    files = []
-    for pattern in patterns:
-        files.extend(project_path.glob(pattern))
-
-    return [f for f in files if 'node_modules' not in str(f)]
-
-def check_locale_completeness(locale_files: list) -> dict:
-    """Check if all locales have the same keys."""
-    issues = []
-    passed = []
-
-    if not locale_files:
-        return {'passed': [], 'issues': ["[!] No locale files found"]}
-
-    # Group by parent folder (language)
-    locales = {}
-    for f in locale_files:
-        if f.suffix == '.json':
-            try:
-                lang = f.parent.name
-                content = json.loads(f.read_text(encoding='utf-8'))
-                if lang not in locales:
-                    locales[lang] = {}
-                locales[lang][f.stem] = set(flatten_keys(content))
-            except:
-                continue
-
-    if len(locales) < 2:
-        passed.append(f"[OK] Found {len(locale_files)} locale file(s)")
-        return {'passed': passed, 'issues': issues}
-
-    passed.append(f"[OK] Found {len(locales)} language(s): {', '.join(locales.keys())}")
-
-    # Compare keys across locales
-    all_langs = list(locales.keys())
-    base_lang = all_langs[0]
-
-    for namespace in locales.get(base_lang, {}):
-        base_keys = locales[base_lang].get(namespace, set())
-
-        for lang in all_langs[1:]:
-            other_keys = locales.get(lang, {}).get(namespace, set())
-
-            missing = base_keys - other_keys
-            if missing:
-                issues.append(f"[X] {lang}/{namespace}: Missing {len(missing)} keys")
-
-            extra = other_keys - base_keys
-            if extra:
-                issues.append(f"[!] {lang}/{namespace}: {len(extra)} extra keys")
-
-    if not issues:
-        passed.append("[OK] All locales have matching keys")
-
-    return {'passed': passed, 'issues': issues}
-
-def flatten_keys(d, prefix=''):
-    """Flatten nested dict keys."""
-    keys = set()
-    for k, v in d.items():
-        new_key = f"{prefix}.{k}" if prefix else k
-        if isinstance(v, dict):
-            keys.update(flatten_keys(v, new_key))
+def flatten(tree, prefix=''):
+    """Before: {"a": {"b": "x"}}. After: {"a.b": "x"}"""
+    flat = {}
+    for key, value in tree.items():
+        path = f'{prefix}.{key}' if prefix else key
+        if isinstance(value, dict):
+            flat.update(flatten(value, path))
         else:
-            keys.add(new_key)
-    return keys
+            flat[path] = value
+    return flat
 
-def check_hardcoded_strings(project_path: Path) -> dict:
-    """Check for hardcoded strings in code files."""
-    issues = []
-    passed = []
 
-    # Find code files
-    extensions = {
-        '.tsx': 'jsx', '.jsx': 'jsx', '.ts': 'jsx', '.js': 'jsx',
-        '.vue': 'vue',
-        '.py': 'python'
+def load_locales():
+    return {
+        file.stem: flatten(json.loads(file.read_text(encoding='utf-8')))
+        for file in sorted(RESOURCES.glob('*.json'))
     }
 
-    code_files = []
-    for ext in extensions:
-        code_files.extend(project_path.rglob(f"*{ext}"))
 
-    code_files = [f for f in code_files if not any(x in str(f) for x in
-                  ['node_modules', '.git', 'dist', 'build', '__pycache__', 'venv', 'test', 'spec', 'components/ui'])]
+def normalize(keys):
+    return {PLURAL_SUFFIX.sub('', key) for key in keys}
 
-    if not code_files:
-        return {'passed': ["[!] No code files found"], 'issues': []}
 
-    files_with_i18n = 0
-    files_with_hardcoded = 0
-    hardcoded_examples = []
+def key_exists(key, known_keys, prefixes):
+    # A key can name a leaf, a plural group or a whole object (returnObjects)
+    return key in known_keys or key in prefixes
 
-    for file_path in code_files[:50]:  # Limit
-        try:
-            content = file_path.read_text(encoding='utf-8', errors='ignore')
-            ext = file_path.suffix
-            file_type = extensions.get(ext, 'jsx')
 
-            # Check for i18n usage
-            has_i18n = any(re.search(p, content) for p in I18N_PATTERNS)
-            if has_i18n:
-                files_with_i18n += 1
+def build_prefixes(keys):
+    prefixes = set()
+    for key in keys:
+        parts = key.split('.')
+        prefixes.update('.'.join(parts[:i]) for i in range(1, len(parts)))
+    return prefixes
 
-            # Check for hardcoded strings
-            patterns = HARDCODED_PATTERNS.get(file_type, [])
-            hardcoded_found = False
 
-            for pattern in patterns:
-                matches = re.findall(pattern, content)
-                if matches and not has_i18n:
-                    hardcoded_found = True
-                    if len(hardcoded_examples) < 5:
-                        hardcoded_examples.append(f"{file_path.name}: {str(matches[0])[:40]}...")
+def check_locales(locales):
+    issues = []
+    base = normalize(locales[BASE_LOCALE])
 
-            if hardcoded_found:
-                files_with_hardcoded += 1
+    for locale, entries in locales.items():
+        keys = normalize(entries)
+        if locale != BASE_LOCALE:
+            issues += [f'{locale}.json: missing "{k}"' for k in sorted(base - keys)]
+            issues += [f'{locale}.json: extra "{k}"' for k in sorted(keys - base)]
 
-        except:
-            continue
+        prefixes = build_prefixes(keys)
+        for key, value in entries.items():
+            for ref in NESTED_REF.findall(str(value)):
+                if not key_exists(ref, keys, prefixes):
+                    issues.append(f'{locale}.json: "{key}" refers to missing "{ref}"')
 
-    passed.append(f"[OK] Analyzed {len(code_files)} code files")
+    return issues
 
-    if files_with_i18n > 0:
-        passed.append(f"[OK] {files_with_i18n} files use i18n")
 
-    if files_with_hardcoded > 0:
-        issues.append(f"[X] {files_with_hardcoded} files may have hardcoded strings")
-        for ex in hardcoded_examples:
-            issues.append(f"   → {ex}")
-    else:
-        passed.append("[OK] No obvious hardcoded strings detected")
+def collect_files(targets):
+    files = []
+    for target in targets:
+        path = (ROOT / target) if not Path(target).is_absolute() else Path(target)
+        candidates = [path] if path.is_file() else path.rglob('*')
+        files += [f for f in candidates if is_checked(f)]
+    return sorted(set(files))
 
-    return {'passed': passed, 'issues': issues}
+
+def is_checked(file):
+    relative = file.resolve().relative_to(ROOT).as_posix()
+    return (
+        file.is_file()
+        and file.suffix in CODE_EXTENSIONS
+        and not SKIPPED_DIRS & set(file.parts)
+        and not file.name.endswith(SKIPPED_SUFFIXES)
+        and not relative.startswith(SKIPPED_PATHS)
+    )
+
+
+def check_code(files, base_keys):
+    missing, hardcoded = [], []
+    prefixes = build_prefixes(base_keys)
+
+    for file in files:
+        location = file.resolve().relative_to(ROOT).as_posix()
+        lines = file.read_text(encoding='utf-8', errors='ignore').splitlines()
+
+        for number, line in enumerate(lines, start=1):
+            if COMMENT_LINE.match(line):
+                continue
+
+            for pattern in (KEY_CALL, FALLBACK_KEY_CALL):
+                for key in pattern.findall(line):
+                    if not key_exists(key, base_keys, prefixes):
+                        missing.append(f'{location}:{number}: "{key}"')
+
+            if file.suffix != '.jsx':
+                continue
+
+            for pattern in HARDCODED_PATTERNS:
+                for text in pattern.findall(line):
+                    hardcoded.append(f'{location}:{number}: "{text.strip()}"')
+
+    return missing, hardcoded
+
+
+def report(title, issues):
+    print(f'\n[{title}] {"OK" if not issues else len(issues)}')
+    for issue in issues:
+        print(f'  {issue}')
+
 
 def main():
-    target = sys.argv[1] if len(sys.argv) > 1 else "."
-    project_path = Path(target)
+    locales = load_locales()
+    files = collect_files(sys.argv[1:] or DEFAULT_TARGETS)
+    missing, hardcoded = check_code(files, normalize(locales[BASE_LOCALE]))
+    locale_issues = check_locales(locales)
 
-    print("\n" + "=" * 60)
-    print("  i18n CHECKER - Internationalization Audit")
-    print("=" * 60 + "\n")
+    print(f'Checked {len(files)} files against {", ".join(locales)} locales')
+    report('Locale mismatches', locale_issues)
+    report('Missing keys', missing)
+    report('Possibly hardcoded', hardcoded)
 
-    # Check locale files
-    locale_files = find_locale_files(project_path)
-    locale_result = check_locale_completeness(locale_files)
+    sys.exit(1 if locale_issues or missing or hardcoded else 0)
 
-    # Check hardcoded strings
-    code_result = check_hardcoded_strings(project_path)
 
-    # Print results
-    print("[LOCALE FILES]")
-    print("-" * 40)
-    for item in locale_result['passed']:
-        print(f"  {item}")
-    for item in locale_result['issues']:
-        print(f"  {item}")
-
-    print("\n[CODE ANALYSIS]")
-    print("-" * 40)
-    for item in code_result['passed']:
-        print(f"  {item}")
-    for item in code_result['issues']:
-        print(f"  {item}")
-
-    # Summary
-    critical_issues = sum(1 for i in locale_result['issues'] + code_result['issues'] if i.startswith("[X]"))
-
-    print("\n" + "=" * 60)
-    if critical_issues == 0:
-        print("[OK] i18n CHECK: PASSED")
-        sys.exit(0)
-    else:
-        print(f"[X] i18n CHECK: {critical_issues} issues found")
-        sys.exit(1)
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
