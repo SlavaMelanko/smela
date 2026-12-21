@@ -10,8 +10,15 @@ const user = {
   lastActive: new Date(Date.now() - 2 * HOUR).toISOString()
 }
 
+const withContainer = Story => (
+  <div className='mx-auto w-full max-w-3xl'>
+    <Story />
+  </div>
+)
+
 export default {
   title: 'Components/PageHeader',
+  decorators: [withContainer],
   parameters: { layout: 'padded' }
 }
 
