@@ -2,6 +2,7 @@ import {
   AddButton,
   BackButton,
   CopyButton,
+  DismissButton,
   InviteButton
 } from '@ui/components/buttons'
 import { SubmitButton } from '@ui/components/form'
@@ -163,6 +164,11 @@ const groups = [
         name: 'CopyButton',
         path: 'buttons/CopyButton.jsx',
         Preview: CopyPreview
+      },
+      {
+        name: 'DismissButton',
+        path: 'buttons/DismissButton.jsx',
+        Preview: () => <DismissButton onClick={() => {}} />
       }
     ]
   },

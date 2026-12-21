@@ -66,6 +66,7 @@
     },
     "label": "Опис"
   },
+  "dismiss": "Приховати",
   "doNotHaveAccount": "Новенький тут?",
   "email": {
     "confirmation": {
@@ -480,13 +481,14 @@
     "connected": "Акаунт Steam підключено.",
     "connectedAt": "Підключено",
     "copyId": "Копіювати Steam ID",
-    "description": "Дивіться свою персональну статистику ігор CS2 з друзями.",
+    "description": "Підключіть Steam, щоб бачити свою статистику в кожному матчі.",
     "disconnect": {
       "cta": "Відключити",
       "description": "Ви впевнені, що хочете відключити свій акаунт Steam? Його можна підключити знову будь-коли.",
       "success": "Акаунт Steam відключено.",
       "title": "Відключити Steam"
     },
+    "dismissed": "Ви можете підключити Steam пізніше в профілі.",
     "name": "Steam",
     "notConnected": "Steam не підключено",
     "sync": "Синхронізувати",

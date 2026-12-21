@@ -7,10 +7,11 @@ const ToastContext = createContext(undefined)
 export const ToastProvider = ({ children }) => {
   const showSuccessToast = useCallback(message => toast.success(message), [])
   const showErrorToast = useCallback(message => toast.error(message), [])
+  const showInfoToast = useCallback(message => toast.info(message), [])
 
   const value = useMemo(
-    () => ({ showSuccessToast, showErrorToast }),
-    [showSuccessToast, showErrorToast]
+    () => ({ showSuccessToast, showErrorToast, showInfoToast }),
+    [showSuccessToast, showErrorToast, showInfoToast]
   )
 
   return (

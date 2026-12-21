@@ -117,6 +117,26 @@ describe('MatchesPage', () => {
     expect(screen.getAllByText('-')).toHaveLength(3)
   })
 
+  it('hides the Steam card for good once dismissed and points to the Profile page', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMatches.mockResolvedValue({ matches: [matchesFeed.matches[0]] })
+    userApi.getSteam.mockResolvedValue({ steam: null })
+    const { unmount } = renderPage()
+
+    await user.click(await screen.findByRole('button', { name: en.dismiss }))
+
+    expect(screen.queryByText(en.steam.notConnected)).not.toBeInTheDocument()
+    expect(await screen.findByText(en.steam.dismissed)).toBeInTheDocument()
+
+    unmount()
+    renderPage()
+
+    await screen.findByText(en.match.kda)
+
+    expect(screen.queryByText(en.steam.notConnected)).not.toBeInTheDocument()
+  })
+
   it('connects Steam and returns to the matches page afterwards', async () => {
     const assign = vi.fn()
     const user = userEvent.setup()
