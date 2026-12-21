@@ -428,6 +428,7 @@
     "label": "Profile",
     "title": "Profile"
   },
+  "required": "required",
   "save": "Save",
   "searchBy": {
     "maps": "Search by map name...",
