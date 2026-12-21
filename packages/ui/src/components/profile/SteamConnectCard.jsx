@@ -1,3 +1,4 @@
+import { DismissButton } from '@ui/components/buttons'
 import { SteamIcon } from '@ui/components/icons'
 import {
   Button,
@@ -10,7 +11,7 @@ import {
 import { useLocale } from '@ui/hooks/useLocale'
 import { Link2 } from 'lucide-react'
 
-export const SteamConnectCard = ({ isPending, onConnect }) => {
+export const SteamConnectCard = ({ isPending, onConnect, onDismiss }) => {
   const { t } = useLocale()
 
   return (
@@ -25,6 +26,9 @@ export const SteamConnectCard = ({ isPending, onConnect }) => {
             {t('steam.description')}
           </CardDescription>
         </div>
+        {onDismiss && (
+          <DismissButton className='ml-auto self-start' onClick={onDismiss} />
+        )}
       </CardHeader>
       <CardFooter>
         <Button className='w-full' onClick={onConnect} disabled={isPending}>

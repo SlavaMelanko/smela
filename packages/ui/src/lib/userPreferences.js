@@ -6,7 +6,8 @@ const Key = {
   FORMAT: 'locale_format',
   SIDEBAR_OPEN: 'sidebar_open',
   SIDEBAR_GROUPS_OPEN: 'sidebar_groups_open',
-  MATCH_CARD_VIEW: 'match_card_view'
+  MATCH_CARD_VIEW: 'match_card_view',
+  STEAM_CONNECT_DISMISSED: 'steam_connect_dismissed'
 }
 
 //
@@ -98,3 +99,13 @@ export const loadMatchCardView = () => localStorage.get(Key.MATCH_CARD_VIEW)
 
 export const storeMatchCardView = value =>
   localStorage.set(Key.MATCH_CARD_VIEW, value)
+
+//
+// Steam connect card
+//
+
+export const loadSteamConnectDismissed = () =>
+  localStorage.get(Key.STEAM_CONNECT_DISMISSED) === 'true'
+
+export const storeSteamConnectDismissed = () =>
+  localStorage.set(Key.STEAM_CONNECT_DISMISSED, 'true')

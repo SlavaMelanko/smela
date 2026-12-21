@@ -14,7 +14,12 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { useSteamAccount } from '@ui/hooks/useSteam'
 import { useSteamToast } from '@ui/hooks/useSteamToast'
 import { userTeamQueryOptions } from '@ui/hooks/useTeam'
+import { useToast } from '@ui/hooks/useToast'
 import { SteamReturnPage } from '@ui/lib/types'
+import {
+  loadSteamConnectDismissed,
+  storeSteamConnectDismissed
+} from '@ui/lib/userPreferences'
 import { useState } from 'react'
 
 export const MatchesPage = () => {
@@ -33,6 +38,16 @@ export const MatchesPage = () => {
   const { handleConnect, isConnecting } = useConnectSteamFlow(
     SteamReturnPage.Matches
   )
+  const { showInfoToast } = useToast()
+  const [isSteamConnectDismissed, setSteamConnectDismissed] = useState(
+    loadSteamConnectDismissed
+  )
+
+  const dismissSteamConnect = () => {
+    setSteamConnectDismissed(true)
+    storeSteamConnectDismissed()
+    showInfoToast(t('steam.dismissed'))
+  }
 
   return (
     <PageContent className='mx-auto w-full max-w-3xl'>
@@ -49,10 +64,11 @@ export const MatchesPage = () => {
         <MatchesSkeleton view={view} />
       ) : (
         <>
-          {steam === null && (
+          {steam === null && !isSteamConnectDismissed && (
             <SteamConnectCard
               isPending={isConnecting}
               onConnect={handleConnect}
+              onDismiss={dismissSteamConnect}
             />
           )}
           <TeamMatchesSection

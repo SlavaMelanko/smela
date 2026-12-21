@@ -118,6 +118,37 @@ test.describe('Steam account', () => {
     await expect(page.getByText(t.steam.notConnected)).toBeVisible()
   })
 
+  test('matches page: dismissed card stays hidden until its stored flag is gone', async ({
+    page,
+    t,
+    login
+  }) => {
+    await stubSteamAccount(page, () => null)
+    await login(userCredentials)
+    await page.goto('/matches')
+
+    const card = page.getByText(t.steam.notConnected)
+
+    await expect(card).toBeVisible()
+
+    await page.getByRole('button', { name: t.dismiss }).click()
+
+    await expect(card).toBeHidden()
+    await expect(toast(page).getByText(t.steam.dismissed)).toBeVisible()
+
+    await page.reload()
+    await expect(page.getByPlaceholder(t.searchBy.maps)).toBeVisible()
+    await expect(card).toBeHidden()
+
+    await page.evaluate(() =>
+      window.localStorage.removeItem('steam_connect_dismissed')
+    )
+
+    await page.reload()
+
+    await expect(card).toBeVisible()
+  })
+
   // A real connection needs Steam to confirm the login, so the API is stubbed
   // here. It checks what the browser adds: links, clipboard, menu and dialog
   test.describe('connected account', () => {

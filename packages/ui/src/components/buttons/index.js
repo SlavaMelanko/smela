@@ -1,4 +1,5 @@
 export { AddButton } from './AddButton'
 export { BackButton } from './BackButton'
 export { CopyButton } from './CopyButton'
+export { DismissButton } from './DismissButton'
 export { InviteButton } from './InviteButton'

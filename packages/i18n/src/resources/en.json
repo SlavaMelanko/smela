@@ -66,6 +66,7 @@
     },
     "label": "Description"
   },
+  "dismiss": "Dismiss",
   "doNotHaveAccount": "Don't have an account?",
   "email": {
     "confirmation": {
@@ -478,13 +479,14 @@
     "connected": "Steam account connected.",
     "connectedAt": "Connected at",
     "copyId": "Copy Steam ID",
-    "description": "See your personal stats from CS2 games with friends.",
+    "description": "Link Steam to see your personal stats in each match.",
     "disconnect": {
       "cta": "Disconnect",
       "description": "Are you sure you want to disconnect your Steam account? You can connect it again anytime.",
       "success": "Steam account disconnected.",
       "title": "Disconnect Steam"
     },
+    "dismissed": "You can connect Steam later in your profile.",
     "name": "Steam",
     "notConnected": "Steam not connected",
     "sync": "Sync now",
