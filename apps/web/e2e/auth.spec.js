@@ -311,7 +311,7 @@ test.describe('Authentication: General', () => {
     ).toBeVisible()
 
     await expect(
-      page.getByText(t.email.confirmation.description.start)
+      page.getByText(t.email.confirmation.description.split('<email/>')[0])
     ).toBeVisible()
 
     await expect(
@@ -802,13 +802,22 @@ test('Authentication: signs up with a nickname and edits profile names through t
   await expect(page.getByText(t.nickname.error.required)).toBeVisible()
   await nickname.fill('x'.repeat(51))
   await save.click()
-  await expect(page.getByText(t.nickname.error.max)).toBeVisible()
+  await expect(
+    page.getByText("Nickname can't be longer than 50 characters.")
+  ).toBeVisible()
+
   await nickname.fill('  Updated 🌻  ')
   await firstName.fill('A'.repeat(51))
   await lastName.fill('B'.repeat(51))
   await save.click()
-  await expect(page.getByText(t.firstName.error.max)).toBeVisible()
-  await expect(page.getByText(t.lastName.error.max)).toBeVisible()
+  await expect(
+    page.getByText("First name can't be longer than 50 characters.")
+  ).toBeVisible()
+
+  await expect(
+    page.getByText("Last name can't be longer than 50 characters.")
+  ).toBeVisible()
+
   await firstName.fill('Changed')
   await lastName.fill('Name')
 

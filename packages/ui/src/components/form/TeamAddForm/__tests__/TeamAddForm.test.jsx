@@ -51,7 +51,9 @@ describe('TeamAddForm', () => {
     await user.click(submitButton)
 
     await waitFor(() => {
-      expect(screen.getByText(en.name.error.max)).toBeInTheDocument()
+      expect(
+        screen.getByText("Name can't be longer than 50 characters.")
+      ).toBeInTheDocument()
     })
   })
 
@@ -63,7 +65,9 @@ describe('TeamAddForm', () => {
     await user.click(submitButton)
 
     await waitFor(() => {
-      expect(screen.getByText(en.description.error.max)).toBeInTheDocument()
+      expect(
+        screen.getByText("Description can't be longer than 500 characters.")
+      ).toBeInTheDocument()
     })
   })
 
@@ -88,7 +92,9 @@ describe('TeamAddForm', () => {
     await user.click(submitButton)
 
     await waitFor(() => {
-      expect(screen.getByText(en.url.error.max)).toBeInTheDocument()
+      expect(
+        screen.getByText("URL can't be longer than 255 characters.")
+      ).toBeInTheDocument()
     })
   })
 })

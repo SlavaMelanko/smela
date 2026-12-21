@@ -197,7 +197,10 @@ test.describe.serial('Owner: Invite admin with full access', () => {
     // Verify page title
     await expect(
       page.getByText(
-        t.invite.accept.title.replace('{{teamName}}', process.env.VITE_APP_NAME)
+        t.invite.accept.title.replace(
+          '<team>{{name}}</team>',
+          process.env.VITE_APP_NAME
+        )
       )
     ).toBeVisible()
 

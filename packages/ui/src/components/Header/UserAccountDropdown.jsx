@@ -34,7 +34,7 @@ export const UserAccountDropdown = ({ user }) => {
       }
     },
     {
-      label: 'logout.noun',
+      label: 'logout.verb',
       icon: <LogOut className='size-4' />,
       onClick: handleLogOut,
       separatorBefore: true,

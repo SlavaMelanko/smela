@@ -1,4 +1,5 @@
 import { useLocale } from '@ui/hooks/useLocale'
+import { messageCounts } from '@ui/lib/validation'
 import { Controller } from 'react-hook-form'
 
 import {
@@ -55,7 +56,11 @@ export const FormController = ({
         />
       </FormInputWrapper>
       {/* Always rendered for smooth enter/exit CSS transitions */}
-      <FormError message={error?.message ? t(error.message) : null} />
+      <FormError
+        message={
+          error?.message ? t(error.message, messageCounts[error.message]) : null
+        }
+      />
     </FormFieldWrapper>
   )
 }

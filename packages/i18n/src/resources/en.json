@@ -1,6 +1,5 @@
 {
   "account": "Account",
-  "add": "Add",
   "alreadyHaveAccount": "Already have an account?",
   "appearance": "Appearance",
   "back": "Back",
@@ -62,7 +61,8 @@
   "createdBy": "Created by",
   "description": {
     "error": {
-      "max": "Description can't exceed 500 characters."
+      "max_one": "Description can't be longer than {{count}} character.",
+      "max_other": "Description can't be longer than {{count}} characters."
     },
     "label": "Description"
   },
@@ -71,17 +71,15 @@
   "email": {
     "confirmation": {
       "cta": "Send again",
-      "description": {
-        "end": "Check your inbox to finish signing up.",
-        "start": "We've sent a confirmation link to"
-      },
+      "description": "We've sent a confirmation link to <email/>. Check your inbox to finish signing up.",
       "success": "Confirmation email sent again.",
       "title": "Confirmation email sent",
       "yourEmail": "your email"
     },
     "error": {
       "format": "Enter a valid email.",
-      "max": "Email can't be longer than 254 characters.",
+      "max_one": "Email can't be longer than {{count}} character.",
+      "max_other": "Email can't be longer than {{count}} characters.",
       "required": "Email is required."
     },
     "label": "Email",
@@ -132,8 +130,10 @@
   },
   "firstName": {
     "error": {
-      "max": "First name can't be longer than 50 characters.",
-      "min": "First name must be at least 1 character.",
+      "max_one": "First name can't be longer than {{count}} character.",
+      "max_other": "First name can't be longer than {{count}} characters.",
+      "min_one": "First name must be at least {{count}} character.",
+      "min_other": "First name must be at least {{count}} characters.",
       "required": "First name is required."
     },
     "label": "First name"
@@ -165,7 +165,7 @@
       },
       "error": "Failed to accept invitation. The link may have expired.",
       "success": "Welcome! Your account is ready.",
-      "title": "You're invited to",
+      "title": "You're invited to <team>{{name}}</team>",
       "validating": "Validating invitation..."
     },
     "cancel": {
@@ -190,8 +190,10 @@
   "lastActive": "Last active",
   "lastName": {
     "error": {
-      "max": "Last name can't be longer than 50 characters.",
-      "min": "Last name must be at least 1 character.",
+      "max_one": "Last name can't be longer than {{count}} character.",
+      "max_other": "Last name can't be longer than {{count}} characters.",
+      "min_one": "Last name must be at least {{count}} character.",
+      "min_other": "Last name must be at least {{count}} characters.",
       "required": "Last name is required."
     },
     "label": "Last name"
@@ -206,7 +208,6 @@
     "verb": "Log in"
   },
   "logout": {
-    "noun": "Logout",
     "verb": "Log out"
   },
   "map": {
@@ -281,16 +282,20 @@
   "moreActions": "More actions",
   "name": {
     "error": {
-      "max": "Name can't exceed 50 characters.",
-      "min": "Name must be at least 2 characters.",
+      "max_one": "Name can't be longer than {{count}} character.",
+      "max_other": "Name can't be longer than {{count}} characters.",
+      "min_one": "Name must be at least {{count}} character.",
+      "min_other": "Name must be at least {{count}} characters.",
       "required": "Name is required."
     },
     "label": "Name"
   },
   "nickname": {
     "error": {
-      "max": "Nickname can't be longer than 50 characters.",
-      "min": "Nickname must be at least 1 character.",
+      "max_one": "Nickname can't be longer than {{count}} character.",
+      "max_other": "Nickname can't be longer than {{count}} characters.",
+      "min_one": "Nickname must be at least {{count}} character.",
+      "min_other": "Nickname must be at least {{count}} characters.",
       "required": "Nickname is required."
     },
     "label": "Nickname"
@@ -300,12 +305,14 @@
   "orContinueWith": "or continue with",
   "pagination": {
     "limit": "Limit:",
-    "of": "of"
+    "range": "{{start}} - {{end}} of {{total}}"
   },
   "password": {
     "error": {
-      "max": "Password can't be longer than 64 characters.",
-      "min": "Password must be at least 8 characters.",
+      "max_one": "Password can't be longer than {{count}} character.",
+      "max_other": "Password can't be longer than {{count}} characters.",
+      "min_one": "Password must be at least {{count}} character.",
+      "min_other": "Password must be at least {{count}} characters.",
       "required": "Password is required.",
       "same": "Must differ from current password.",
       "strong": "Use at least: 1 uppercase letter, 1 number, 1 symbol."
@@ -365,7 +372,8 @@
   "position": {
     "default": "Team member",
     "error": {
-      "max": "Position can't be longer than 100 characters."
+      "max_one": "Position can't be longer than {{count}} character.",
+      "max_other": "Position can't be longer than {{count}} characters."
     },
     "label": "Position"
   },
@@ -496,7 +504,8 @@
   "support": "Support",
   "svg": {
     "error": {
-      "max": "SVG icon can't be longer than 10000 characters.",
+      "max_one": "SVG icon can't be longer than {{count, number}} character.",
+      "max_other": "SVG icon can't be longer than {{count, number}} characters.",
       "required": "SVG icon is required."
     },
     "label": "Icon"
@@ -603,15 +612,7 @@
       }
     }
   },
-  "termsAndPrivacy": {
-    "and": "and",
-    "error": {
-      "required": "You must accept the terms to continue."
-    },
-    "prefix": "By creating an account, you agree with our",
-    "privacy": "Privacy Policy",
-    "terms": "Terms"
-  },
+  "termsAndPrivacy": "By creating an account, you agree with our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
   "termsOfService": {
     "sections": [
       {
@@ -670,7 +671,8 @@
   "url": {
     "error": {
       "format": "Enter a valid URL starting with https://.",
-      "max": "URL can't be longer than 255 characters.",
+      "max_one": "URL can't be longer than {{count}} character.",
+      "max_other": "URL can't be longer than {{count}} characters.",
       "required": "URL is required."
     },
     "label": "URL"

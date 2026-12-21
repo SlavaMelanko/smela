@@ -15,6 +15,27 @@ import {
   WebsiteConstraint
 } from './constants'
 
+// Counts for limit messages, keyed by message. Zod issues reach the form with
+// the message only, so the count travels separately to pick the plural form
+export const messageCounts = {}
+
+const withCount = (message, count) => {
+  messageCounts[message] = { count }
+
+  return message
+}
+
+// Arguments for zod's .min() / .max(): the limit and its message
+const minLength = (constraint, message) => [
+  constraint.MIN_LENGTH,
+  withCount(message, constraint.MIN_LENGTH)
+]
+
+const maxLength = (constraint, message) => [
+  constraint.MAX_LENGTH,
+  withCount(message, constraint.MAX_LENGTH)
+]
+
 const requiredStr = errorMessage => z.string().trim().nonempty(errorMessage)
 
 const optionalStr = () =>
@@ -26,8 +47,8 @@ const optionalStr = () =>
 
 const name = field => ({
   required: requiredStr(`${field}.error.required`)
-    .min(NameConstraint.MIN_LENGTH, `${field}.error.min`)
-    .max(NameConstraint.MAX_LENGTH, `${field}.error.max`),
+    .min(...minLength(NameConstraint, `${field}.error.min`))
+    .max(...maxLength(NameConstraint, `${field}.error.max`)),
 
   // Empty input becomes null so edit forms can clear the name
   optional: z
@@ -37,15 +58,15 @@ const name = field => ({
     .pipe(
       z
         .string()
-        .min(NameConstraint.MIN_LENGTH, `${field}.error.min`)
-        .max(NameConstraint.MAX_LENGTH, `${field}.error.max`)
+        .min(...minLength(NameConstraint, `${field}.error.min`))
+        .max(...maxLength(NameConstraint, `${field}.error.max`))
         .nullable()
     )
 })
 
 export const nickname = requiredStr('nickname.error.required')
-  .min(NicknameConstraint.MIN_LENGTH, 'nickname.error.min')
-  .max(NicknameConstraint.MAX_LENGTH, 'nickname.error.max')
+  .min(...minLength(NicknameConstraint, 'nickname.error.min'))
+  .max(...maxLength(NicknameConstraint, 'nickname.error.max'))
 
 export const firstName = name('firstName')
 
@@ -53,7 +74,7 @@ export const lastName = name('lastName')
 
 export const email = {
   new: requiredStr('email.error.required')
-    .max(EmailConstraint.MAX_LENGTH, 'email.error.max')
+    .max(...maxLength(EmailConstraint, 'email.error.max'))
     .regex(EmailConstraint.STANDARD, 'email.error.format')
 }
 
@@ -61,8 +82,8 @@ export const captcha = requiredStr('captcha.error')
 
 export const password = {
   new: requiredStr('password.error.required')
-    .min(PasswordConstraint.MIN_LENGTH, 'password.error.min')
-    .max(PasswordConstraint.MAX_LENGTH, 'password.error.max')
+    .min(...minLength(PasswordConstraint, 'password.error.min'))
+    .max(...maxLength(PasswordConstraint, 'password.error.max'))
     .regex(PasswordConstraint.STRONG, 'password.error.strong')
 }
 
@@ -75,32 +96,31 @@ export const url = {
     .refine(
       value =>
         value === undefined || value.length <= WebsiteConstraint.MAX_LENGTH,
-      'url.error.max'
+      withCount('url.error.max', WebsiteConstraint.MAX_LENGTH)
     ),
 
   required: requiredStr('url.error.required')
-    .max(WebsiteConstraint.MAX_LENGTH, 'url.error.max')
+    .max(...maxLength(WebsiteConstraint, 'url.error.max'))
     .refine(isHttpsUrl, 'url.error.format')
 }
 
 export const svg = requiredStr('svg.error.required').max(
-  SvgConstraint.MAX_LENGTH,
-  'svg.error.max'
+  ...maxLength(SvgConstraint, 'svg.error.max')
 )
 
 export const displayName = requiredStr('name.error.required')
-  .min(NameConstraint.MIN_LENGTH, 'name.error.min')
-  .max(NameConstraint.MAX_LENGTH, 'name.error.max')
+  .min(...minLength(NameConstraint, 'name.error.min'))
+  .max(...maxLength(NameConstraint, 'name.error.max'))
 
 export const description = optionalStr().refine(
   value =>
     value === undefined || value.length <= DescriptionConstraint.MAX_LENGTH,
-  'description.error.max'
+  withCount('description.error.max', DescriptionConstraint.MAX_LENGTH)
 )
 
 export const position = optionalStr().refine(
   value => !value || value.length <= PositionConstraint.MAX_LENGTH,
-  'position.error.max'
+  withCount('position.error.max', PositionConstraint.MAX_LENGTH)
 )
 
 export const status = requiredStr('status.error.required').refine(

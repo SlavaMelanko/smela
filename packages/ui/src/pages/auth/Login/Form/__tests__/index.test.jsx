@@ -44,7 +44,9 @@ describe('Login Form', () => {
 
     await waitFor(() => {
       expect(screen.getByText(en.email.error.format)).toBeInTheDocument()
-      expect(screen.getByText(en.password.error.min)).toBeInTheDocument()
+      expect(
+        screen.getByText('Password must be at least 8 characters.')
+      ).toBeInTheDocument()
     })
   })
 
