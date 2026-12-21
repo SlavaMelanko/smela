@@ -3,11 +3,13 @@ import { useLocale } from '@ui/hooks/useLocale'
 
 import { MatchCard } from './MatchCard'
 
-export const Matches = ({ matches, view }) => {
+export const Matches = ({ matches, view, search }) => {
   const { t } = useLocale()
 
   if (!matches.length) {
-    return <EmptyState text={t('match.empty')} />
+    const text = search ? t('match.notFound', { search }) : t('match.empty')
+
+    return <EmptyState text={text} />
   }
 
   return (

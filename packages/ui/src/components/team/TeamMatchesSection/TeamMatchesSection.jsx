@@ -11,11 +11,8 @@ export const TeamMatchesSection = ({
   filter,
   queryOptions
 }) => {
-  const { data, isPending, isError, error, refetch } = useTeamMatches(
-    teamId,
-    filter,
-    queryOptions
-  )
+  const { data, isPending, isPlaceholderData, isError, error, refetch } =
+    useTeamMatches(teamId, filter, queryOptions)
   const { data: avatars } = useTeamMatchAvatars(teamId, {
     enabled: !!teamId && !!data
   })
@@ -24,7 +21,8 @@ export const TeamMatchesSection = ({
     return <ErrorState error={error} onRetry={refetch} />
   }
 
-  if (isPending) {
+  // An empty previous feed would name the new search before its matches load
+  if (isPending || (isPlaceholderData && !data.matches.length)) {
     return <MatchesSkeleton view={view} />
   }
 
@@ -32,6 +30,7 @@ export const TeamMatchesSection = ({
     <Matches
       matches={toMatches(data, viewerSteamId, { avatars })}
       view={view}
+      search={filter?.search}
     />
   )
 }

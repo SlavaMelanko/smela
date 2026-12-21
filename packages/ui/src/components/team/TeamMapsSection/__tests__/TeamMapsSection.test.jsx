@@ -23,14 +23,14 @@ vi.mock('@ui/services/backend', () => ({
 
 const filter = { period: MapPeriod.All, sort: MapSort.Recent }
 
-const renderSection = (Section = TeamMapsSection) => {
+const renderSection = (Section = TeamMapsSection, sectionFilter = filter) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } }
   })
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <Section teamId='team-1' filter={filter} />
+      <Section teamId='team-1' filter={sectionFilter} />
     </QueryClientProvider>
   )
 }
@@ -45,6 +45,20 @@ const TeamSwitcher = () => {
         Switch team
       </button>
       <TeamMapsSection teamId={teamId} filter={filter} />
+    </>
+  )
+}
+
+// Changing the search keeps the previous list as placeholder data
+const SearchSwitcher = () => {
+  const [search, setSearch] = useState('zzz')
+
+  return (
+    <>
+      <button type='button' onClick={() => setSearch('dust')}>
+        Search dust
+      </button>
+      <TeamMapsSection teamId='team-1' filter={{ ...filter, search }} />
     </>
   )
 }
@@ -167,6 +181,50 @@ describe('TeamMapsSection', () => {
     renderSection()
 
     expect(await screen.findByText(en.map.empty)).toBeInTheDocument()
+  })
+
+  it('says the period has no maps', async () => {
+    teamApi.getMaps.mockResolvedValue({ maps: [], stale: false })
+    renderSection(TeamMapsSection, { ...filter, period: MapPeriod.Quarter })
+
+    expect(await screen.findByText(en.map.emptyPeriod)).toBeInTheDocument()
+  })
+
+  it('shows skeletons, not the new search, while an empty list reloads', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMaps
+      .mockResolvedValueOnce({ maps: [], stale: false })
+      .mockReturnValueOnce(new Promise(() => {}))
+
+    renderWithProviders(
+      <QueryClientProvider client={new QueryClient()}>
+        <SearchSwitcher />
+      </QueryClientProvider>
+    )
+
+    expect(
+      await screen.findByText('No maps found for "zzz"')
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Search dust' }))
+
+    expect(
+      await screen.findByRole('list', { name: en.loading })
+    ).toBeInTheDocument()
+
+    expect(
+      screen.queryByText('No maps found for "dust"')
+    ).not.toBeInTheDocument()
+  })
+
+  it('names the search when no map is found', async () => {
+    teamApi.getMaps.mockResolvedValue({ maps: [], stale: false })
+    renderSection(TeamMapsSection, { ...filter, search: 'dust' })
+
+    expect(
+      await screen.findByText('No maps found for "dust"')
+    ).toBeInTheDocument()
   })
 
   it('shows an error and retries the maps', async () => {
