@@ -1,0 +1,23 @@
+@import '@smela/ui/index.css';
+
+@source "../../../packages/ui/src/components/ui/**/*.{js,jsx}";
+
+/* Landing brand: near-black background with a green accent */
+.dark {
+  --background: oklch(15% 0.01 260deg);
+  --foreground: oklch(98% 0 0deg);
+  --card: oklch(19% 0.012 260deg);
+  --card-foreground: oklch(98% 0 0deg);
+  --primary: oklch(55% 0.15 150deg);
+  --primary-foreground: oklch(15% 0.01 260deg);
+  --secondary: oklch(23% 0.012 260deg);
+  --secondary-foreground: oklch(98% 0 0deg);
+  --muted: oklch(21% 0.012 260deg);
+  --muted-foreground: oklch(72% 0.01 260deg);
+  --border: oklch(100% 0 0deg / 10%);
+  --ring: oklch(55% 0.15 150deg);
+}
+
+html {
+  scroll-behavior: smooth;
+}

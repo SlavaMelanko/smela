@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "@ui/*": ["../../packages/ui/src/*"],
+      "@smela/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src"]
+}
