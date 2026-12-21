@@ -23,9 +23,7 @@ describe('NotFoundErrorPage', () => {
 
     expect(screen.getByText(en.error.notFound.message)).toBeVisible()
 
-    expect(
-      screen.getByRole('button', { name: en.error.notFound.cta })
-    ).toBeVisible()
+    expect(screen.getByRole('button', { name: en.goHome })).toBeVisible()
   })
 
   it('hard reloads to home when button is clicked', async () => {
@@ -33,9 +31,7 @@ describe('NotFoundErrorPage', () => {
 
     renderWithProviders(<NotFoundErrorPage />)
 
-    await user.click(
-      screen.getByRole('button', { name: en.error.notFound.cta })
-    )
+    await user.click(screen.getByRole('button', { name: en.goHome }))
 
     expect(window.location.href).toBe('http://localhost:3000/')
   })

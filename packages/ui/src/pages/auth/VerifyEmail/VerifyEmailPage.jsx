@@ -21,7 +21,7 @@ export const VerifyEmailPage = () => {
   useVerifyEmailOnce(token, {
     onSettled: (data, error) => {
       if (data?.user) {
-        showSuccessToast(t('email.verification.success'))
+        showSuccessToast(t('accountReady'))
       }
 
       if (error) {

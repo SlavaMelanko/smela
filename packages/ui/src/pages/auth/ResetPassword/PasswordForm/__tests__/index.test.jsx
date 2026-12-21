@@ -13,7 +13,7 @@ const renderForm = (onSubmit = vi.fn(), isLoading = false) => {
   )
 
   return {
-    passwordInput: screen.getByLabelText(en.password.label.new, {
+    passwordInput: screen.getByLabelText(en.newPassword.label, {
       exact: false,
       selector: 'input'
     }),

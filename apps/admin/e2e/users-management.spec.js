@@ -104,31 +104,29 @@ test('Admin: edits a user nickname and clears real names through the form', asyn
     ).toBeVisible()
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.nickname })
+      page.getByRole('columnheader', { name: t.nickname.label })
     ).toBeVisible()
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.fullName })
+      page.getByRole('columnheader', { name: t.fullName })
     ).toHaveCount(0)
 
-    await page.getByRole('button', { name: t.table.column_plural }).click()
+    await page.getByRole('button', { name: t.table.columns }).click()
     await page
       .getByRole('menuitemcheckbox', {
-        name: t.table.users.fullName,
+        name: t.fullName,
         exact: true
       })
       .click()
 
     await page.keyboard.press('Escape')
     const headers = await page.getByRole('columnheader').allTextContents()
-    const fullNameIndex = headers.findIndex(label =>
-      label.includes(t.table.users.fullName)
-    )
+    const fullNameIndex = headers.findIndex(label => label.includes(t.fullName))
 
     await expect(row.getByRole('cell').nth(fullNameIndex)).toHaveText('')
     await page.reload()
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.fullName })
+      page.getByRole('columnheader', { name: t.fullName })
     ).toBeVisible()
   } finally {
     await api(path, {

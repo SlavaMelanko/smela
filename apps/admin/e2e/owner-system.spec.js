@@ -35,7 +35,7 @@ test.describe('Owner: System', () => {
     await expect(page).toHaveURL('/system')
 
     await expect(
-      page.getByRole('heading', { name: t.system.title })
+      page.getByRole('heading', { name: t.sidebar.system })
     ).toBeVisible()
 
     await expect(page.getByText(t.system.description)).toBeVisible()

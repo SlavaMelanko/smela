@@ -59,7 +59,7 @@ export const SteamSection = ({ readOnly = false }) => {
 
   return (
     <>
-      <TextSeparator text={t('steam.name')} align='left' />
+      <TextSeparator text={t('steam.label')} align='left' />
       {renderContent()}
     </>
   )

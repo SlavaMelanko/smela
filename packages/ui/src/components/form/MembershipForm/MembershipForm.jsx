@@ -62,7 +62,7 @@ export const MembershipForm = ({
     <FormRoot onSubmit={handleSubmit(onSubmit)}>
       <FormFields>
         <FormRow forceColumns>
-          <FormField label={t('team.name.label2')} optional>
+          <FormField label={t('team.label')} optional>
             <FormReadOnly>
               <Link to={teamLink}>{team.name}</Link>
             </FormReadOnly>

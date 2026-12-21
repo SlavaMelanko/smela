@@ -43,17 +43,17 @@ test.describe('Owner: Admins Page', () => {
     await apiPromise
 
     const columnsButton = page.getByRole('button', {
-      name: t.table.column_plural
+      name: t.table.columns
     })
 
     await expect(columnsButton).toBeVisible()
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.fullName })
+      page.getByRole('columnheader', { name: t.fullName })
     ).toBeVisible()
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.nickname })
+      page.getByRole('columnheader', { name: t.nickname.label })
     ).toHaveCount(0)
 
     await expect(
@@ -63,33 +63,31 @@ test.describe('Owner: Admins Page', () => {
     await columnsButton.click()
     await page
       .getByRole('menuitemcheckbox', {
-        name: t.table.users.nickname,
+        name: t.nickname.label,
         exact: true
       })
       .click()
 
     await page.keyboard.press('Escape')
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.nickname })
+      page.getByRole('columnheader', { name: t.nickname.label })
     ).toBeVisible()
 
     // ID column is hidden by default — header should not exist yet
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.id })
+      page.getByRole('columnheader', { name: t.id })
     ).not.toBeVisible()
 
-    const menu = page.getByRole('menu', { name: t.table.column_plural })
+    const menu = page.getByRole('menu', { name: t.table.columns })
 
     // Show the ID column
     await columnsButton.click()
-    await page.getByRole('menuitemcheckbox', { name: t.table.users.id }).click()
+    await page.getByRole('menuitemcheckbox', { name: t.id }).click()
     await page.keyboard.press('Escape')
     await expect(menu).not.toBeVisible()
 
     // Header and first data cell in same column position must align
-    await expect(
-      page.getByRole('columnheader', { name: t.table.users.id })
-    ).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: t.id })).toBeVisible()
 
     const headers = page.getByRole('columnheader')
     const firstRow = page.getByRole('row').nth(1)
@@ -99,12 +97,12 @@ test.describe('Owner: Admins Page', () => {
 
     // Hide the ID column again
     await columnsButton.click()
-    await page.getByRole('menuitemcheckbox', { name: t.table.users.id }).click()
+    await page.getByRole('menuitemcheckbox', { name: t.id }).click()
     await page.keyboard.press('Escape')
     await expect(menu).not.toBeVisible()
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.id })
+      page.getByRole('columnheader', { name: t.id })
     ).not.toBeVisible()
 
     await expect(headers).toHaveCount(await cells.count())
@@ -237,7 +235,7 @@ test.describe.serial('Owner: Invite admin with full access', () => {
     expect(body.user.nickname).toBe(newAdmin.firstName)
 
     // Verify success toast
-    await expect(page.getByText(t.invite.accept.success)).toBeVisible()
+    await expect(page.getByText(t.accountReady)).toBeVisible()
 
     await page.waitForURL('/dashboard')
 
@@ -328,7 +326,7 @@ test.describe.serial('Owner: Invite admin with full access', () => {
     await page.waitForURL('**/account*')
 
     // Profile tab should be active by default — verify it is visible
-    await expect(page.getByRole('tab', { name: t.profile.title })).toBeVisible()
+    await expect(page.getByRole('tab', { name: t.profile.label })).toBeVisible()
 
     // Switch to Security tab
     await page.getByRole('tab', { name: t.security }).click()
@@ -405,7 +403,7 @@ test.describe('Owner: Admins Page Error Handling', () => {
 
     // Verify table header is visible but no data rows exist
     await expect(
-      page.getByRole('columnheader', { name: t.table.users.fullName })
+      page.getByRole('columnheader', { name: t.fullName })
     ).toBeVisible()
 
     await expect(page.getByRole('cell')).toHaveCount(0)

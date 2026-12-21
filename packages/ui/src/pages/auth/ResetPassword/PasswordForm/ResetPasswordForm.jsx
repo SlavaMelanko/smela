@@ -26,7 +26,7 @@ export const ResetPasswordForm = ({ isLoading, onSubmit }) => {
     <FormRoot onSubmit={handleSubmit(data => onSubmit(data))}>
       <FormFields>
         <FormField
-          label={t('password.label.new')}
+          label={t('newPassword.label')}
           name={FieldName.NEW_PASSWORD}
           error={errors[FieldName.NEW_PASSWORD]}
         >

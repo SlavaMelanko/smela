@@ -33,7 +33,7 @@ export const UpdatePasswordForm = ({ isSubmitting, onSubmit }) => {
       <FormFields>
         <FormRow>
           <FormField
-            label={t('password.label.current')}
+            label={t('currentPassword.label')}
             name={FieldName.CURRENT_PASSWORD}
             error={errors[FieldName.CURRENT_PASSWORD]}
           >
@@ -41,7 +41,7 @@ export const UpdatePasswordForm = ({ isSubmitting, onSubmit }) => {
           </FormField>
 
           <FormField
-            label={t('password.label.new')}
+            label={t('newPassword.label')}
             name={FieldName.NEW_PASSWORD}
             error={errors[FieldName.NEW_PASSWORD]}
           >

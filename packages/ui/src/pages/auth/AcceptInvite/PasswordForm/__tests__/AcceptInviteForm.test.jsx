@@ -16,7 +16,7 @@ const renderForm = ({ onSubmit = vi.fn(), withNickname } = {}) => {
     nicknameInput: screen.queryByLabelText(en.nickname.label, {
       exact: false
     }),
-    passwordInput: screen.getByLabelText(en.password.label.default, {
+    passwordInput: screen.getByLabelText(en.password.label, {
       exact: false,
       selector: 'input'
     }),

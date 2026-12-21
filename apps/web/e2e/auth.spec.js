@@ -123,7 +123,7 @@ test.describe.serial('Authentication: User Lifecycle', () => {
     // After verification, user is redirected to home
     await page.waitForURL('/home')
 
-    await expect(page.getByText(t.email.verification.success)).toBeVisible()
+    await expect(page.getByText(t.accountReady)).toBeVisible()
 
     // Logout to ensure clean state for next test
     await logOut(page, t)
@@ -595,7 +595,7 @@ test.describe('Authentication: General', () => {
       await expect(page).toHaveURL(path)
       await expect(page.getByTestId('not-found-error-page')).toBeVisible()
 
-      await page.getByRole('button', { name: t.error.notFound.cta }).click()
+      await page.getByRole('button', { name: t.goHome }).click()
       await page.waitForURL('/home')
     }
 

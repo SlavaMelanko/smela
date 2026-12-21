@@ -45,7 +45,7 @@ export const AcceptInviteForm = ({
         )}
 
         <FormField
-          label={t('password.label.default')}
+          label={t('password.label')}
           name={FieldName.NEW_PASSWORD}
           error={errors[FieldName.NEW_PASSWORD]}
         >

@@ -12,12 +12,12 @@ export const getAdminTabs = t => [
   {
     value: ProfileTab.PROFILE,
     icon: User,
-    label: () => t('profile.title')
+    label: () => t('profile.label')
   },
   {
     value: ProfileTab.PERMISSIONS,
     icon: Key,
-    label: () => t('permissions.name')
+    label: () => t('permissions.label')
   }
 ]
 
@@ -28,7 +28,7 @@ export const getUserTabs = (hasMembership, canManageTeams, t) => {
     {
       value: ProfileTab.PROFILE,
       icon: User,
-      label: () => t('profile.title')
+      label: () => t('profile.label')
     }
   ]
 
@@ -44,7 +44,7 @@ export const getUserTabs = (hasMembership, canManageTeams, t) => {
     tabs.push({
       value: ProfileTab.PERMISSIONS,
       icon: Key,
-      label: () => t('permissions.name')
+      label: () => t('permissions.label')
     })
   }
 
@@ -58,7 +58,7 @@ export const getAccountTabs = t => [
   {
     value: ProfileTab.PROFILE,
     icon: User,
-    label: () => t('profile.title')
+    label: () => t('profile.label')
   },
   {
     value: ProfileTab.APPEARANCE,

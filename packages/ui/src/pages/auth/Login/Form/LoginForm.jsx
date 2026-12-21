@@ -36,7 +36,7 @@ export const LoginForm = ({ isLastUsed, isLoading, onSubmit }) => {
         </FormField>
 
         <FormField
-          label={t('password.label.default')}
+          label={t('password.label')}
           name={FieldName.PASSWORD}
           error={errors[FieldName.PASSWORD]}
         >

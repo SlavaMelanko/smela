@@ -26,9 +26,7 @@ describe('NetworkErrorPage', () => {
       en.error.network.title
     )
 
-    expect(
-      screen.getByRole('button', { name: en.error.network.cta })
-    ).toBeVisible()
+    expect(screen.getByRole('button', { name: en.tryAgain })).toBeVisible()
   })
 
   it.each([
@@ -48,7 +46,7 @@ describe('NetworkErrorPage', () => {
 
     renderWithProviders(<NetworkErrorPage />)
 
-    await user.click(screen.getByRole('button', { name: en.error.network.cta }))
+    await user.click(screen.getByRole('button', { name: en.tryAgain }))
 
     expect(globalThis.mockNavigate).toHaveBeenCalledWith(-1)
     expect(globalThis.mockNavigate).toHaveBeenCalledTimes(1)

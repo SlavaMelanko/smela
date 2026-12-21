@@ -28,7 +28,7 @@ const renderForm = ({ onSubmit = vi.fn(), formFields } = {}) => {
     emailInput: screen.getByLabelText(en.email.label, { exact: false }),
     positionInput: screen.queryByLabelText(en.position.label, { exact: false }),
     submitButton: screen.getByRole('button', { name: en.invite.send.cta }),
-    permissionsSection: screen.queryByText(en.permissions.name)
+    permissionsSection: screen.queryByText(en.permissions.label)
   }
 }
 
