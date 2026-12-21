@@ -85,6 +85,9 @@ const preview = {
 
       const initialPath = context.parameters?.initialPath || '/'
 
+      // SidebarProvider fills the screen (min-h-svh), which pins centered stories to the top
+      const isCentered = context.parameters?.layout === 'centered'
+
       return (
         <MemoryRouter initialEntries={[initialPath]}>
           <ThemeProvider>
@@ -93,7 +96,9 @@ const preview = {
               <NotificationProvider>
                 <ToastProvider>
                   <ModalProvider>
-                    <SidebarProvider>
+                    <SidebarProvider
+                      className={isCentered ? 'min-h-0' : undefined}
+                    >
                       <Story />
                     </SidebarProvider>
                   </ModalProvider>
