@@ -209,7 +209,8 @@
     "verb": "Log out"
   },
   "map": {
-    "empty": "No maps yet",
+    "empty": "No maps played yet",
+    "emptyPeriod": "No maps played in this period",
     "images": {
       "carousel": "carousel",
       "label": "Map images",
@@ -221,6 +222,7 @@
     "matches_one": "{{count}} match",
     "matches_other": "{{count}} matches",
     "morePlays": "+{{count}} earlier",
+    "notFound": "No maps found for \"{{search}}\"",
     "period": {
       "all": "All time",
       "month": "Past 30 days",
@@ -248,7 +250,7 @@
       "label": "Deaths"
     },
     "duration": "{{count}} min",
-    "empty": "No matches yet",
+    "empty": "No matches played yet",
     "headshotPercent": {
       "abbr": "HS%",
       "label": "Headshot percentage"
@@ -259,6 +261,7 @@
       "label": "Kills"
     },
     "mvp": "MVP",
+    "notFound": "No matches found for \"{{search}}\"",
     "player": "Player",
     "result": {
       "draw": "Draw",

@@ -48,6 +48,20 @@ const TeamSwitcher = () => {
   )
 }
 
+// Changing the search keeps the previous feed as placeholder data
+const SearchSwitcher = () => {
+  const [search, setSearch] = useState('zzz')
+
+  return (
+    <>
+      <button type='button' onClick={() => setSearch('dust')}>
+        Search dust
+      </button>
+      <TeamMatchesSection teamId='team-1' filter={{ search }} />
+    </>
+  )
+}
+
 describe('TeamMatchesSection', () => {
   beforeEach(() => {
     teamApi.getMatchAvatars.mockResolvedValue({ avatars: {} })
@@ -131,9 +145,46 @@ describe('TeamMatchesSection', () => {
 
   it('shows the empty state when the team has no matches', async () => {
     teamApi.getMatches.mockResolvedValue({ matches: [], stale: false })
-    renderSection()
+    renderSection({ filter: {} })
 
     expect(await screen.findByText(en.match.empty)).toBeInTheDocument()
+  })
+
+  it('shows skeletons, not the new search, while an empty feed reloads', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMatches
+      .mockResolvedValueOnce({ matches: [], stale: false })
+      .mockReturnValueOnce(new Promise(() => {}))
+
+    renderWithProviders(
+      <QueryClientProvider client={new QueryClient()}>
+        <SearchSwitcher />
+      </QueryClientProvider>
+    )
+
+    expect(
+      await screen.findByText('No matches found for "zzz"')
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Search dust' }))
+
+    expect(
+      await screen.findByRole('list', { name: en.loading })
+    ).toBeInTheDocument()
+
+    expect(
+      screen.queryByText('No matches found for "dust"')
+    ).not.toBeInTheDocument()
+  })
+
+  it('names the search when no match is found', async () => {
+    teamApi.getMatches.mockResolvedValue({ matches: [], stale: false })
+    renderSection()
+
+    expect(
+      await screen.findByText('No matches found for "dust"')
+    ).toBeInTheDocument()
   })
 
   it('shows an error and retries the feed', async () => {
