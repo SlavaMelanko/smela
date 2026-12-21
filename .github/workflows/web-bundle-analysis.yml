@@ -23,7 +23,7 @@ jobs:
   analyze-bundle-web:
     name: Web Bundle Analysis (RelativeCI)
     runs-on: ubuntu-latest
-    container: oven/bun:1.4.2
+    container: oven/bun:1.5.0
     environment: web-test
     defaults:
       run:
@@ -52,7 +52,7 @@ jobs:
   analyze-bundle-admin:
     name: Admin Bundle Analysis (Codecov)
     runs-on: ubuntu-latest
-    container: oven/bun:1.4.2
+    container: oven/bun:1.5.0
     environment: web-test
     defaults:
       run:

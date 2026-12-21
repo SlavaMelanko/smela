@@ -14,7 +14,7 @@ describe('token hash', () => {
     })
 
     it.each(['', '   '])('rejects blank token %j', async token => {
-      expect(hashToken(token)).rejects.toThrow('non-empty')
+      await expect(hashToken(token)).rejects.toThrow('non-empty')
     })
   })
 
@@ -30,11 +30,11 @@ describe('token hash', () => {
     })
 
     it.each(['', '   '])('rejects blank plain token %j', async plain => {
-      expect(compareHash(plain, 'hash')).rejects.toThrow('Plain token')
+      await expect(compareHash(plain, 'hash')).rejects.toThrow('Plain token')
     })
 
     it.each(['', '   '])('rejects blank hashed token %j', async hashed => {
-      expect(compareHash(TOKEN, hashed)).rejects.toThrow('Hashed token')
+      await expect(compareHash(TOKEN, hashed)).rejects.toThrow('Hashed token')
     })
   })
 })

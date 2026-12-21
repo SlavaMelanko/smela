@@ -9,7 +9,7 @@
     "infra/**/*.{md,json}": "prettier --ignore-unknown --write"
   },
   "engines": {
-    "bun": ">=1.4.2"
+    "bun": ">=1.5.0"
   },
   "scripts": {
     "clean": "bun run --parallel --filter '*' clean & rm -rf node_modules & wait",

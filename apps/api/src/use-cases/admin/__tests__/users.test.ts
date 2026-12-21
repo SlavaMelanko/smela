@@ -127,8 +127,8 @@ describe('getUser', () => {
   it('throws NotFound when user is missing', async () => {
     mockUserRepo.findByIdExtended.mockImplementation(async () => undefined)
 
-    expect(getUser(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
-    expect(getUser(testUuids.NON_EXISTENT)).rejects.toMatchObject({
+    await expect(getUser(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
+    await expect(getUser(testUuids.NON_EXISTENT)).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'User not found'
     })

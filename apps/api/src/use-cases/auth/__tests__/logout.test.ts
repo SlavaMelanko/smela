@@ -82,7 +82,7 @@ describe('logout', () => {
       throw new Error('Database revocation failed')
     })
 
-    expect(logout('valid_refresh_token')).rejects.toThrow(
+    await expect(logout('valid_refresh_token')).rejects.toThrow(
       'Database revocation failed'
     )
   })

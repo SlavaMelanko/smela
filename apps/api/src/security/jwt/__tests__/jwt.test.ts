@@ -27,14 +27,16 @@ describe('jwt', () => {
   it('returns user claims for a token it signed', async () => {
     const token = await signJwt(userClaims, { secret: SECRET })
 
-    expect(verifyJwt(token, { secret: SECRET })).resolves.toEqual(userClaims)
+    await expect(verifyJwt(token, { secret: SECRET })).resolves.toEqual(
+      userClaims
+    )
   })
 
   it('keeps optional permissions in the round trip', async () => {
     const claims = { ...userClaims, permissions: ['view:users'] }
     const token = await signJwt(claims, { secret: SECRET })
 
-    expect(verifyJwt(token, { secret: SECRET })).resolves.toEqual(claims)
+    await expect(verifyJwt(token, { secret: SECRET })).resolves.toEqual(claims)
   })
 
   it('rejects a tampered token', async () => {
@@ -47,15 +49,15 @@ describe('jwt', () => {
     const [, ownerPayload] = ownerToken.split('.')
     const tamperedToken = [header, ownerPayload, signature].join('.')
 
-    expect(verifyJwt(tamperedToken, { secret: SECRET })).rejects.toMatchObject(
-      unauthorized
-    )
+    await expect(
+      verifyJwt(tamperedToken, { secret: SECRET })
+    ).rejects.toMatchObject(unauthorized)
   })
 
   it('rejects an expired token', async () => {
     const token = await signJwt(userClaims, { secret: SECRET, expiresIn: -60 })
 
-    expect(verifyJwt(token, { secret: SECRET })).rejects.toMatchObject(
+    await expect(verifyJwt(token, { secret: SECRET })).rejects.toMatchObject(
       unauthorized
     )
   })
@@ -63,7 +65,7 @@ describe('jwt', () => {
   it('rejects a token signed with a different secret', async () => {
     const token = await signJwt(userClaims, { secret: 'other-secret-key' })
 
-    expect(
+    await expect(
       verifyJwt(token, { secret: SECRET, previousSecret: PREVIOUS_SECRET })
     ).rejects.toMatchObject(unauthorized)
   })
@@ -71,7 +73,7 @@ describe('jwt', () => {
   it('accepts a token signed with the previous secret', async () => {
     const token = await signJwt(userClaims, { secret: PREVIOUS_SECRET })
 
-    expect(
+    await expect(
       verifyJwt(token, { secret: SECRET, previousSecret: PREVIOUS_SECRET })
     ).resolves.toEqual(userClaims)
   })
@@ -79,7 +81,7 @@ describe('jwt', () => {
   it('rejects a token signed with the previous secret when no previous secret is configured', async () => {
     const token = await signJwt(userClaims, { secret: PREVIOUS_SECRET })
 
-    expect(
+    await expect(
       verifyJwt(token, { secret: SECRET, previousSecret: undefined })
     ).rejects.toMatchObject(unauthorized)
   })

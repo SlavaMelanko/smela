@@ -168,8 +168,8 @@ describe('getAdmin', () => {
   it('throws NotFound when admin is missing', async () => {
     mockUserRepo.findByIdExtended.mockImplementation(async () => undefined)
 
-    expect(getAdmin(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
-    expect(getAdmin(testUuids.NON_EXISTENT)).rejects.toMatchObject({
+    await expect(getAdmin(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
+    await expect(getAdmin(testUuids.NON_EXISTENT)).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })
@@ -181,8 +181,8 @@ describe('getAdmin', () => {
       role: Role.User
     }))
 
-    expect(getAdmin(testUuids.ADMIN_1)).rejects.toThrow(AppError)
-    expect(getAdmin(testUuids.ADMIN_1)).rejects.toMatchObject({
+    await expect(getAdmin(testUuids.ADMIN_1)).rejects.toThrow(AppError)
+    await expect(getAdmin(testUuids.ADMIN_1)).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })
@@ -194,8 +194,8 @@ describe('getAdmin', () => {
       role: Role.Owner
     }))
 
-    expect(getAdmin(testUuids.ADMIN_1)).rejects.toThrow(AppError)
-    expect(getAdmin(testUuids.ADMIN_1)).rejects.toMatchObject({
+    await expect(getAdmin(testUuids.ADMIN_1)).rejects.toThrow(AppError)
+    await expect(getAdmin(testUuids.ADMIN_1)).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })

@@ -87,10 +87,10 @@ describe('inviteAdmin', () => {
   it('throws EmailAlreadyInUse when email exists', async () => {
     mockFindByEmail.mockImplementation(async () => mockAdmin)
 
-    expect(inviteAdmin(inviteAdminParams, testUuids.OWNER_1)).rejects.toThrow(
-      AppError
-    )
-    expect(
+    await expect(
+      inviteAdmin(inviteAdminParams, testUuids.OWNER_1)
+    ).rejects.toThrow(AppError)
+    await expect(
       inviteAdmin(inviteAdminParams, testUuids.OWNER_1)
     ).rejects.toMatchObject({
       code: ErrorCode.EmailAlreadyInUse
@@ -237,10 +237,10 @@ describe('resendAdminInvite', () => {
       return undefined
     })
 
-    expect(
+    await expect(
       resendAdminInvite(testUuids.NON_EXISTENT, testUuids.OWNER_1)
     ).rejects.toThrow(AppError)
-    expect(
+    await expect(
       resendAdminInvite(testUuids.NON_EXISTENT, testUuids.OWNER_1)
     ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
@@ -260,10 +260,10 @@ describe('resendAdminInvite', () => {
       return undefined
     })
 
-    expect(
+    await expect(
       resendAdminInvite(testUuids.ADMIN_1, testUuids.OWNER_1)
     ).rejects.toThrow(AppError)
-    expect(
+    await expect(
       resendAdminInvite(testUuids.ADMIN_1, testUuids.OWNER_1)
     ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
@@ -283,10 +283,10 @@ describe('resendAdminInvite', () => {
       return undefined
     })
 
-    expect(
+    await expect(
       resendAdminInvite(testUuids.ADMIN_1, testUuids.OWNER_1)
     ).rejects.toThrow(AppError)
-    expect(
+    await expect(
       resendAdminInvite(testUuids.ADMIN_1, testUuids.OWNER_1)
     ).rejects.toMatchObject({
       code: ErrorCode.BadRequest,
@@ -303,10 +303,10 @@ describe('resendAdminInvite', () => {
       return undefined
     })
 
-    expect(
+    await expect(
       resendAdminInvite(testUuids.ADMIN_1, testUuids.NON_EXISTENT)
     ).rejects.toThrow(AppError)
-    expect(
+    await expect(
       resendAdminInvite(testUuids.ADMIN_1, testUuids.NON_EXISTENT)
     ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
@@ -386,8 +386,12 @@ describe('cancelAdminInvite', () => {
   it('throws NotFound when admin is missing', async () => {
     mockFindById.mockImplementation(async () => undefined)
 
-    expect(cancelAdminInvite(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
-    expect(cancelAdminInvite(testUuids.NON_EXISTENT)).rejects.toMatchObject({
+    await expect(cancelAdminInvite(testUuids.NON_EXISTENT)).rejects.toThrow(
+      AppError
+    )
+    await expect(
+      cancelAdminInvite(testUuids.NON_EXISTENT)
+    ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })
@@ -399,8 +403,8 @@ describe('cancelAdminInvite', () => {
       role: Role.User
     }))
 
-    expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toThrow(AppError)
-    expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toMatchObject({
+    await expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toThrow(AppError)
+    await expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toMatchObject({
       code: ErrorCode.NotFound,
       message: 'Admin not found'
     })
@@ -412,8 +416,8 @@ describe('cancelAdminInvite', () => {
       status: UserStatus.Active
     }))
 
-    expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toThrow(AppError)
-    expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toMatchObject({
+    await expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toThrow(AppError)
+    await expect(cancelAdminInvite(testUuids.ADMIN_1)).rejects.toMatchObject({
       code: ErrorCode.BadRequest,
       message: 'Admin has already accepted invitation'
     })

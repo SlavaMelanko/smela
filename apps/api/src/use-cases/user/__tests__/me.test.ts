@@ -121,8 +121,8 @@ describe('me', () => {
     it('throws InternalError when user is missing', async () => {
       mockUserRepo.findById.mockImplementation(async () => null)
 
-      expect(getUser(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
-      expect(getUser(testUuids.NON_EXISTENT)).rejects.toMatchObject({
+      await expect(getUser(testUuids.NON_EXISTENT)).rejects.toThrow(AppError)
+      await expect(getUser(testUuids.NON_EXISTENT)).rejects.toMatchObject({
         code: ErrorCode.InternalError
       })
     })
@@ -187,9 +187,9 @@ describe('me', () => {
 
       const [, { passwordHash }] = mockAuthRepo.update.mock.calls[0]
 
-      expect(comparePasswordHashes(NEW_PASSWORD, passwordHash)).resolves.toBe(
-        true
-      )
+      await expect(
+        comparePasswordHashes(NEW_PASSWORD, passwordHash)
+      ).resolves.toBe(true)
     })
 
     it('revokes other sessions except current refresh token', async () => {
@@ -220,7 +220,7 @@ describe('me', () => {
     it('throws InvalidCredentials when auth record is missing', async () => {
       mockAuthRepo.findById.mockImplementation(async () => null)
 
-      expect(
+      await expect(
         changePassword(testUuids.USER_1, CURRENT_PASSWORD, NEW_PASSWORD)
       ).rejects.toMatchObject({
         code: ErrorCode.InvalidCredentials
@@ -232,7 +232,7 @@ describe('me', () => {
         passwordHash: null
       }))
 
-      expect(
+      await expect(
         changePassword(testUuids.USER_1, CURRENT_PASSWORD, NEW_PASSWORD)
       ).rejects.toMatchObject({
         code: ErrorCode.InvalidCredentials
@@ -240,7 +240,7 @@ describe('me', () => {
     })
 
     it('throws InvalidPassword when current password does not match', async () => {
-      expect(
+      await expect(
         changePassword(testUuids.USER_1, 'WrongPass1!', NEW_PASSWORD)
       ).rejects.toMatchObject({
         code: ErrorCode.InvalidPassword

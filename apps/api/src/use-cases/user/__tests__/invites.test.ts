@@ -429,7 +429,7 @@ describe('resendMemberInvite', () => {
   it('throws BadRequest when member already accepted invitation', async () => {
     mockTargetMember.status = MembershipStatus.Active
 
-    expect(
+    await expect(
       resendMemberInvite(mockTeam, mockTargetMember, USER_2)
     ).rejects.toMatchObject({
       code: ErrorCode.BadRequest,
@@ -442,7 +442,7 @@ describe('resendMemberInvite', () => {
       id === USER_2 ? undefined : mockMemberAccount
     )
 
-    expect(
+    await expect(
       resendMemberInvite(mockTeam, mockTargetMember, USER_2)
     ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
@@ -455,7 +455,7 @@ describe('resendMemberInvite', () => {
       id === USER_2 ? buildInviter() : undefined
     )
 
-    expect(
+    await expect(
       resendMemberInvite(mockTeam, mockTargetMember, USER_2)
     ).rejects.toMatchObject({
       code: ErrorCode.NotFound,
@@ -545,7 +545,9 @@ describe('cancelMemberInvite', () => {
   it('throws BadRequest when member already accepted invitation', async () => {
     mockTargetMember.status = MembershipStatus.Active
 
-    expect(cancelMemberInvite(TEAM_1, mockTargetMember)).rejects.toMatchObject({
+    await expect(
+      cancelMemberInvite(TEAM_1, mockTargetMember)
+    ).rejects.toMatchObject({
       code: ErrorCode.BadRequest,
       message: 'Member has already accepted invitation'
     })

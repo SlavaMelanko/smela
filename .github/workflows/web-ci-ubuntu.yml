@@ -27,7 +27,7 @@ jobs:
   ci:
     name: Format, Lint & Tests
     runs-on: ubuntu-latest
-    container: oven/bun:1.4.2
+    container: oven/bun:1.5.0
     environment: web-test
     env:
       VITE_APP_NAME: ${{ vars.VITE_APP_NAME }}

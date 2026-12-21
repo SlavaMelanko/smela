@@ -194,9 +194,9 @@ describe('resetPassword', () => {
 
     const passwordHash = getStoredPasswordHash()
     expect(passwordHash).not.toBe(mockPassword)
-    expect(comparePasswordHashes(mockPassword, passwordHash)).resolves.toBe(
-      true
-    )
+    await expect(
+      comparePasswordHashes(mockPassword, passwordHash)
+    ).resolves.toBe(true)
   })
 
   it('signs an access token with user claims', async () => {
@@ -205,7 +205,7 @@ describe('resetPassword', () => {
       mockDeviceInfo
     )
 
-    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+    await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
       id: mockUser.id,
       email: mockUser.email,
       role: mockUser.role,
@@ -346,7 +346,7 @@ describe('resetPassword', () => {
     )
 
     expect(result.data.user).toEqual(mockUser)
-    expect(
+    await expect(
       comparePasswordHashes(longPassword, getStoredPasswordHash())
     ).resolves.toBe(true)
   })
