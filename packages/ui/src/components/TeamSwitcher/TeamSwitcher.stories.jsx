@@ -87,10 +87,11 @@ const TeamSwitcherPreview = ({
 export default {
   title: 'Components/TeamSwitcher',
   component: TeamSwitcher,
-  parameters: { layout: 'centered' },
+  // SidebarProvider (preview.jsx) wraps stories in a full-screen flex box, so center with m-auto
+  parameters: { layout: 'fullscreen' },
   decorators: [
     Story => (
-      <div className='w-64'>
+      <div className='m-auto w-64'>
         <Story />
       </div>
     )

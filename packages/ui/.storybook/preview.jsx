@@ -24,6 +24,7 @@ i18next.use(initReactI18next).init({
 // Register mocks for hooks used in stories
 sb.mock('../src/hooks/useAuth.js')
 sb.mock('../src/hooks/useOwner.js')
+sb.mock('../src/hooks/useSteam.js')
 sb.mock('../src/hooks/useTeam.js')
 
 /** @type { import('@storybook/react-vite').Preview } */

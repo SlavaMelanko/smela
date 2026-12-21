@@ -6,6 +6,13 @@ import {
   workshopMap
 } from './maps.mock'
 
+// Matches the content width of UserLayout's <main>
+const withContentContainer = Story => (
+  <div className='mx-auto w-full max-w-7xl'>
+    <Story />
+  </div>
+)
+
 const withCardContainer = Story => (
   <div className='mx-auto w-full max-w-sm'>
     <Story />
@@ -29,6 +36,7 @@ export const Empty = {
 }
 
 export const Loading = {
+  decorators: [withContentContainer],
   render: () => <MapsSkeleton />
 }
 
@@ -48,5 +56,6 @@ export const Unrated = {
 }
 
 export const Grid = {
+  decorators: [withContentContainer],
   render: () => <Maps maps={toMaps(mapsResponse)} />
 }
