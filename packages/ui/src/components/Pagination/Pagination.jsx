@@ -44,9 +44,7 @@ export const Pagination = ({
           onChange={changeLimit}
         />
       </div>
-      <p>
-        {start} - {end} {t('pagination.of')} {total}
-      </p>
+      <p>{t('pagination.range', { start, end, total })}</p>
       <div className='flex items-center gap-2'>
         <PrevButton onClick={goToPrevPage} disabled={!canGoBack} />
         <NextButton onClick={goToNextPage} disabled={!canGoForward} />

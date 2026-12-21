@@ -6,6 +6,7 @@ import { useLocale } from '@ui/hooks/useLocale'
 import { Navigate, useLocation } from '@ui/hooks/useRouter'
 import { useTheme } from '@ui/hooks/useTheme'
 import { useToast } from '@ui/hooks/useToast'
+import { Trans } from 'react-i18next'
 
 import { AuthDescription, AuthHeader, AuthRoot, AuthTitle } from '../Auth'
 import { EmailConfirmationForm } from './Form'
@@ -56,13 +57,16 @@ export const EmailConfirmationPage = () => {
         <AuthHeader>
           <AuthTitle>{t('email.confirmation.title')}</AuthTitle>
           <AuthDescription>
-            {t('email.confirmation.description.start')}{' '}
-            {email ? (
-              <EmailLink email={email} />
-            ) : (
-              t('email.confirmation.yourEmail')
-            )}
-            . {t('email.confirmation.description.end')}
+            <Trans
+              i18nKey='email.confirmation.description'
+              components={{
+                email: email ? (
+                  <EmailLink email={email} />
+                ) : (
+                  <>{t('email.confirmation.yourEmail')}</>
+                )
+              }}
+            />
           </AuthDescription>
         </AuthHeader>
 

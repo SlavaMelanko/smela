@@ -8,12 +8,13 @@ import { useUrlParams } from '@ui/hooks/useUrlParams'
 import env from '@ui/lib/env'
 import { InviteKind } from '@ui/lib/types'
 import { useEffect } from 'react'
+import { Trans } from 'react-i18next'
 
 import { AuthDescription, AuthHeader, AuthRoot, AuthTitle } from '../Auth'
 import { AcceptInviteForm } from './PasswordForm'
 
-const formatTeamName = name =>
-  name.length > 10 ? <span className='block'>{name}</span> : ` ${name}`
+// A long team name moves to its own line
+const TEAM_NAME_INLINE_MAX = 10
 
 export const AcceptInvitePage = () => {
   const { t, te } = useLocale()
@@ -62,12 +63,25 @@ export const AcceptInvitePage = () => {
     return <Spinner text={t('invite.accept.validating')} />
   }
 
+  const teamName = data.teamName || env.APP_NAME
+
   return (
     <AuthRoot>
       <AuthHeader>
         <AuthTitle>
-          {t('invite.accept.title')}
-          {formatTeamName(data.teamName || env.APP_NAME)}
+          <Trans
+            i18nKey='invite.accept.title'
+            values={{ name: teamName }}
+            components={{
+              team: (
+                <span
+                  className={
+                    teamName.length > TEAM_NAME_INLINE_MAX ? 'block' : undefined
+                  }
+                />
+              )
+            }}
+          />
         </AuthTitle>
         <AuthDescription>
           {t(`invite.accept.description.${data.kind}`)}

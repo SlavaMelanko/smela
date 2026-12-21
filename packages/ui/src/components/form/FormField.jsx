@@ -1,4 +1,5 @@
 import { useLocale } from '@ui/hooks/useLocale'
+import { messageCounts } from '@ui/lib/validation'
 import { cloneElement } from 'react'
 
 import {
@@ -33,7 +34,11 @@ export const FormField = ({ name, label, optional, children, error }) => {
       )}
       <FormInputWrapper>{wrappedChild}</FormInputWrapper>
       {/* Always rendered for smooth enter/exit CSS transitions */}
-      <FormError message={error?.message ? t(error.message) : null} />
+      <FormError
+        message={
+          error?.message ? t(error.message, messageCounts[error.message]) : null
+        }
+      />
     </FormFieldWrapper>
   )
 }

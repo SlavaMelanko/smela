@@ -1,20 +1,23 @@
-import { resources } from '@smela/i18n/resources'
 import { screen } from '@testing-library/react'
 import { renderWithProviders } from '@ui/tests'
-const en = resources.en.translation
 
 import { TermsAndPrivacyPrompt } from '..'
 
 describe('TermsAndPrivacyPrompt', () => {
-  it('renders terms and privacy links', () => {
-    renderWithProviders(<TermsAndPrivacyPrompt />)
+  it('renders one sentence with terms and privacy links', () => {
+    const { container } = renderWithProviders(<TermsAndPrivacyPrompt />)
+
+    expect(container.querySelector('p')).toHaveTextContent(
+      'By creating an account, you agree with our Terms and Privacy Policy.'
+    )
+
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute(
+      'href',
+      '/terms'
+    )
 
     expect(
-      screen.getByRole('link', { name: en.termsAndPrivacy.terms })
-    ).toHaveAttribute('href', '/terms')
-
-    expect(
-      screen.getByRole('link', { name: en.termsAndPrivacy.privacy })
+      screen.getByRole('link', { name: 'Privacy Policy' })
     ).toHaveAttribute('href', '/privacy')
   })
 

@@ -90,7 +90,7 @@ const ColumnVisibilityPreview = () => {
 const accountMenu = [
   { label: 'account', icon: <User className='size-4' /> },
   {
-    label: 'logout.noun',
+    label: 'logout.verb',
     icon: <LogOut className='size-4' />,
     separatorBefore: true,
     danger: true
