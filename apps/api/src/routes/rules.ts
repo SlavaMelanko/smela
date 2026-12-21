@@ -50,7 +50,7 @@ const buildPermissionsSchema = (preset: PermissionsInput) =>
     )
     .strict()
     .refine(data => Object.values(data).some(v => v !== undefined), {
-      message: 'At least one resource must be specified'
+      error: 'At least one resource must be specified'
     })
 
 // Postgres returns UUIDs in lowercase, so a lowercase input compares equal to stored IDs
@@ -63,7 +63,7 @@ const email = z
   .transform(normalizeEmail)
   .pipe(z.string().max(EmailConstraint.MAX_LENGTH))
   .refine(value => EmailConstraint.STANDARD.test(value), {
-    message: 'Invalid email'
+    error: 'Invalid email'
   })
 
 const displayName = z
@@ -90,7 +90,7 @@ export const rules = {
       .min(PasswordConstraint.MIN_LENGTH)
       .max(PasswordConstraint.MAX_LENGTH)
       .regex(PasswordConstraint.STRONG, {
-        message:
+        error:
           'Minimum eight characters, at least one letter, one number and one special character'
       }),
 

@@ -221,7 +221,7 @@ describe('refreshAuthTokens', () => {
 
   it('throws MissingRefreshToken when token is undefined', async () => {
     expect(
-      refreshAuthTokens({ refreshToken: undefined as any }, mockDeviceInfo)
+      refreshAuthTokens({ refreshToken: undefined }, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.MissingRefreshToken
