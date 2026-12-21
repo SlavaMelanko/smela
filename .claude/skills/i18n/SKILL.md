@@ -115,7 +115,7 @@ to ensure graceful fallback.
 Run the checker script to detect untranslated text:
 
 ```bash
-python .claude/skills/i18n/scripts/i18n_checker.py packages/ui/src
+python3 .claude/skills/i18n/scripts/i18n_checker.py
 ```
 
 ### Date/Number Formatting
@@ -144,16 +144,22 @@ new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(
 
 ### i18n Checker
 
-Detects hardcoded strings and missing translations.
+Reports locale mismatches between `en.json` and `uk.json`, `$t()` references to
+missing keys, static `t('key')` / `te(error, 'key')` calls whose key is missing
+in `en.json`, and JSX text or attributes that look hardcoded. Exits with 1 when
+it finds anything.
 
 **Location**: `.claude/skills/i18n/scripts/i18n_checker.py`
 
-**Usage**:
+**Usage** (run from anywhere in the repo):
 
 ```bash
-# Components and pages live in packages/ui
-python .claude/skills/i18n/scripts/i18n_checker.py packages/ui/src
+# All UI sources: packages/ui/src, apps/web/src, apps/admin/src
+python3 .claude/skills/i18n/scripts/i18n_checker.py
 
-# Check specific path
-python .claude/skills/i18n/scripts/i18n_checker.py packages/ui/src/components
+# Specific files or folders, relative to the repo root
+python3 .claude/skills/i18n/scripts/i18n_checker.py packages/ui/src/components/profile
 ```
+
+Dynamic keys (template literals, keys stored in variables) are not checked.
+Tests, mocks, stories and `components/ui` primitives are skipped.
