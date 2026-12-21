@@ -1,0 +1,29 @@
+{
+  "name": "@smela/landing",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clean": "rm -rf node_modules",
+    "dev": "vite --mode development",
+    "preview": "vite preview --mode production",
+    "build": "vite build --mode production",
+    "format": "prettier --cache --check . --ignore-path ../../.prettierignore",
+    "format:fix": "prettier --cache --write . --ignore-path ../../.prettierignore",
+    "lint": "eslint --cache src",
+    "lint:fix": "eslint --cache src --fix",
+    "check": "bun run format:fix && bun run lint:fix"
+  },
+  "dependencies": {
+    "@smela/ui": "workspace:*",
+    "lucide-react": "^1.28.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@smela/eslint": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.2",
+    "vite": "^8.2.4"
+  }
+}
