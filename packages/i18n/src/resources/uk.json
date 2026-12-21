@@ -296,7 +296,7 @@
     },
     "label": "Нікнейм"
   },
-  "noNewNotifications": "Нових сповіщень немає.",
+  "noNewNotifications": "Нових сповіщень немає",
   "notifications": "Сповіщення",
   "orContinueWith": "або продовжити через",
   "pagination": {
