@@ -20,7 +20,7 @@ export const useWelcomeToast = () => {
     }
 
     welcomed.current = true
-    showSuccessToast(t('email.verification.success'))
+    showSuccessToast(t('accountReady'))
     navigate(pathname, { replace: true })
   }, [showWelcome, showSuccessToast, t, navigate, pathname])
 }

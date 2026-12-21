@@ -18,9 +18,7 @@ describe('GeneralErrorPage', () => {
 
     expect(screen.getByText(en.error.general.message)).toBeVisible()
 
-    expect(
-      screen.getByRole('button', { name: en.error.general.cta })
-    ).toBeVisible()
+    expect(screen.getByRole('button', { name: en.goHome })).toBeVisible()
   })
 
   it('hard reloads to home when button is clicked', async () => {
@@ -28,7 +26,7 @@ describe('GeneralErrorPage', () => {
 
     renderWithProviders(<GeneralErrorPage />)
 
-    await user.click(screen.getByRole('button', { name: en.error.general.cta }))
+    await user.click(screen.getByRole('button', { name: en.goHome }))
 
     expect(window.location.href).toBe('http://localhost:3000/')
   })

@@ -25,7 +25,7 @@ export const ColumnVisibilityDropdown = ({
         render={<Button variant='outline' disabled={disabled} />}
       >
         <SlidersVertical className='size-4' />
-        <span className='hidden sm:inline'>{t('table.column_plural')}</span>
+        <span className='hidden sm:inline'>{t('table.columns')}</span>
         <ChevronIcon className='hidden group-aria-expanded/button:rotate-180 sm:block' />
       </DropdownMenuTrigger>
 

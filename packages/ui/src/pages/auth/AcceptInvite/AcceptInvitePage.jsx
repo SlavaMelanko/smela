@@ -42,7 +42,7 @@ export const AcceptInvitePage = () => {
       { token, password: data.newPassword, nickname: data.nickname },
       {
         onSuccess: () => {
-          showSuccessToast(t('invite.accept.success'))
+          showSuccessToast(t('accountReady'))
           navigate('/')
         },
         onError: err => {

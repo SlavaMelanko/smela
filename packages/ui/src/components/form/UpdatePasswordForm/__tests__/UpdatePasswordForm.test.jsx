@@ -13,10 +13,10 @@ const renderForm = ({ isSubmitting = false, onSubmit = vi.fn() } = {}) => {
   )
 
   return {
-    currentPasswordInput: screen.getByLabelText(en.password.label.current, {
+    currentPasswordInput: screen.getByLabelText(en.currentPassword.label, {
       exact: false
     }),
-    newPasswordInput: screen.getByLabelText(en.password.label.new, {
+    newPasswordInput: screen.getByLabelText(en.newPassword.label, {
       exact: false
     }),
     submitButton: screen.queryByRole('button', { name: en.password.update.cta })

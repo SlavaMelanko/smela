@@ -19,9 +19,7 @@ describe('ForbiddenErrorPage', () => {
 
     expect(screen.getByText(en.error.forbidden.message)).toBeVisible()
 
-    expect(
-      screen.getByRole('button', { name: en.error.forbidden.cta })
-    ).toBeVisible()
+    expect(screen.getByRole('button', { name: en.goHome })).toBeVisible()
   })
 
   it('hard reloads to home when button is clicked', async () => {
@@ -29,9 +27,7 @@ describe('ForbiddenErrorPage', () => {
 
     renderWithProviders(<ForbiddenErrorPage />)
 
-    await user.click(
-      screen.getByRole('button', { name: en.error.forbidden.cta })
-    )
+    await user.click(screen.getByRole('button', { name: en.goHome }))
 
     expect(window.location.href).toBe('http://localhost:3000/')
   })

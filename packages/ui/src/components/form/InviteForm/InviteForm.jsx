@@ -97,7 +97,7 @@ export const InviteForm = ({
       </FormGroup>
 
       {fields[FieldName.PERMISSIONS] && (
-        <FormGroup legend={t('permissions.name')}>
+        <FormGroup legend={t('permissions.label')}>
           <PermissionsMatrix
             control={control}
             permissions={defaultPermissions}

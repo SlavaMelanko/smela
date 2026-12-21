@@ -23,7 +23,7 @@ export const Toolbar = ({
         onChange={onSearchChange}
       />
       <FilterToggle
-        label={t('table.filter_plural')}
+        label={t('table.filters')}
         isActive={showFilters}
         onToggle={onToggleFilters}
       />

@@ -23,7 +23,7 @@ export const SteamReadOnlySection = ({
 
   return (
     <>
-      <TextSeparator text={t('steam.name')} align='left' />
+      <TextSeparator text={t('steam.label')} align='left' />
       <SteamAccountCard steam={steam} readOnly={showDisabledActions} />
     </>
   )

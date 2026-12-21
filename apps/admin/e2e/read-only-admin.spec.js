@@ -140,7 +140,7 @@ test.describe('Read-Only Admin: Profile', () => {
     for (const { label, pattern } of formats) {
       await page.getByRole('tab', { name: t.appearance }).click()
       await page.getByRole('radio', { name: label }).click()
-      await page.getByRole('tab', { name: t.profile.title }).click()
+      await page.getByRole('tab', { name: t.profile.label }).click()
 
       for (const field of dateFields) {
         await expect(page.locator(field)).toHaveText(pattern)

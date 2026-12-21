@@ -180,7 +180,7 @@ test.describe.serial('User: Team Members', () => {
     await membersPromise
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.members.nickname })
+      page.getByRole('columnheader', { name: t.nickname.label })
     ).toBeVisible()
 
     await expect(
@@ -188,20 +188,20 @@ test.describe.serial('User: Team Members', () => {
     ).toBeVisible()
 
     await expect(
-      page.getByRole('columnheader', { name: t.table.members.fullName })
+      page.getByRole('columnheader', { name: t.fullName })
     ).toHaveCount(0)
 
-    await page.getByRole('button', { name: t.table.column_plural }).click()
+    await page.getByRole('button', { name: t.table.columns }).click()
     await page
       .getByRole('menuitemcheckbox', {
-        name: t.table.members.fullName,
+        name: t.fullName,
         exact: true
       })
       .click()
 
     await page.keyboard.press('Escape')
     await expect(
-      page.getByRole('columnheader', { name: t.table.members.fullName })
+      page.getByRole('columnheader', { name: t.fullName })
     ).toBeVisible()
 
     // Invite button is available
@@ -359,7 +359,7 @@ test.describe.serial('User: Team Members', () => {
       { path: membersPath, method: 'GET', status: HttpStatus.OK }
     ])
 
-    await page.getByRole('menuitem', { name: t.contextMenu.cancel }).click()
+    await page.getByRole('menuitem', { name: t.cancel }).click()
     await apiPromises
 
     // Verify success toast
@@ -648,9 +648,7 @@ test.describe('User: Existing account invitations', () => {
       status: HttpStatus.OK
     })
 
-    await inviter.page
-      .getByRole('menuitem', { name: t.contextMenu.cancel })
-      .click()
+    await inviter.page.getByRole('menuitem', { name: t.cancel }).click()
 
     // Remove the pending member from the table
     await cancellationPromise

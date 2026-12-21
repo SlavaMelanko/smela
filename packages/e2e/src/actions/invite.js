@@ -26,7 +26,7 @@ export const fillAcceptInviteFormAndSubmit = async (
   t
 ) => {
   const passwordInput = page.getByRole('textbox', {
-    name: t.password.label.default
+    name: t.password.label
   })
 
   if (nickname !== undefined) {

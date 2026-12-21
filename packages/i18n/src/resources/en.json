@@ -1,5 +1,6 @@
 {
   "account": "Account",
+  "accountReady": "Welcome! Your account is ready.",
   "alreadyHaveAccount": "Already have an account?",
   "appearance": "Appearance",
   "back": "Back",
@@ -50,7 +51,7 @@
     "success": "Copied to clipboard."
   },
   "contextMenu": {
-    "cancel": "Cancel",
+    "cancel": "$t(cancel)",
     "invite": "Invitation",
     "open": "Open",
     "remove": "Remove",
@@ -59,6 +60,9 @@
   "copyright": "© {{year}} {{companyName}}",
   "createdAt": "Created at",
   "createdBy": "Created by",
+  "currentPassword": {
+    "label": "Current password"
+  },
   "description": {
     "error": {
       "max_one": "Description can't be longer than {{count}} character.",
@@ -88,8 +92,7 @@
         "general": "Email verification failed.",
         "invalidToken": "Invalid token."
       },
-      "loading": "Verifying email...",
-      "success": "Welcome! Your account is ready."
+      "loading": "Verifying email..."
     }
   },
   "emailSenderProfile": {
@@ -98,17 +101,17 @@
   },
   "error": {
     "forbidden": {
-      "cta": "Go home",
+      "cta": "$t(goHome)",
       "message": "You don't have permission to view this page.",
       "title": "Access denied"
     },
     "general": {
-      "cta": "Go home",
+      "cta": "$t(goHome)",
       "message": "Something went wrong on our end. If it keeps happening, feel free to contact us. In the meantime, try refreshing.",
       "title": "Oops! Something went wrong"
     },
     "network": {
-      "cta": "Try again",
+      "cta": "$t(tryAgain)",
       "message": {
         "connectionInterrupted": "Your internet connection was interrupted. Please check your connection and try again.",
         "connectionRefused": "Unable to connect to the server. The server may be down or unreachable.",
@@ -122,7 +125,7 @@
       "title": "Network connection issue"
     },
     "notFound": {
-      "cta": "Go home",
+      "cta": "$t(goHome)",
       "message": "The page you're looking for doesn't exist or has been moved.",
       "title": "Page not found"
     },
@@ -156,6 +159,9 @@
       }
     }
   },
+  "fullName": "Full name",
+  "goHome": "Go home",
+  "id": "ID",
   "invite": {
     "accept": {
       "cta": "Join",
@@ -164,7 +170,6 @@
         "member": "Set your nickname and password to join the team."
       },
       "error": "Failed to accept invitation. The link may have expired.",
-      "success": "Welcome! Your account is ready.",
       "title": "You're invited to <team>{{name}}</team>",
       "validating": "Validating invitation..."
     },
@@ -290,6 +295,9 @@
     },
     "label": "Name"
   },
+  "newPassword": {
+    "label": "New password"
+  },
   "nickname": {
     "error": {
       "max_one": "Nickname can't be longer than {{count}} character.",
@@ -317,11 +325,7 @@
       "same": "Must differ from current password.",
       "strong": "Use at least: 1 uppercase letter, 1 number, 1 symbol."
     },
-    "label": {
-      "current": "Current password",
-      "default": "Password",
-      "new": "New password"
-    },
+    "label": "Password",
     "reset": {
       "rememberYourPassword": "Remember your password?",
       "request": {
@@ -350,7 +354,7 @@
         "view": "View"
       }
     },
-    "name": "Permissions",
+    "label": "Permissions",
     "resources": {
       "hints": {
         "dashboard": "Key metrics overview. View is always enabled to ensure root navigation works correctly.",
@@ -425,8 +429,7 @@
   },
   "processing": "Processing...",
   "profile": {
-    "label": "Profile",
-    "title": "Profile"
+    "label": "Profile"
   },
   "required": "required",
   "save": "Save",
@@ -496,7 +499,7 @@
       "title": "Disconnect Steam"
     },
     "dismissed": "You can connect Steam later in your profile.",
-    "name": "Steam",
+    "label": "Steam",
     "notConnected": "Steam not connected",
     "sync": "Sync now",
     "synced": "Steam profile synced."
@@ -512,12 +515,11 @@
   },
   "system": {
     "description": "Configure system-level settings.",
-    "title": "System"
+    "title": "$t(sidebar.system)"
   },
   "systemAdmin": "System admin",
   "table": {
-    "column": "Column",
-    "column_plural": "Columns",
+    "columns": "Columns",
     "emailSenderProfiles": {
       "createdAt": "$t(createdAt)",
       "description": "$t(description.label)",
@@ -526,16 +528,15 @@
       "profile": "$t(profile.label)",
       "updatedAt": "$t(updatedAt)"
     },
-    "filter": "Filter",
-    "filter_plural": "Filters",
+    "filters": "Filters",
     "members": {
       "email": "Email",
-      "fullName": "Full name",
-      "id": "ID",
+      "fullName": "$t(fullName)",
+      "id": "$t(id)",
       "invitedBy": "$t(invitedBy)",
       "joinedAt": "$t(joinedAt)",
       "lastActive": "$t(lastActive)",
-      "nickname": "Nickname",
+      "nickname": "$t(nickname.label)",
       "position": "$t(position.label)",
       "status": "$t(status.name)"
     },
@@ -548,7 +549,7 @@
     },
     "teams": {
       "createdAt": "$t(createdAt)",
-      "id": "ID",
+      "id": "$t(id)",
       "memberCount": "Members",
       "name": "$t(name.label)",
       "updatedAt": "$t(updatedAt)",
@@ -557,14 +558,14 @@
     "users": {
       "createdAt": "$t(createdAt)",
       "email": "Email",
-      "fullName": "Full name",
-      "id": "ID",
+      "fullName": "$t(fullName)",
+      "id": "$t(id)",
       "invitedAt": "$t(invitedAt)",
       "invitedBy": "$t(invitedBy)",
       "lastActive": "$t(lastActive)",
-      "nickname": "Nickname",
+      "nickname": "$t(nickname.label)",
       "status": "$t(status.name)",
-      "team": "$t(team.name.label2)",
+      "team": "$t(team.label)",
       "updatedAt": "$t(updatedAt)"
     }
   },
@@ -584,6 +585,7 @@
       "pending": "You have pending invitations",
       "title": "Invitations"
     },
+    "label": "Team",
     "leave": {
       "cta": "Leave",
       "description": "Are you sure you want to leave the team?",
@@ -598,9 +600,6 @@
         "success": "Member removed from the team.",
         "title": "Remove member"
       }
-    },
-    "name": {
-      "label2": "Team"
     },
     "switch": "Switch team",
     "tabs": {

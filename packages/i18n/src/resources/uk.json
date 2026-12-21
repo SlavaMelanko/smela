@@ -1,5 +1,6 @@
 {
   "account": "Обліковий запис",
+  "accountReady": "Вітаю! Ваш обліковий запис готовий.",
   "alreadyHaveAccount": "Вже свій?",
   "appearance": "Вигляд",
   "back": "Назад",
@@ -50,7 +51,7 @@
     "success": "Скопійовано в буфер обміну."
   },
   "contextMenu": {
-    "cancel": "Скасувати",
+    "cancel": "$t(cancel)",
     "invite": "Запрошення",
     "open": "Відкрити",
     "remove": "Видалити",
@@ -59,6 +60,9 @@
   "copyright": "© {{year}} {{companyName}}",
   "createdAt": "Створено",
   "createdBy": "Створив",
+  "currentPassword": {
+    "label": "Поточний пароль"
+  },
   "description": {
     "error": {
       "max_few": "Опис не може перевищувати {{count}} символи.",
@@ -92,8 +96,7 @@
         "general": "Помилка підтвердження електронної пошти.",
         "invalidToken": "Недійсний токен."
       },
-      "loading": "Підтверджуємо електронну пошту...",
-      "success": "Вітаю! Ваш обліковий запис готовий."
+      "loading": "Підтверджуємо електронну пошту..."
     }
   },
   "emailSenderProfile": {
@@ -102,17 +105,17 @@
   },
   "error": {
     "forbidden": {
-      "cta": "На головну",
+      "cta": "$t(goHome)",
       "message": "У вас немає прав для перегляду цієї сторінки.",
       "title": "Доступ заборонено"
     },
     "general": {
-      "cta": "На головну",
+      "cta": "$t(goHome)",
       "message": "Щось пішло не так з нашого боку. Якщо проблема повторюється — зверніться до нас. Тим часом спробуйте оновити сторінку.",
       "title": "Ой! Щось пішло не так"
     },
     "network": {
-      "cta": "Спробувати ще раз",
+      "cta": "$t(tryAgain)",
       "message": {
         "connectionInterrupted": "Ваше інтернет-з'єднання було перервано. Перевірте підключення та спробуйте ще раз.",
         "connectionRefused": "Не вдається підключитися до сервера. Сервер може бути недоступний.",
@@ -126,7 +129,7 @@
       "title": "Проблема з підключенням до мережі"
     },
     "notFound": {
-      "cta": "На головну",
+      "cta": "$t(goHome)",
       "message": "Сторінка, яку ви шукаєте, не існує або була переміщена.",
       "title": "Сторінку не знайдено"
     },
@@ -164,6 +167,9 @@
       }
     }
   },
+  "fullName": "Повне ім'я",
+  "goHome": "На головну",
+  "id": "ID",
   "invite": {
     "accept": {
       "cta": "Приєднатися",
@@ -172,7 +178,6 @@
         "member": "Вкажіть свій нікнейм і створіть пароль, щоб приєднатися до команди."
       },
       "error": "Не вдалося прийняти запрошення. Посилання могло застаріти.",
-      "success": "Вітаю! Ваш обліковий запис готовий.",
       "title": "Вас запрошено до <team>{{name}}</team>",
       "validating": "Перевірка запрошення..."
     },
@@ -308,6 +313,9 @@
     },
     "label": "Назва"
   },
+  "newPassword": {
+    "label": "Новий пароль"
+  },
   "nickname": {
     "error": {
       "max_few": "Нікнейм не може перевищувати {{count}} символи.",
@@ -343,11 +351,7 @@
       "same": "Має відрізнятися від поточного.",
       "strong": "Використайте щонайменше: 1 велику літеру, 1 цифру, 1 символ."
     },
-    "label": {
-      "current": "Поточний пароль",
-      "default": "Пароль",
-      "new": "Новий пароль"
-    },
+    "label": "Пароль",
     "reset": {
       "rememberYourPassword": "Пароль таки згадався?",
       "request": {
@@ -376,7 +380,7 @@
         "view": "Перегляд"
       }
     },
-    "name": "Права доступу",
+    "label": "Права доступу",
     "resources": {
       "hints": {
         "dashboard": "Огляд ключових метрик. Перегляд завжди увімкнено, щоб коренева навігація працювала коректно.",
@@ -453,8 +457,7 @@
   },
   "processing": "В процесі...",
   "profile": {
-    "label": "Профіль",
-    "title": "Профіль"
+    "label": "Профіль"
   },
   "required": "обовʼязково",
   "save": "Зберегти",
@@ -524,7 +527,7 @@
       "title": "Відключити Steam"
     },
     "dismissed": "Ви можете підключити Steam пізніше в профілі.",
-    "name": "Steam",
+    "label": "Steam",
     "notConnected": "Steam не підключено",
     "sync": "Синхронізувати",
     "synced": "Профіль Steam синхронізовано."
@@ -542,12 +545,11 @@
   },
   "system": {
     "description": "Налаштуйте системні параметри.",
-    "title": "Система"
+    "title": "$t(sidebar.system)"
   },
   "systemAdmin": "Системний адмін",
   "table": {
-    "column": "Колонка",
-    "column_plural": "Колонки",
+    "columns": "Колонки",
     "emailSenderProfiles": {
       "createdAt": "$t(createdAt)",
       "description": "$t(description.label)",
@@ -556,16 +558,15 @@
       "profile": "$t(profile.label)",
       "updatedAt": "$t(updatedAt)"
     },
-    "filter": "Фільтр",
-    "filter_plural": "Фільтри",
+    "filters": "Фільтри",
     "members": {
       "email": "Email",
-      "fullName": "Повне ім'я",
-      "id": "ID",
+      "fullName": "$t(fullName)",
+      "id": "$t(id)",
       "invitedBy": "$t(invitedBy)",
       "joinedAt": "$t(joinedAt)",
       "lastActive": "$t(lastActive)",
-      "nickname": "Нікнейм",
+      "nickname": "$t(nickname.label)",
       "position": "$t(position.label)",
       "status": "$t(status.name)"
     },
@@ -578,7 +579,7 @@
     },
     "teams": {
       "createdAt": "$t(createdAt)",
-      "id": "ID",
+      "id": "$t(id)",
       "memberCount": "Учасники",
       "name": "$t(name.label)",
       "updatedAt": "$t(updatedAt)",
@@ -587,14 +588,14 @@
     "users": {
       "createdAt": "$t(createdAt)",
       "email": "Email",
-      "fullName": "Повне ім'я",
-      "id": "ID",
+      "fullName": "$t(fullName)",
+      "id": "$t(id)",
       "invitedAt": "$t(invitedAt)",
       "invitedBy": "$t(invitedBy)",
       "lastActive": "$t(lastActive)",
-      "nickname": "Нікнейм",
+      "nickname": "$t(nickname.label)",
       "status": "$t(status.name)",
-      "team": "$t(team.name.label2)",
+      "team": "$t(team.label)",
       "updatedAt": "$t(updatedAt)"
     }
   },
@@ -614,6 +615,7 @@
       "pending": "У вас є запрошення без відповіді",
       "title": "Запрошення"
     },
+    "label": "Команда",
     "leave": {
       "cta": "Вийти",
       "description": "Ви впевнені, що хочете вийти з команди?",
@@ -628,9 +630,6 @@
         "success": "Учасник видалений з команди.",
         "title": "Видалити учасника"
       }
-    },
-    "name": {
-      "label2": "Команда"
     },
     "switch": "Змінити команду",
     "tabs": {
@@ -696,7 +695,7 @@
     "minute": "{{count}} хв тому",
     "yesterday": "вчора"
   },
-  "tryAgain": "Спробувати знову",
+  "tryAgain": "Спробувати ще раз",
   "updatedAt": "Оновлено",
   "url": {
     "error": {

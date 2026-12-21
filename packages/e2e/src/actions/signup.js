@@ -6,7 +6,7 @@ export const fillSignupFormAndSubmit = async (
   const nicknameInput = page.getByLabel(t.nickname.label)
   const emailInput = page.getByLabel(t.email.label)
   const passwordInput = page.getByRole('textbox', {
-    name: t.password.label.default
+    name: t.password.label
   })
   const signupButton = page.getByRole('button', { name: t.signUp })
 

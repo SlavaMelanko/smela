@@ -6,7 +6,7 @@ export const fillRequestPasswordResetFormAndSubmit = async (page, email, t) => {
 
 export const fillNewPasswordFormAndSubmit = async (page, newPassword, t) => {
   await page
-    .getByRole('textbox', { name: t.password.label.new })
+    .getByRole('textbox', { name: t.newPassword.label })
     .fill(newPassword)
 
   await page.getByRole('button', { name: t.password.reset.set.cta }).click()
@@ -17,7 +17,7 @@ export const fillUpdatePasswordFormAndSubmit = async (
   { currentPassword, newPassword },
   t
 ) => {
-  await page.getByLabel(t.password.label.current).fill(currentPassword)
-  await page.getByLabel(t.password.label.new).fill(newPassword)
+  await page.getByLabel(t.currentPassword.label).fill(currentPassword)
+  await page.getByLabel(t.newPassword.label).fill(newPassword)
   await page.getByRole('button', { name: t.password.update.cta }).click()
 }

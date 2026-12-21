@@ -198,7 +198,7 @@ test.describe.serial('User: Member Permissions', () => {
 
     // Permissions tab is hidden for non-managers — verify it is absent
     await expect(
-      page.getByRole('tab', { name: t.permissions.name })
+      page.getByRole('tab', { name: t.permissions.label })
     ).not.toBeVisible()
 
     await logOut(page, t)
@@ -314,7 +314,7 @@ test.describe.serial('User: Member Permissions', () => {
     await memberRow.click()
     await page.waitForURL(/\/team\/members\//)
 
-    await page.getByRole('tab', { name: t.permissions.name }).click()
+    await page.getByRole('tab', { name: t.permissions.label }).click()
 
     const manageLabel = t.permissions.actions.values.manage
     const manageToggles = page.getByRole('switch', { name: manageLabel })
@@ -402,7 +402,7 @@ test.describe('User: Creator protection', () => {
     const teamId = creator.team.id
 
     for (const actor of [creator, manager]) {
-      await openMemberTab(actor.page, actor.user.id, t.permissions.name)
+      await openMemberTab(actor.page, actor.user.id, t.permissions.label)
       await expectPermissionSwitches(actor.page, { disabled: true })
 
       await actor.api(memberPermissionsPath(teamId, actor.user.id), {
@@ -453,7 +453,7 @@ test.describe('User: Creator protection', () => {
       page.getByRole('button', { name: t.team.members.remove.cta })
     ).toHaveCount(0)
 
-    await page.getByRole('tab', { name: t.permissions.name }).click()
+    await page.getByRole('tab', { name: t.permissions.label }).click()
     await expectPermissionSwitches(page, { disabled: true })
 
     // The API rejects the same actions sent directly
@@ -481,7 +481,7 @@ test.describe('User: Creator protection', () => {
       page.getByRole('button', { name: t.team.members.remove.cta })
     ).toBeVisible()
 
-    await page.getByRole('tab', { name: t.permissions.name }).click()
+    await page.getByRole('tab', { name: t.permissions.label }).click()
     await expectPermissionSwitches(page, { disabled: false })
   })
 })

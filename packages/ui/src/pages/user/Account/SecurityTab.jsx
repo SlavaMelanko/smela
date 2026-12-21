@@ -7,7 +7,7 @@ export const SecurityTab = () => {
 
   return (
     <div className='flex flex-col gap-6'>
-      <TextSeparator text={t('password.label.default')} align='left' />
+      <TextSeparator text={t('password.label')} align='left' />
       <UpdatePasswordSection />
     </div>
   )
