@@ -89,7 +89,7 @@ describe('EmailService', () => {
       company
     )
 
-    expect(service.send(buildBuilder())).resolves.toBeUndefined()
+    await expect(service.send(buildBuilder())).resolves.toBeUndefined()
   })
 
   it('does not reject when building the message fails', async () => {
@@ -103,7 +103,7 @@ describe('EmailService', () => {
       company
     )
 
-    expect(service.send(buildBuilder(build))).resolves.toBeUndefined()
+    await expect(service.send(buildBuilder(build))).resolves.toBeUndefined()
   })
 
   it('invalidates the sender profile cache', () => {

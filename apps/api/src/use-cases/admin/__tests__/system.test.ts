@@ -100,7 +100,7 @@ describe('getEmailSenderProfile', () => {
   it('throws NotFound when sender profile is missing', async () => {
     mockSenderProfile = undefined
 
-    expect(
+    await expect(
       getEmailSenderProfile(EmailSenderType.Support)
     ).rejects.toMatchObject({ code: ErrorCode.NotFound })
   })

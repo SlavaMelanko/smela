@@ -131,7 +131,7 @@ describe('verifyEmail', () => {
       Permission.ViewDashboard,
       Permission.ManageDashboard
     ])
-    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+    await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
       id: mockUser.id,
       email: mockUser.email,
       role: mockUser.role,
@@ -170,7 +170,7 @@ describe('verifyEmail', () => {
   it('throws TokenNotFound when token does not exist', async () => {
     mockTokenRepo.findByHash.mockImplementation(async () => null)
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({
@@ -194,7 +194,7 @@ describe('verifyEmail', () => {
 
     mockTokenRepo.findByHash.mockImplementation(async () => usedTokenRecord)
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({
@@ -219,7 +219,7 @@ describe('verifyEmail', () => {
       async () => deprecatedTokenRecord
     )
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({
@@ -242,7 +242,7 @@ describe('verifyEmail', () => {
 
     mockTokenRepo.findByHash.mockImplementation(async () => expiredTokenRecord)
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({
@@ -267,7 +267,7 @@ describe('verifyEmail', () => {
       async () => wrongTypeTokenRecord
     )
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({
@@ -292,7 +292,7 @@ describe('verifyEmail', () => {
       throw new Error('Database connection failed')
     })
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow('Database connection failed')
 
@@ -308,7 +308,7 @@ describe('verifyEmail', () => {
       throw new Error('Token update failed')
     })
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow('Token update failed')
 
@@ -324,7 +324,7 @@ describe('verifyEmail', () => {
       throw new Error('User update failed')
     })
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow('User update failed')
 
@@ -340,7 +340,7 @@ describe('verifyEmail', () => {
       throw new AppError(ErrorCode.InternalError, 'Failed to update user')
     })
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({
@@ -458,7 +458,7 @@ describe('verifyEmail', () => {
       async () => inconsistentTokenRecord
     )
 
-    expect(
+    await expect(
       verifyEmail({ token: mockTokenString }, mockDeviceInfo)
     ).rejects.toThrow(
       expect.objectContaining({

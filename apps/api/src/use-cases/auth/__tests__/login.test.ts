@@ -127,7 +127,7 @@ describe('logInWithEmail', () => {
   it('signs an access token with user claims', async () => {
     const result = await logInWithEmail(mockLoginParams, mockDeviceInfo)
 
-    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+    await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
       id: mockUser.id,
       email: mockUser.email,
       role: mockUser.role,
@@ -179,7 +179,7 @@ describe('logInWithEmail', () => {
   })
 
   it('rejects a plain user when adminOnly is set', async () => {
-    expect(
+    await expect(
       logInWithEmail({ ...mockLoginParams, adminOnly: true }, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -203,7 +203,7 @@ describe('logInWithEmail', () => {
   it('throws InvalidCredentials when user does not exist', async () => {
     mockUserRepo.findByEmail.mockImplementation(async () => null)
 
-    expect(
+    await expect(
       logInWithEmail(mockLoginParams, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -226,7 +226,7 @@ describe('logInWithEmail', () => {
   it('throws InvalidCredentials when auth record is not found', async () => {
     mockAuthRepo.findById.mockImplementation(async () => null)
 
-    expect(
+    await expect(
       logInWithEmail(mockLoginParams, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -240,7 +240,7 @@ describe('logInWithEmail', () => {
       passwordHash: null
     }))
 
-    expect(
+    await expect(
       logInWithEmail(mockLoginParams, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -249,7 +249,7 @@ describe('logInWithEmail', () => {
   })
 
   it('throws InvalidCredentials for incorrect password', async () => {
-    expect(
+    await expect(
       logInWithEmail(
         { ...mockLoginParams, password: 'WrongPass123!' },
         mockDeviceInfo
@@ -261,7 +261,7 @@ describe('logInWithEmail', () => {
   })
 
   it('throws InvalidCredentials for empty password', async () => {
-    expect(
+    await expect(
       logInWithEmail({ ...mockLoginParams, password: '' }, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',

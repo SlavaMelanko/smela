@@ -156,7 +156,7 @@ describe('signUpWithEmail', () => {
 
     const passwordHash = getStoredPasswordHash()
     expect(passwordHash).not.toBe(mockSignupParams.password)
-    expect(
+    await expect(
       comparePasswordHashes(mockSignupParams.password, passwordHash)
     ).resolves.toBe(true)
   })
@@ -205,7 +205,7 @@ describe('signUpWithEmail', () => {
       Permission.ViewTeams,
       Permission.ManageTeams
     ])
-    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+    await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
       id: mockNewUser.id,
       email: mockNewUser.email,
       role: mockNewUser.role,
@@ -432,7 +432,7 @@ describe('signUpWithEmail', () => {
 
     await signUpWithEmail(paramsWithComplexPassword, mockDeviceInfo)
 
-    expect(
+    await expect(
       comparePasswordHashes(complexPassword, getStoredPasswordHash())
     ).resolves.toBe(true)
   })

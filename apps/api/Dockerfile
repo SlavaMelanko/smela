@@ -1,6 +1,6 @@
 # Build from the repo root, because the api depends on workspace packages:
 #   docker build -f apps/api/Dockerfile -t smela-api .
-FROM oven/bun:1.4.2 AS build
+FROM oven/bun:1.5.0 AS build
 
 WORKDIR /app
 COPY . .
@@ -9,7 +9,7 @@ COPY . .
 RUN bun install --frozen-lockfile --ignore-scripts --filter @smela/api
 RUN bun run --filter @smela/api build
 
-FROM oven/bun:1.4.2-slim
+FROM oven/bun:1.5.0-slim
 
 WORKDIR /app
 COPY --from=build /app/apps/api/dist ./dist

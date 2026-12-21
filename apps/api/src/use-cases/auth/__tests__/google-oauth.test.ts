@@ -235,7 +235,7 @@ describe('google-oauth', () => {
       )
 
       expect(result.data.user).toEqual(mockUser)
-      expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+      await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
         id: mockUser.id,
         email: mockUser.email,
         role: mockUser.role,
@@ -402,9 +402,9 @@ describe('google-oauth', () => {
         throw new Error('Google token exchange failed')
       })
 
-      expect(completeGoogleOAuth('bad-code', mockDeviceInfo)).rejects.toThrow(
-        'Google token exchange failed'
-      )
+      await expect(
+        completeGoogleOAuth('bad-code', mockDeviceInfo)
+      ).rejects.toThrow('Google token exchange failed')
     })
   })
 })

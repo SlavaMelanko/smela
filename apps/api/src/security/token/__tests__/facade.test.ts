@@ -165,9 +165,9 @@ describe('facade', () => {
       const { generateHashedToken: mockedGenerateHashedToken } =
         await import('../facade')
 
-      expect(mockedGenerateHashedToken(TokenType.RefreshToken)).rejects.toThrow(
-        'Token must be a non-empty string'
-      )
+      await expect(
+        mockedGenerateHashedToken(TokenType.RefreshToken)
+      ).rejects.toThrow('Token must be a non-empty string')
 
       await moduleMocker.clear()
     })

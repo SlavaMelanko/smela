@@ -68,20 +68,22 @@ describe('jwt', () => {
   it('rejects a wrong secret as unauthorized', async () => {
     const token = await signJwt(testUserClaims, { secret: 'correct-secret' })
 
-    expect(verifyJwt(token, { secret: 'wrong-secret' })).rejects.toThrow(
+    await expect(verifyJwt(token, { secret: 'wrong-secret' })).rejects.toThrow(
       AppError
     )
-    expect(verifyJwt(token, { secret: 'wrong-secret' })).rejects.toMatchObject({
+    await expect(
+      verifyJwt(token, { secret: 'wrong-secret' })
+    ).rejects.toMatchObject({
       code: ErrorCode.Unauthorized,
       message: 'Invalid authentication token'
     })
   })
 
   it('rejects a malformed token as unauthorized', async () => {
-    expect(
+    await expect(
       verifyJwt('invalid.token.here', { secret: 'test-secret' })
     ).rejects.toThrow(AppError)
-    expect(
+    await expect(
       verifyJwt('invalid.token.here', { secret: 'test-secret' })
     ).rejects.toMatchObject({
       code: ErrorCode.Unauthorized,
@@ -90,19 +92,23 @@ describe('jwt', () => {
   })
 
   it('rejects a non-JWT string', async () => {
-    expect(
+    await expect(
       verifyJwt('not-a-jwt-at-all', { secret: 'test-secret' })
     ).rejects.toThrow(AppError)
   })
 
   it('rejects an empty token', async () => {
-    expect(verifyJwt('', { secret: 'test-secret' })).rejects.toThrow(AppError)
+    await expect(verifyJwt('', { secret: 'test-secret' })).rejects.toThrow(
+      AppError
+    )
   })
 
   it('rejects a token signed by a different secret', async () => {
     const token = await signJwt(testUserClaims, { secret: 'secret-one' })
 
-    expect(verifyJwt(token, { secret: 'secret-two' })).rejects.toThrow(AppError)
+    await expect(verifyJwt(token, { secret: 'secret-two' })).rejects.toThrow(
+      AppError
+    )
   })
 
   it('creates a three-part JWT', async () => {
@@ -163,7 +169,7 @@ describe('jwt', () => {
       signatureAlgorithm: 'HS256'
     })
 
-    expect(
+    await expect(
       verifyJwt(token, { secret, signatureAlgorithm: 'HS512' })
     ).rejects.toThrow(AppError)
   })

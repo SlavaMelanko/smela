@@ -211,7 +211,7 @@ describe('switchTeam', () => {
       async () => undefined
     )
 
-    expect(switchTeam(USER_1, TEAM_2)).rejects.toMatchObject({
+    await expect(switchTeam(USER_1, TEAM_2)).rejects.toMatchObject({
       code: ErrorCode.Forbidden
     })
   })
@@ -280,7 +280,7 @@ describe('team invites', () => {
   it('throws NotFound when there is no pending invite to accept', async () => {
     mockTeamRepo.activateMembership.mockImplementation(async () => undefined)
 
-    expect(acceptTeamInvite(USER_1, TEAM_1)).rejects.toMatchObject({
+    await expect(acceptTeamInvite(USER_1, TEAM_1)).rejects.toMatchObject({
       code: ErrorCode.NotFound
     })
   })
@@ -290,7 +290,7 @@ describe('team invites', () => {
       async () => undefined
     )
 
-    expect(declineTeamInvite(USER_1, TEAM_1)).rejects.toMatchObject({
+    await expect(declineTeamInvite(USER_1, TEAM_1)).rejects.toMatchObject({
       code: ErrorCode.NotFound
     })
   })

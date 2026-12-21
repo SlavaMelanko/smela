@@ -127,7 +127,7 @@ describe('refreshAuthTokens', () => {
   })
 
   it('rejects a plain user when adminOnly is set', async () => {
-    expect(
+    await expect(
       refreshAuthTokens(
         { refreshToken: mockRefreshToken, adminOnly: true },
         mockDeviceInfo
@@ -202,7 +202,7 @@ describe('refreshAuthTokens', () => {
   })
 
   it('throws MissingRefreshToken when token is empty string', async () => {
-    expect(
+    await expect(
       refreshAuthTokens({ refreshToken: '' }, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -211,7 +211,7 @@ describe('refreshAuthTokens', () => {
   })
 
   it('throws MissingRefreshToken when token is null', async () => {
-    expect(
+    await expect(
       refreshAuthTokens({ refreshToken: null as any }, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -220,7 +220,7 @@ describe('refreshAuthTokens', () => {
   })
 
   it('throws MissingRefreshToken when token is undefined', async () => {
-    expect(
+    await expect(
       refreshAuthTokens({ refreshToken: undefined }, mockDeviceInfo)
     ).rejects.toMatchObject({
       name: 'AppError',
@@ -232,7 +232,9 @@ describe('refreshAuthTokens', () => {
     mockRefreshTokenRepo.findByHash.mockImplementation(async () => null)
 
     const input = { refreshToken: mockRefreshToken }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.InvalidRefreshToken
     })
@@ -248,7 +250,9 @@ describe('refreshAuthTokens', () => {
 
   it('throws InvalidRefreshToken when token hash does not match', async () => {
     const input = { refreshToken: 'unknown_refresh_token' }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.InvalidRefreshToken
     })
@@ -261,7 +265,9 @@ describe('refreshAuthTokens', () => {
     }))
 
     const input = { refreshToken: mockRefreshToken }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.RefreshTokenRevoked
     })
@@ -319,7 +325,9 @@ describe('refreshAuthTokens', () => {
     }))
 
     const input = { refreshToken: mockRefreshToken }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.RefreshTokenRevoked
     })
@@ -333,7 +341,9 @@ describe('refreshAuthTokens', () => {
     }))
 
     const input = { refreshToken: mockRefreshToken }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.RefreshTokenExpired
     })
@@ -347,7 +357,9 @@ describe('refreshAuthTokens', () => {
     }))
 
     const input = { refreshToken: mockRefreshToken }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.RefreshTokenExpired
     })
@@ -357,7 +369,9 @@ describe('refreshAuthTokens', () => {
     mockUserRepo.findById.mockImplementation(async () => null)
 
     const input = { refreshToken: mockRefreshToken }
-    expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+    await expect(
+      refreshAuthTokens(input, mockDeviceInfo)
+    ).rejects.toMatchObject({
       name: 'AppError',
       code: ErrorCode.InvalidRefreshToken
     })
@@ -370,7 +384,9 @@ describe('refreshAuthTokens', () => {
       mockUserRepo.findById.mockImplementation(async () => blockedUser)
 
       const input = { refreshToken: mockRefreshToken }
-      expect(refreshAuthTokens(input, mockDeviceInfo)).rejects.toMatchObject({
+      await expect(
+        refreshAuthTokens(input, mockDeviceInfo)
+      ).rejects.toMatchObject({
         name: 'AppError',
         code: ErrorCode.InvalidRefreshToken
       })
@@ -481,7 +497,7 @@ describe('refreshAuthTokens', () => {
       mockDeviceInfo
     )
 
-    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+    await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
       id: mockUser.id,
       email: mockUser.email,
       role: mockUser.role,

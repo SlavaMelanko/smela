@@ -265,9 +265,9 @@ describe('acceptInvite', () => {
     const [, { passwordHash }] = mockAuthRepo.update.mock.calls[0]
 
     expect(passwordHash).not.toBe(mockPassword)
-    expect(comparePasswordHashes(mockPassword, passwordHash)).resolves.toBe(
-      true
-    )
+    await expect(
+      comparePasswordHashes(mockPassword, passwordHash)
+    ).resolves.toBe(true)
   })
 
   it('signs an access token with activated user claims', async () => {
@@ -276,7 +276,7 @@ describe('acceptInvite', () => {
       mockDeviceInfo
     )
 
-    expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
+    await expect(verifyJwt(result.data.accessToken)).resolves.toMatchObject({
       id: mockActivatedUser.id,
       email: mockActivatedUser.email,
       role: mockActivatedUser.role,
@@ -355,7 +355,7 @@ describe('acceptInvite', () => {
   })
 
   it('rejects empty password', async () => {
-    expect(
+    await expect(
       acceptInvite({ token: RAW_TOKEN, password: '' }, mockDeviceInfo)
     ).rejects.toThrow('password must not be empty')
   })
@@ -371,8 +371,8 @@ describe('acceptInvite', () => {
     expect(result.data.user).toEqual(mockActivatedUser)
 
     const [, { passwordHash }] = mockAuthRepo.update.mock.calls[0]
-    expect(comparePasswordHashes(longPassword, passwordHash)).resolves.toBe(
-      true
-    )
+    await expect(
+      comparePasswordHashes(longPassword, passwordHash)
+    ).resolves.toBe(true)
   })
 })

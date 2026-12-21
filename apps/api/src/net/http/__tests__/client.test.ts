@@ -380,7 +380,7 @@ describe('HttpClient', () => {
 
     const client = new HttpClient('https://example.com', { timeout: 10 }) // 10ms timeout
 
-    expect(client.get('/users')).rejects.toThrow('Timeout.')
+    await expect(client.get('/users')).rejects.toThrow('Timeout.')
   })
 
   test('resolves when the request completes before the timeout', async () => {
