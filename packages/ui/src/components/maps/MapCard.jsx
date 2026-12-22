@@ -13,11 +13,7 @@ const MapCover = ({ map }) => {
 
   if (map.imageUrls.length === 1) {
     return (
-      <img
-        src={map.imageUrls[0]}
-        alt=''
-        className='size-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover/card:scale-105'
-      />
+      <img src={map.imageUrls[0]} alt='' className='size-full object-cover' />
     )
   }
 
