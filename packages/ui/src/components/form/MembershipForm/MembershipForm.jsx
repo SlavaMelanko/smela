@@ -34,7 +34,6 @@ export const MembershipForm = ({
   member,
   team,
   teamLink,
-  creator,
   getMemberLink,
   isSubmitting,
   onSubmit,
@@ -61,23 +60,13 @@ export const MembershipForm = ({
   return (
     <FormRoot onSubmit={handleSubmit(onSubmit)}>
       <FormFields>
-        <FormRow forceColumns>
+        <FormRow>
           <FormField label={t('team.label')} optional>
             <FormReadOnly>
               <Link to={teamLink}>{team.name}</Link>
             </FormReadOnly>
           </FormField>
 
-          {creator && (
-            <FormField label={t('createdBy')} optional>
-              <FormReadOnly>
-                <Teammate teammate={creator} getMemberLink={getMemberLink} />
-              </FormReadOnly>
-            </FormField>
-          )}
-        </FormRow>
-
-        <FormRow>
           <FormField
             label={t('position.label')}
             name={FieldName.POSITION}

@@ -45,7 +45,6 @@ export const MembershipSection = ({
         member={member}
         team={team}
         teamLink={teamLink}
-        creator={creator}
         getMemberLink={getMemberLink}
         isSubmitting={isUpdating}
         onSubmit={handleUpdate}
