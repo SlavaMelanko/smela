@@ -1,4 +1,5 @@
 export { ChevronIcon } from './ChevronIcon'
 export { GoogleIcon } from './GoogleIcon'
 export { Logo } from './Logo'
+export { LogoMark } from './LogoMark'
 export { SteamIcon } from './SteamIcon'

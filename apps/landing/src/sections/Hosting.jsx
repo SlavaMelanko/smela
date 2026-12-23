@@ -32,6 +32,7 @@ const hostingOptions = [
 
 export const Hosting = () => (
   <Section
+    id='hosting'
     title='Host it your way'
     lead='Use your own infrastructure when possible. Rent temporary hosting only when you need it.'
   >

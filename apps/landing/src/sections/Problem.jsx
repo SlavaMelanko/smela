@@ -28,11 +28,11 @@ const problems = [
 
 export const Problem = () => (
   <Section title='Matchmaking can turn fun into stress' className='bg-card/40'>
-    <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+    <div className='grid gap-4 sm:grid-cols-2'>
       {problems.map(({ icon: Icon, title, text }) => (
         <Card key={title} className='p-6'>
           <CardHeader className='flex-col items-start gap-4'>
-            <Icon className='size-10 shrink-0 text-primary' />
+            <Icon className='size-10 shrink-0 text-orange-500' />
             <CardTitle className='text-2xl font-bold uppercase'>
               {title}
             </CardTitle>
