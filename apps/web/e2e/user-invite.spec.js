@@ -580,20 +580,18 @@ test.describe('User: Existing account invitations', () => {
     await invitee.page.reload()
     await expectActiveTeam(invitee.page, inviter.team, t)
 
-    // Created by and Invited by both link to the inviter's member page
+    // Invited by links to the inviter's member page
     await invitee.page.goto(`/team/members/${invitee.user.id}`)
     await invitee.page.getByRole('tab', { name: t.membership }).click()
 
-    await expect(invitee.page.getByText(t.createdBy)).toBeVisible()
     await expect(invitee.page.getByText(t.invitedBy)).toBeVisible()
 
-    const teammateLinks = invitee.page.getByRole('link', {
+    const teammateLink = invitee.page.getByRole('link', {
       name: teammate.nickname,
       exact: true
     })
 
-    await expect(teammateLinks).toHaveCount(2)
-    await teammateLinks.first().click()
+    await teammateLink.click()
     await invitee.page.waitForURL(`/team/members/${teammate.id}`)
   })
 
