@@ -66,7 +66,7 @@ const SlideButton = ({ label, className, children, ...props }) => (
 // keyboard focus, and loop: the first image slides in after the last one, and
 // the last before the first. Only the end images load before they are
 // scrolled into view, so a loop never slides in a blank image
-export const MapImages = ({ imageUrls }) => {
+export const MapImages = ({ imageUrls, onImageError }) => {
   const { t } = useLocale()
   const trackRef = useRef(null)
   const loopingRef = useRef(false)
@@ -155,6 +155,7 @@ export const MapImages = ({ imageUrls }) => {
               alt=''
               loading={index === 0 || index === last ? 'eager' : 'lazy'}
               draggable={false}
+              onError={() => onImageError?.(url)}
               className='size-full object-cover'
             />
           </div>

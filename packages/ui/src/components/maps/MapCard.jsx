@@ -1,4 +1,5 @@
 import { Card } from '@ui/components/ui'
+import { useState } from 'react'
 
 import { ExternalLink } from '../matches/ExternalLink'
 import { mapAbbr } from '../matches/match'
@@ -6,14 +7,27 @@ import { MapImages } from './MapImages'
 import { MapPlays } from './MapPlays'
 import { MapRating } from './MapRating'
 
+// Images that fail to load are left out, as if the map never had them
 const MapCover = ({ map }) => {
-  if (map.imageUrls.length > 1) {
-    return <MapImages imageUrls={map.imageUrls} />
+  const [failedUrls, setFailedUrls] = useState([])
+  const imageUrls = map.imageUrls.filter(url => !failedUrls.includes(url))
+
+  const dropImage = url => setFailedUrls(prev => [...prev, url])
+
+  if (imageUrls.length > 1) {
+    return <MapImages imageUrls={imageUrls} onImageError={dropImage} />
   }
 
-  if (map.imageUrls.length === 1) {
+  if (imageUrls.length === 1) {
+    const [url] = imageUrls
+
     return (
-      <img src={map.imageUrls[0]} alt='' className='size-full object-cover' />
+      <img
+        src={url}
+        alt=''
+        onError={() => dropImage(url)}
+        className='size-full object-cover'
+      />
     )
   }
 
@@ -27,7 +41,7 @@ const MapCover = ({ map }) => {
   )
 }
 
-export const MapCard = ({ map }) => (
+export const MapCard = ({ map, onOpenMatch }) => (
   <Card className='gap-0 p-0'>
     <div className='relative aspect-video overflow-hidden'>
       <MapCover map={map} />
@@ -44,7 +58,8 @@ export const MapCard = ({ map }) => (
         {map.name || map.id}
       </ExternalLink>
       <MapPlays
-        playedAt={map.playedAt}
+        plays={map.plays}
+        onOpenMatch={onOpenMatch}
         className='shrink-0 text-sm text-muted-foreground'
       />
     </div>

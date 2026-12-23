@@ -37,6 +37,7 @@ export const TEAM_SWITCH_PATH = `${TEAM_PATH}/switch`
 export const TEAM_ACCEPT_INVITE_PATH = `${TEAM_PATH}/accept-invite`
 export const TEAM_DECLINE_INVITE_PATH = `${TEAM_PATH}/decline-invite`
 export const TEAM_MATCHES_PATH = `${TEAM_PATH}/matches`
+export const TEAM_MATCH_PATH = `${TEAM_MATCHES_PATH}/:matchId`
 export const TEAM_MATCH_AVATARS_PATH = `${TEAM_MATCHES_PATH}/avatars`
 export const TEAM_MAPS_PATH = `${TEAM_PATH}/maps`
 export const TEAM_MAPS_REFRESH_PATH = `${TEAM_MAPS_PATH}/refresh`

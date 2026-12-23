@@ -54,11 +54,10 @@ describe('toMaps', () => {
     expect(map).toMatchObject({ name: 'Dust2', url: null })
   })
 
-  it('lists the play times', () => {
-    const [map] = toMaps({
-      maps: [{ ...officialMap, plays: [{ playedAt: '2026-01-01T10:00:00Z' }] }]
-    })
+  it('keeps the plays with their match ids', () => {
+    const plays = [{ matchId: 'm1', playedAt: '2026-01-01T10:00:00Z' }]
+    const [map] = toMaps({ maps: [{ ...officialMap, plays }] })
 
-    expect(map.playedAt).toEqual(['2026-01-01T10:00:00Z'])
+    expect(map.plays).toEqual(plays)
   })
 })

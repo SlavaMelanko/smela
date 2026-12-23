@@ -55,6 +55,22 @@ const MatchCardSkeleton = ({ view }) => {
   )
 }
 
+// Mirrors MatchDetails, with one block per team scoreboard
+export const MatchDetailsSkeleton = () => {
+  const { t } = useLocale()
+
+  return (
+    <div aria-busy aria-label={t('loading')} className='flex flex-col gap-4'>
+      <HeaderSkeleton />
+      <Separator />
+      <PlayerStatsSkeleton />
+      <Separator />
+      <Skeleton className='h-64' />
+      <Skeleton className='h-64' />
+    </div>
+  )
+}
+
 export const MatchesSkeleton = ({ view = MatchCardView.Personal }) => {
   const { t } = useLocale()
 

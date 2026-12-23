@@ -12,24 +12,29 @@ import type { matchRepo, StandardMatch, workshopMapRepo } from '@/data'
 
 import { ModuleMocker, TEST_TEAM_ID } from '@/__tests__'
 import { env } from '@/env'
+import { ErrorCode } from '@/errors'
 
-import { getStandardTeamMatches, getTeamMatchAvatars } from '../matches'
+import {
+  getStandardTeamMatch,
+  getStandardTeamMatches,
+  getTeamMatchAvatars
+} from '../matches'
+
+const match = (overrides: Partial<StandardMatch>): StandardMatch => ({
+  id: 'match',
+  mapName: 'de_dust2',
+  workshopId: null,
+  mode: 'competitive',
+  ctScore: 13,
+  tScore: 7,
+  startedAt: new Date('2026-12-16T19:00:00Z'),
+  endedAt: new Date('2026-12-16T19:48:40Z'),
+  players: [],
+  ...overrides
+})
 
 describe('getStandardTeamMatches', () => {
   const moduleMocker = new ModuleMocker(import.meta.url)
-
-  const match = (overrides: Partial<StandardMatch>): StandardMatch => ({
-    id: 'match',
-    mapName: 'de_dust2',
-    workshopId: null,
-    mode: 'competitive',
-    ctScore: 13,
-    tScore: 7,
-    startedAt: new Date('2026-12-16T19:00:00Z'),
-    endedAt: new Date('2026-12-16T19:48:40Z'),
-    players: [],
-    ...overrides
-  })
 
   let mockWorkshopMapRepo: any
 
@@ -90,6 +95,61 @@ describe('getStandardTeamMatches', () => {
 
     expect(stale).toBe(true)
     expect(matches[0]?.workshopMap).toBeNull()
+  })
+})
+
+describe('getStandardTeamMatch', () => {
+  const moduleMocker = new ModuleMocker(import.meta.url)
+
+  let mockFindMatch: any
+
+  beforeEach(async () => {
+    mockFindMatch = mock(async () => match({ id: 'm1', workshopId: 1 }))
+
+    await moduleMocker.mock('@/data', () => ({
+      matchRepo: {
+        findStandardTeamMatch: mockFindMatch
+      } satisfies Partial<typeof matchRepo>,
+      workshopMapRepo: {
+        findByIds: mock(async () => [
+          {
+            workshopId: 1,
+            title: 'Basalt',
+            imageUrls: ['https://img/1'],
+            rating: 4.5,
+            syncedAt: new Date()
+          }
+        ])
+      } satisfies Partial<typeof workshopMapRepo>
+    }))
+  })
+
+  afterEach(async () => {
+    await moduleMocker.clear()
+  })
+
+  it('returns the team match with the cached map details', async () => {
+    const result = await getStandardTeamMatch(TEST_TEAM_ID, 'm1')
+
+    expect(mockFindMatch).toHaveBeenCalledWith(TEST_TEAM_ID, 'm1')
+    expect(result.match).toMatchObject({
+      id: 'm1',
+      workshopMap: {
+        title: 'Basalt',
+        imageUrls: ['https://img/1'],
+        rating: 4.5
+      }
+    })
+  })
+
+  it('rejects when the team has no such match', async () => {
+    mockFindMatch.mockImplementation(async () => undefined)
+
+    await expect(
+      getStandardTeamMatch(TEST_TEAM_ID, 'm1')
+    ).rejects.toMatchObject({
+      code: ErrorCode.NotFound
+    })
   })
 })
 

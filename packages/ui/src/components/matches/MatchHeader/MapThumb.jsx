@@ -1,11 +1,16 @@
+import { useState } from 'react'
+
 import { mapAbbr } from '../match'
 
 export const MapThumb = ({ map }) => {
-  if (map.imageUrl) {
+  const [failedUrl, setFailedUrl] = useState(null)
+
+  if (map.imageUrl && map.imageUrl !== failedUrl) {
     return (
       <img
         src={map.imageUrl}
         alt=''
+        onError={() => setFailedUrl(map.imageUrl)}
         className='aspect-16/10 h-12 shrink-0 rounded-md object-cover'
       />
     )

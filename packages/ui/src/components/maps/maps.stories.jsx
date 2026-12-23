@@ -6,6 +6,8 @@ import {
   workshopMap
 } from './maps.mock'
 
+const noop = () => {}
+
 // Matches the content width of UserLayout's <main>
 const withContentContainer = Story => (
   <div className='mx-auto w-full max-w-7xl'>
@@ -42,20 +44,20 @@ export const Loading = {
 
 export const Carousel = {
   decorators: [withCardContainer],
-  render: () => <MapCard map={workshopMap} />
+  render: () => <MapCard map={workshopMap} onOpenMatch={noop} />
 }
 
 export const SingleImage = {
   decorators: [withCardContainer],
-  render: () => <MapCard map={singleImageMap} />
+  render: () => <MapCard map={singleImageMap} onOpenMatch={noop} />
 }
 
 export const Unrated = {
   decorators: [withCardContainer],
-  render: () => <MapCard map={unratedWorkshopMap} />
+  render: () => <MapCard map={unratedWorkshopMap} onOpenMatch={noop} />
 }
 
 export const Grid = {
   decorators: [withContentContainer],
-  render: () => <Maps maps={toMaps(mapsResponse)} />
+  render: () => <Maps maps={toMaps(mapsResponse)} onOpenMatch={noop} />
 }

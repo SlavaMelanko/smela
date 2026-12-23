@@ -7,7 +7,11 @@ export {
   refreshTeamWorkshopMaps
 } from './maps'
 
-export { getStandardTeamMatches, getTeamMatchAvatars } from './matches'
+export {
+  getStandardTeamMatch,
+  getStandardTeamMatches,
+  getTeamMatchAvatars
+} from './matches'
 
 export { changePassword, getUser, updateUser } from './me'
 

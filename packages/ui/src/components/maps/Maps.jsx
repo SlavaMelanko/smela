@@ -5,7 +5,7 @@ import { MapPeriod } from '@ui/lib/types'
 import { MapCard } from './MapCard'
 import { MapGrid } from './MapGrid'
 
-export const Maps = ({ maps, search, period }) => {
+export const Maps = ({ maps, search, period, onOpenMatch }) => {
   const { t } = useLocale()
 
   const emptyText = () => {
@@ -26,7 +26,7 @@ export const Maps = ({ maps, search, period }) => {
     <MapGrid>
       {maps.map(map => (
         <li key={map.key}>
-          <MapCard map={map} />
+          <MapCard map={map} onOpenMatch={onOpenMatch} />
         </li>
       ))}
     </MapGrid>
