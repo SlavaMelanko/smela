@@ -36,6 +36,7 @@
 # Apps and infra the api image doesn't need
 apps/web
 apps/admin
+apps/landing
 packages/ui
 packages/e2e
 infra
