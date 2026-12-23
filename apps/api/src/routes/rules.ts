@@ -144,6 +144,10 @@ export const rules = {
     search: z.string().trim().max(100)
   },
 
+  match: {
+    id: uuid
+  },
+
   map: {
     search: z.string().trim().max(100),
     period: z.enum(MapPeriod),

@@ -97,6 +97,8 @@ export {
 } from './multi-select'
 export {
   Popover,
+  PopoverArrow,
+  PopoverClose,
   PopoverContent,
   PopoverDescription,
   PopoverHeader,

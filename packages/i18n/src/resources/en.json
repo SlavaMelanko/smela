@@ -228,7 +228,6 @@
     },
     "matches_one": "{{count}} match",
     "matches_other": "{{count}} matches",
-    "morePlays": "+{{count}} earlier",
     "notFound": "No maps found for \"{{search}}\"",
     "period": {
       "all": "All time",
@@ -269,12 +268,14 @@
     },
     "mvp": "MVP",
     "notFound": "No matches found for \"{{search}}\"",
+    "openStats": "Show match stats, {{date}}",
     "player": "Player",
     "result": {
       "draw": "Draw",
       "loss": "Loss",
       "win": "Win"
     },
+    "stats": "Match stats",
     "toggle": "Toggle match details",
     "view": {
       "label": "View",

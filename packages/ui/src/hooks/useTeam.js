@@ -18,6 +18,7 @@ export const teamKeys = {
   matches: teamId => [...teamKeys.team(teamId), 'matches'],
   matchesLists: teamId => [...teamKeys.matches(teamId), 'list'],
   matchesList: (teamId, filter) => [...teamKeys.matchesLists(teamId), filter],
+  match: (teamId, matchId) => [...teamKeys.matches(teamId), matchId],
   matchAvatars: teamId => [...teamKeys.matches(teamId), 'avatars'],
   maps: teamId => [...teamKeys.team(teamId), 'maps'],
   mapsList: (teamId, filter) => [...teamKeys.maps(teamId), 'list', filter],
@@ -248,6 +249,17 @@ export const useTeamMatches = (teamId, filter, options = {}) => {
   })
 
   return query
+}
+
+export const useTeamMatch = (teamId, matchId, options = {}) => {
+  return useQuery({
+    queryKey: teamKeys.match(teamId, matchId),
+    queryFn: () => teamApi.getMatch(teamId, matchId),
+    select: data => data.match,
+    enabled: !!teamId && !!matchId,
+    ...teamQueryOptions,
+    ...options
+  })
 }
 
 // Best effort: Steam can be slow or down, and the matches show letters until avatars arrive

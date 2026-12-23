@@ -1,43 +1,80 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@ui/components/ui'
+import {
+  Popover,
+  PopoverArrow,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger
+} from '@ui/components/ui'
 import { useLocale } from '@ui/hooks/useLocale'
 import { cn } from '@ui/lib/utils'
+import { ChartNoAxesColumn } from 'lucide-react'
 
-const MAX_SHOWN_PLAYS = 3
+const PlayItem = ({ play, date, onOpenMatch }) => {
+  const { t } = useLocale()
 
-// Shows how many matches the team played on a map, with the latest dates on hover
-export const MapPlays = ({ playedAt, className }) => {
-  const { t, formatDate } = useLocale()
+  return (
+    <li className='flex min-h-6 items-center justify-between gap-2 first:font-medium'>
+      {date}
+      {play.matchId && onOpenMatch && (
+        <PopoverClose
+          aria-label={t('match.openStats', { date })}
+          onClick={() => onOpenMatch(play.matchId)}
+          className='flex size-6 cursor-pointer items-center justify-center rounded-sm outline-none hover:bg-background/15 focus-visible:ring-1 focus-visible:ring-background pointer-coarse:size-9'
+        >
+          <ChartNoAxesColumn className='size-3.5' />
+        </PopoverClose>
+      )}
+    </li>
+  )
+}
 
-  const label = t('map.matches', { count: playedAt.length })
+// Shows how many matches the team played on a map. Hover or tap lists the
+// dates, newest first. Legacy plays have no match, so they have no stats to open
+export const MapPlays = ({ plays, onOpenMatch, className }) => {
+  const { t, formatDate, formatTime } = useLocale()
 
-  if (!playedAt.length) {
+  const label = t('map.matches', { count: plays.length })
+
+  if (!plays.length) {
     return <span className={className}>{label}</span>
   }
 
-  const hiddenCount = playedAt.length - MAX_SHOWN_PLAYS
+  const dates = plays.map(play => formatDate(play.playedAt))
 
-  // The tooltip lets the pointer through to the card, so the card keeps its hover zoom
+  // Matches of the same day also show the time, to tell them apart
+  const toPlayDate = (play, index) => {
+    const date = dates[index]
+    const isSharedDay = dates.indexOf(date) !== dates.lastIndexOf(date)
+
+    return isSharedDay ? `${date}, ${formatTime(play.playedAt)}` : date
+  }
+
   return (
-    <Tooltip disableHoverablePopup>
-      <TooltipTrigger
-        render={<span className={cn('cursor-default', className)} />}
+    <Popover>
+      <PopoverTrigger
+        openOnHover
+        delay={0}
+        className={cn('cursor-pointer', className)}
       >
         {label}
-      </TooltipTrigger>
-      <TooltipContent className='pointer-events-none'>
-        <ul>
-          {playedAt.slice(0, MAX_SHOWN_PLAYS).map((date, index) => (
-            <li key={date} className={cn(index === 0 && 'font-medium')}>
-              {formatDate(date)}
-            </li>
+      </PopoverTrigger>
+      <PopoverContent
+        side='top'
+        aria-label={label}
+        className='w-fit bg-foreground p-0 text-xs text-background'
+      >
+        <ul className='relative z-10 max-h-48 overflow-y-auto overscroll-contain px-3 py-1.5'>
+          {plays.map((play, index) => (
+            <PlayItem
+              key={play.matchId ?? play.playedAt}
+              play={play}
+              date={toPlayDate(play, index)}
+              onOpenMatch={onOpenMatch}
+            />
           ))}
         </ul>
-        {hiddenCount > 0 && (
-          <p className='mt-1 text-xs opacity-70'>
-            {t('map.morePlays', { count: hiddenCount })}
-          </p>
-        )}
-      </TooltipContent>
-    </Tooltip>
+        <PopoverArrow className='bg-foreground' />
+      </PopoverContent>
+    </Popover>
   )
 }

@@ -3,8 +3,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { mapsResponse } from '@ui/components/maps/maps.mock'
+import { winWithBots } from '@ui/components/matches/matches.mock'
+import { ModalProvider } from '@ui/contexts/ModalContext'
 import { MapPeriod, MapSort } from '@ui/lib/types'
-import { teamApi } from '@ui/services/backend'
+import { teamApi, userApi } from '@ui/services/backend'
 import { renderWithProviders } from '@ui/tests'
 import { useState } from 'react'
 
@@ -16,9 +18,12 @@ vi.mock('@ui/services/backend', () => ({
   teamApi: {
     getLegacyMaps: vi.fn(),
     getMaps: vi.fn(),
+    getMatch: vi.fn(),
+    getMatchAvatars: vi.fn(),
     refreshLegacyMaps: vi.fn(),
     refreshMaps: vi.fn()
-  }
+  },
+  userApi: { getSteam: vi.fn() }
 }))
 
 const filter = { period: MapPeriod.All, sort: MapSort.Recent }
@@ -30,7 +35,9 @@ const renderSection = (Section = TeamMapsSection, sectionFilter = filter) => {
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <Section teamId='team-1' filter={sectionFilter} />
+      <ModalProvider>
+        <Section teamId='team-1' filter={sectionFilter} />
+      </ModalProvider>
     </QueryClientProvider>
   )
 }
@@ -70,7 +77,9 @@ const renderTeamSwitcher = () => {
 
   return renderWithProviders(
     <QueryClientProvider client={queryClient}>
-      <TeamSwitcher />
+      <ModalProvider>
+        <TeamSwitcher />
+      </ModalProvider>
     </QueryClientProvider>
   )
 }
@@ -199,7 +208,9 @@ describe('TeamMapsSection', () => {
 
     renderWithProviders(
       <QueryClientProvider client={new QueryClient()}>
-        <SearchSwitcher />
+        <ModalProvider>
+          <SearchSwitcher />
+        </ModalProvider>
       </QueryClientProvider>
     )
 
@@ -236,6 +247,31 @@ describe('TeamMapsSection', () => {
     await user.click(await screen.findByRole('button', { name: en.tryAgain }))
 
     expect(teamApi.getMaps).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens the stats of a played match in a dialog', async () => {
+    const user = userEvent.setup()
+
+    teamApi.getMaps.mockResolvedValue(mapsResponse)
+    teamApi.getMatch.mockResolvedValue({ match: winWithBots })
+    teamApi.getMatchAvatars.mockResolvedValue({ avatars: {} })
+    userApi.getSteam.mockResolvedValue({ steam: null })
+
+    renderSection()
+
+    await user.click(await screen.findByText('5 matches'))
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Show match stats, 12/12/2026'
+      })
+    )
+
+    expect(
+      await screen.findByRole('dialog', { name: en.match.stats })
+    ).toBeInTheDocument()
+
+    expect(await screen.findByText('BOT Rock')).toBeInTheDocument()
+    expect(teamApi.getMatch).toHaveBeenCalledWith('team-1', 'm16')
   })
 })
 

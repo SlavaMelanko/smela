@@ -10,6 +10,23 @@ function PopoverTrigger({ ...props }) {
   return <PopoverPrimitive.Trigger data-slot='popover-trigger' {...props} />
 }
 
+function PopoverClose({ ...props }) {
+  return <PopoverPrimitive.Close data-slot='popover-close' {...props} />
+}
+
+function PopoverArrow({ className, ...props }) {
+  return (
+    <PopoverPrimitive.Arrow
+      data-slot='popover-arrow'
+      className={cn(
+        'bg-popover size-2.5 rotate-45 rounded-[2px] data-[side=bottom]:-top-1 data-[side=left]:-right-1 data-[side=right]:-left-1 data-[side=top]:-bottom-1',
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 function PopoverContent({
   className,
   align = 'center',
@@ -72,6 +89,8 @@ function PopoverDescription({ className, ...props }) {
 
 export {
   Popover,
+  PopoverArrow,
+  PopoverClose,
   PopoverContent,
   PopoverDescription,
   PopoverHeader,

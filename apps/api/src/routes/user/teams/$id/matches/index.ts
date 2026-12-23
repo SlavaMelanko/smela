@@ -7,6 +7,7 @@ import { HttpStatus } from '@/net/http'
 import { Permission } from '@/types'
 import { getStandardTeamMatches, getTeamMatchAvatars } from '@/use-cases/user'
 
+import { teamsMatchByIdRoute } from './$id'
 import { matchesQuerySchema, teamIdParamsSchema } from './schema'
 
 export const teamsMatchesRoute = new Hono<AppContext>()
@@ -38,3 +39,5 @@ teamsMatchesRoute.get(
     return c.json(result, HttpStatus.OK)
   }
 )
+
+teamsMatchesRoute.route('/:matchId', teamsMatchByIdRoute)

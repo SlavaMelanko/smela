@@ -1,3 +1,5 @@
+import type { SQL } from 'drizzle-orm'
+
 import { and, desc, eq, inArray, isNotNull } from 'drizzle-orm'
 
 import type { StandardMatch, StandardMatchPlayer } from './types'
@@ -6,8 +8,8 @@ import { db } from '../../clients'
 import { matchesTable, matchPlayersTable, matchTeamsTable } from '../../schema'
 
 // Newest first. Two queries instead of one join, so match columns are not repeated per player
-export const findStandardTeamMatches = async (
-  teamId: string
+const findStandardMatches = async (
+  where: SQL | undefined
 ): Promise<StandardMatch[]> => {
   const matches = await db
     .select({
@@ -22,7 +24,7 @@ export const findStandardTeamMatches = async (
     })
     .from(matchTeamsTable)
     .innerJoin(matchesTable, eq(matchesTable.id, matchTeamsTable.matchId))
-    .where(eq(matchTeamsTable.teamId, teamId))
+    .where(where)
     .orderBy(desc(matchesTable.endedAt), desc(matchesTable.id))
 
   if (matches.length === 0) {
@@ -64,6 +66,25 @@ export const findStandardTeamMatches = async (
     ...match,
     players: playersByMatch.get(match.id) ?? []
   }))
+}
+
+export const findStandardTeamMatches = async (
+  teamId: string
+): Promise<StandardMatch[]> =>
+  findStandardMatches(eq(matchTeamsTable.teamId, teamId))
+
+export const findStandardTeamMatch = async (
+  teamId: string,
+  matchId: string
+): Promise<StandardMatch | undefined> => {
+  const [match] = await findStandardMatches(
+    and(
+      eq(matchTeamsTable.teamId, teamId),
+      eq(matchTeamsTable.matchId, matchId)
+    )
+  )
+
+  return match
 }
 
 // Bots have no Steam id, so they are left out

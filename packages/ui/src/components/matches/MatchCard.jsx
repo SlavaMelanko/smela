@@ -8,18 +8,15 @@ import { useState } from 'react'
 
 import { ExpandToggle } from './ExpandToggle'
 import { MatchCardView } from './match'
+import { MatchDetails } from './MatchDetails'
 import { MatchHeader } from './MatchHeader'
 import { MatchPlayerStats } from './MatchPlayerStats'
 import { MatchTeamStats } from './MatchTeamStats'
 import { ToggleRow } from './ToggleRow'
 
 const TeamCard = ({ match }) => (
-  <Card className='gap-4'>
-    <MatchHeader match={match} />
-    <Separator />
-    <MatchPlayerStats match={match} />
-    <Separator />
-    <MatchTeamStats match={match} />
+  <Card>
+    <MatchDetails match={match} />
   </Card>
 )
 

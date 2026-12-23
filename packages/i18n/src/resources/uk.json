@@ -242,7 +242,6 @@
     "matches_many": "{{count}} матчів",
     "matches_one": "{{count}} матч",
     "matches_other": "{{count}} матчу",
-    "morePlays": "+{{count}} раніше",
     "notFound": "Не знайдено мап за запитом «{{search}}»",
     "period": {
       "all": "За весь час",
@@ -283,12 +282,14 @@
     },
     "mvp": "MVP",
     "notFound": "Не знайдено матчів за запитом «{{search}}»",
+    "openStats": "Показати статистику матчу, {{date}}",
     "player": "Гравець",
     "result": {
       "draw": "Нічия",
       "loss": "Поразка",
       "win": "Перемога"
     },
+    "stats": "Статистика матчу",
     "toggle": "Показати деталі матчу",
     "view": {
       "label": "Вигляд",
