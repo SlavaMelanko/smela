@@ -1,5 +1,5 @@
 import { LogoMark } from '@ui/components/icons/LogoMark'
-import { Button } from '@ui/components/ui'
+import { buttonVariants } from '@ui/components/ui/button'
 
 import { LOGIN_URL } from '@/links'
 
@@ -28,13 +28,9 @@ export const Header = () => (
           </a>
         ))}
       </nav>
-      <Button
-        variant='outline'
-        render={<a href={LOGIN_URL} />}
-        nativeButton={false}
-      >
+      <a href={LOGIN_URL} className={buttonVariants({ variant: 'outline' })}>
         Log in
-      </Button>
+      </a>
     </div>
   </header>
 )
