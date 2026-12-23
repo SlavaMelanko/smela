@@ -20,7 +20,7 @@ const highlights = ['Match history', 'Friend leaderboards', 'Monthly records']
 const MatchResult = () => (
   <Card>
     <CardHeader>
-      <CardTitle className='flex items-baseline justify-between font-mono text-xl'>
+      <CardTitle className='flex w-full items-baseline justify-between font-mono text-xl'>
         <span>de_dust2</span>
         <span className='text-3xl font-black text-primary'>13 : 9</span>
       </CardTitle>
@@ -42,6 +42,7 @@ const MatchResult = () => (
 
 export const AfterMatch = () => (
   <Section
+    id='match-history'
     title='Every match remembered. Always online.'
     className='bg-card/40'
   >

@@ -1,6 +1,6 @@
 import { Button } from '@ui/components/ui'
 
-const APP_URL = 'https://app.smela.me'
+import { APP_URL } from '@/links'
 
 export const CtaButton = ({ href = APP_URL, variant, children }) => (
   <Button

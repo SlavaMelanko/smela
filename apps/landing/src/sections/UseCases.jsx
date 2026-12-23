@@ -11,7 +11,7 @@ const useCases = [
 ]
 
 export const UseCases = () => (
-  <Section title='Built for your group'>
+  <Section id='use-cases' title='Built for your group'>
     <ul className='grid gap-4 text-lg sm:grid-cols-2 lg:grid-cols-3'>
       {useCases.map(useCase => (
         <li key={useCase} className='flex items-center gap-3'>
