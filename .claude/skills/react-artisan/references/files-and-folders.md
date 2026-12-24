@@ -56,9 +56,8 @@ src/
 | ---------------- | ---------------------------------------------------------- |
 | Grouping folder  | `lowercase` (e.g. `settings/`, `form/`)                    |
 | Component folder | `PascalCase` (e.g. `Header/`, `DataTable/`)                |
-| Component file   | `ComponentName.jsx` — never `index.jsx` for component code |
+| Component file   | `ComponentName.jsx`                                        |
 | Barrel file      | `index.js` — re-exports only, no component code            |
-| Test folder      | `__tests__/` inside the component or grouping folder       |
 | Story file       | `ComponentName.stories.jsx` or `foldername.stories.jsx`    |
 
 ### When to Create a Folder
