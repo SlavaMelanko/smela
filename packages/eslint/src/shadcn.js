@@ -5,7 +5,18 @@ export const shadcnConfig = [
     ignores: ['**/*.{test,stories}.{js,jsx}'],
     rules: {
       'react-refresh/only-export-components': 'off',
-      'no-restricted-imports': 'off',
+      'func-style': 'off',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@ui/components/ui(/|$)',
+              message: 'Primitives import each other by relative path.'
+            }
+          ]
+        }
+      ],
       'no-restricted-syntax': 'off'
     }
   },

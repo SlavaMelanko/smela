@@ -10,7 +10,7 @@ vi.unmock('@ui/components/InvisibleReCaptcha')
 vi.mock('react-google-recaptcha', async () => {
   const React = await vi.importActual('react')
 
-  function MockReCAPTCHA({ ref }) {
+  const MockReCAPTCHA = ({ ref }) => {
     React.useImperativeHandle(ref, () => ({
       executeAsync: mockExecuteAsync,
       reset: mockReset

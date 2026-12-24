@@ -134,15 +134,6 @@ import { buttonVariants } from '@ui/components/ui/button'
 
 Update `index.js` each time you add a new shadcn component.
 
-**Internal imports within `ui/`**: When one ui component imports another (e.g.,
-`sidebar.jsx` importing `button`), use relative paths:
-
-```jsx
-// Inside packages/ui/src/components/ui/sidebar.jsx
-import { Button } from './button' // not '@ui/components/ui/button'
-import { Sheet, SheetContent } from './sheet'
-```
-
 ## App Imports via @smela/ui
 
 Apps never import component internals directly. They use the package's subpath

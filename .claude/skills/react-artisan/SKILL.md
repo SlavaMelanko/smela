@@ -18,12 +18,6 @@ when proven necessary. React components, hooks, and pages live in `packages/ui`;
 These are project conventions — apply them even where general React practice
 differs:
 
-- **No manual memoization** — React Compiler handles `memo`, `useMemo`, and
-  `useCallback`. Keep manual memoization only in contexts and vendor code (e.g.
-  shadcn primitives in `components/ui/`).
-- **Arrow function components** — `const Component = () => {}`, not
-  `function Component() {}` (exception: `components/ui/` shadcn code keeps its
-  upstream style).
 - **Inline exports** — `export const Component = ...`, not export lists at the
   bottom of the file.
 - **Callback naming by action** — `submit`, `toggleVisibility`, `changePage`;

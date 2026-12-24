@@ -11,6 +11,28 @@ const forbidFile = (files, message) => ({
   rules: { 'no-restricted-syntax': ['error', { selector: 'Program', message }] }
 })
 
+const COMPILER_MESSAGE = 'React Compiler handles memoization.'
+
+const restrictImports = (...paths) => [
+  'error',
+  {
+    paths: [
+      {
+        name: 'react',
+        importNames: ['forwardRef'],
+        message: 'Pass ref as a regular prop.'
+      },
+      ...paths
+    ],
+    patterns: [
+      {
+        regex: '/([A-Z]\\w+)/\\1$',
+        message: 'Import a component from its folder, not from the file.'
+      }
+    ]
+  }
+]
+
 export const reactConfig = [
   {
     ignores: globalIgnores
@@ -48,16 +70,19 @@ export const reactConfig = [
       ],
       'react/jsx-no-useless-fragment': 'error',
       'react/no-array-index-key': 'error',
-      'no-restricted-imports': [
-        'error',
-        {
-          name: 'react',
-          importNames: ['forwardRef'],
-          message: 'Pass ref as a regular prop.'
-        }
-      ],
+      'func-style': ['error', 'expression'],
+      'no-restricted-imports': restrictImports({
+        name: 'react',
+        importNames: ['memo', 'useCallback', 'useMemo'],
+        message: COMPILER_MESSAGE
+      }),
       'no-restricted-syntax': [
         'error',
+        {
+          selector:
+            "MemberExpression[object.name='React'][property.name=/^(memo|useCallback|useMemo)$/]",
+          message: COMPILER_MESSAGE
+        },
         {
           selector:
             "JSXOpeningElement > JSXMemberExpression[property.name='Provider']",
@@ -70,6 +95,11 @@ export const reactConfig = [
         version: '19'
       }
     }
+  },
+  {
+    // A context value must stay stable, so contexts may memoize by hand
+    files: ['**/contexts/**/*.{js,jsx}'],
+    rules: { 'no-restricted-imports': restrictImports() }
   },
   {
     // Skeleton rows are static and have no id

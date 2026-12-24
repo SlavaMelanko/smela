@@ -7,8 +7,6 @@ React Compiler, TanStack Query, and Tailwind CSS v4 with shadcn/ui. The project
 uses a custom backend API and emphasizes clear architecture, easy maintenance,
 and simple UX.
 
-React Compiler handles memoization — no manual `useMemo`/`useCallback`.
-
 ## Essential Commands
 
 All script commands are defined in [package.json](package.json). Key workflows:
@@ -31,7 +29,6 @@ All script commands are defined in [package.json](package.json). Key workflows:
 ## Key Development Patterns
 
 1. **Path aliases**: Use `@/` for `src/` (e.g., `@/components`, `@/hooks`)
-2. **Component imports**: Always import from component folders, not files
-3. **Control flow formatting**: Always use curly braces with `if` statements on
+2. **Control flow formatting**: Always use curly braces with `if` statements on
    new lines (no single-line `if (ok) return`)
-4. **Git hooks**: Pre-commit runs ESLint and Prettier on staged files
+3. **Git hooks**: Pre-commit runs ESLint and Prettier on staged files

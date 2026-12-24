@@ -1,15 +1,15 @@
 import { FormField, FormReadOnly, FormRow } from '@ui/components/form'
 import {
-  CopyIdMenuItem,
-  MoreActions
-} from '@ui/components/PageHeader/MoreActions'
-import {
   PageHeader,
   PageHeaderContent,
   PageHeaderGroup,
   PageHeaderTitle,
   PageHeaderWebsite
-} from '@ui/components/PageHeader/PageHeader'
+} from '@ui/components/PageHeader'
+import {
+  CopyIdMenuItem,
+  MoreActions
+} from '@ui/components/PageHeader/MoreActions'
 import {
   Avatar,
   AvatarImage,

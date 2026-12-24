@@ -1,5 +1,8 @@
 import { cn } from '@ui/lib/utils'
 import DOMPurify from 'dompurify'
+// React Compiler skips this component because of the default in its props,
+// and sanitizing on every render is expensive
+// eslint-disable-next-line no-restricted-imports
 import { useMemo } from 'react'
 
 const sanitize = svg =>
