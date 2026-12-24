@@ -1,5 +1,13 @@
 import { queryClient } from '../queryClient'
 
+const runFailingQuery = error =>
+  queryClient
+    .fetchQuery({
+      queryKey: ['failing', error],
+      queryFn: () => Promise.reject(error)
+    })
+    .catch(() => {})
+
 const runFailingMutation = meta =>
   queryClient
     .getMutationCache()
@@ -34,5 +42,40 @@ describe('queryClient', () => {
     await runFailingMutation({ silent: true })
 
     expect(window.location.href).toBe('/maps/history')
+  })
+
+  describe('when the API rejects a request', () => {
+    beforeEach(() => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    })
+
+    afterEach(() => queryClient.clear())
+
+    it.each([
+      ['refresh-token/missing', 400],
+      ['refresh-token/expired', 401],
+      ['refresh-token/revoked', 401],
+      ['refresh-token/invalid', 401]
+    ])('opens the login page on %s', async (code, status) => {
+      await runFailingQuery(
+        Object.assign(new Error('Session ended'), { code, status })
+      )
+
+      const url = new URL(window.location.href, 'http://localhost')
+
+      expect(url.pathname).toBe('/login')
+      expect(url.searchParams.get('info')).toBe(code)
+    })
+
+    it('keeps the page when access is forbidden', async () => {
+      await runFailingQuery(
+        Object.assign(new Error('Forbidden'), {
+          code: 'auth/forbidden',
+          status: 403
+        })
+      )
+
+      expect(window.location.href).toBe('/maps/history')
+    })
   })
 })

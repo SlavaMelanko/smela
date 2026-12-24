@@ -23,6 +23,9 @@ const redirectToLogin = params => {
   }
 }
 
+// Any refresh token error means the server won't renew the session
+const isSessionEnded = error => error?.code?.startsWith('refresh-token/')
+
 const handleError = error => {
   if (isNetworkError(error)) {
     redirectToNetworkErrorPage(error)
@@ -32,10 +35,7 @@ const handleError = error => {
 
   // Don't clear the cache: the full page load drops it, and clearing refetches
   // mounted queries into a refresh loop
-  if (
-    error?.status === HttpStatus.BAD_REQUEST &&
-    error?.code === 'refresh-token/missing'
-  ) {
+  if (isSessionEnded(error)) {
     redirectToLogin({ info: error.code })
 
     return
