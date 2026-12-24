@@ -17,7 +17,7 @@ export const playwrightConfig = [
         },
         {
           selector:
-            "CallExpression[callee.property.name='locator'] > Literal[value=/^\\./]",
+            "CallExpression[callee.property.name='locator'] > Literal[value=/^[.]/]",
           message: 'Select by role or label, not by CSS class.'
         }
       ]
