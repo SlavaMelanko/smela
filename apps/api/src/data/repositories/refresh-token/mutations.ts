@@ -1,4 +1,4 @@
-import { and, eq, isNull, lt, ne } from 'drizzle-orm'
+import { and, eq, isNull, ne } from 'drizzle-orm'
 
 import type { Database } from '../../clients'
 import type { CreateRefreshTokenInput } from './types'
@@ -63,21 +63,4 @@ export const revokeByUserId = async (
         ...(excludeHash ? [ne(refreshTokensTable.tokenHash, excludeHash)] : [])
       )
     )
-}
-
-// Scheduled cleanup job — see https://github.com/SlavaMelanko/smela-back/issues/118
-export const cleanupExpiredTokens = async (tx?: Database): Promise<number> => {
-  const executor = tx || db
-
-  const result = await executor
-    .delete(refreshTokensTable)
-    .where(
-      and(
-        lt(refreshTokensTable.expiresAt, new Date()),
-        isNull(refreshTokensTable.revokedAt)
-      )
-    )
-    .returning({ id: refreshTokensTable.id })
-
-  return result.length
 }
