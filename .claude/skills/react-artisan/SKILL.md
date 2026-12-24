@@ -28,9 +28,6 @@ differs:
   bottom of the file.
 - **Callback naming by action** — `submit`, `toggleVisibility`, `changePage`;
   not `handleClick`/`handleChange`.
-- **React 19 idioms** — render `<Context>` directly (not `<Context.Provider>`);
-  pass `ref` as a regular prop (no `forwardRef`).
-- **Stable keys** — never index as key; use `id`/`uuid`.
 - **Composition over configuration** — small primitives over prop-heavy god
   components.
 - **No unnecessary Effects** — derive state during render, handle events in
@@ -41,7 +38,7 @@ differs:
 ## Files and Folders
 
 See [files-and-folders.md](references/files-and-folders.md) — `lowercase/` for
-grouping, `PascalCase/` for components, named files over `index.jsx`, flat
-structure, tests in `__tests__/`, stories as `ComponentName.stories.jsx`.
+grouping, `PascalCase/` for components, flat structure, stories as
+`ComponentName.stories.jsx`.
 
 Remember: React is about composition. Build small, combine thoughtfully.

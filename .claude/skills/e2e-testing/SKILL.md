@@ -21,11 +21,9 @@ description:
 
 - **Component objects over page objects** — small objects per UI component plus
   domain helpers for reusable flows; no heavy page-object class hierarchies.
-- **Role-based selectors** first; never CSS class selectors.
+- **Role-based selectors** first.
 - **Fixtures** for setup/teardown; tests stay independent, no shared mutable
   state.
-- **No `waitForTimeout()`** — rely on Playwright auto-waiting and web-first
-  assertions.
 - **No `first()`/`nth()`** without a documented reason.
 - Seed data via `apps/api/src/data/scripts/seed.ts` where flows need existing
   users (see `social-auth` skill for examples).

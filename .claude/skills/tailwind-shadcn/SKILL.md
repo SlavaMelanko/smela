@@ -47,8 +47,6 @@ theme files.
 - **Modify directly** for project-wide design decisions (colors, spacing,
   cursor, sizing)
 - You own this code — it's your design system, not an external dependency
-- **No unit tests** — primitives are tested upstream by shadcn/Base UI
-- **No Storybook stories** — document usage in domain components instead
 
 ### Layer 2: `packages/ui/src/components/` — Domain Components
 
@@ -109,12 +107,11 @@ export function SubmitButton({ loading, children, ...props }) {
 
 ## Barrel Exports
 
-Use an index file to consolidate ui/ imports. Export only components, not CVA
-variants (keep variants as internal implementation details):
+Use an index file to consolidate ui/ imports:
 
 ```js
 // packages/ui/src/components/ui/index.js
-export { Button } from './button' // not buttonVariants
+export { Button } from './button'
 export { Badge } from './badge'
 export { Input } from './input'
 export { Card, CardHeader, CardTitle, CardContent, CardFooter } from './card'
