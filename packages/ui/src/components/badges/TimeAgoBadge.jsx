@@ -20,8 +20,12 @@ const getTranslationKey = date => {
     return { key: 'timeAgo.yesterday' }
   }
 
-  if (days < 30) {
+  if (days < 7) {
     return { key: 'timeAgo.day', count: days }
+  }
+
+  if (days < 30) {
+    return { key: 'timeAgo.week', count: Math.floor(days / 7) }
   }
 
   return {}

@@ -30,7 +30,9 @@ export const TimeAgo = {
           { label: '1 hour', date: ago(HOUR) },
           { label: '3 hours', date: ago(3 * HOUR) },
           { label: '1 day (yesterday)', date: ago(DAY) },
-          { label: '7 days', date: ago(7 * DAY) },
+          { label: '6 days', date: ago(6 * DAY) },
+          { label: '7 days (1 week)', date: ago(7 * DAY) },
+          { label: '25 days (3 weeks)', date: ago(25 * DAY) },
           { label: '31 days (date fallback)', date: ago(31 * DAY) },
           { label: 'null', date: null }
         ].map(({ label, date }) => (

@@ -664,6 +664,7 @@
     "hour": "{{count}}h ago",
     "justNow": "just now",
     "minute": "{{count}}m ago",
+    "week": "{{count}}w ago",
     "yesterday": "yesterday"
   },
   "tryAgain": "Try again",
