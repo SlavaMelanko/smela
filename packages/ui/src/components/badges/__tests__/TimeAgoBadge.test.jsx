@@ -36,7 +36,10 @@ describe('TimeAgoBadge', () => {
     [DAY, en.timeAgo.yesterday],
     [DAY + 23 * HOUR, en.timeAgo.yesterday],
     [2 * DAY, '2d ago'],
-    [7 * DAY, '7d ago']
+    [6 * DAY, '6d ago'],
+    [7 * DAY, '1w ago'],
+    [25 * DAY, '3w ago'],
+    [29 * DAY, '4w ago']
   ])('renders %i seconds ago as "%s"', (seconds, label) => {
     renderWithProviders(<TimeAgoBadge date={ago(seconds)} />)
 

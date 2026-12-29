@@ -694,6 +694,7 @@
     "hour": "{{count}} год тому",
     "justNow": "щойно",
     "minute": "{{count}} хв тому",
+    "week": "{{count}} тиж тому",
     "yesterday": "вчора"
   },
   "tryAgain": "Спробувати ще раз",
