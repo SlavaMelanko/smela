@@ -14,6 +14,7 @@ import { generateEmailAddress } from '@smela/e2e/email'
 import { HttpStatus } from '@smela/ui/lib/net'
 import {
   ACCEPT_INVITE_PATH,
+  CHECK_INVITE_PATH,
   LOGIN_PATH,
   OWNER_ADMINS_PATH,
   UPDATE_PASSWORD_PATH
@@ -190,15 +191,19 @@ test.describe.serial('Owner: Invite admin with full access', () => {
   }) => {
     const { link } = await emailService.waitForInvitationEmail(newAdmin.email)
 
+    const checkInvitePromise = waitForApiCall(page, {
+      path: CHECK_INVITE_PATH,
+      status: HttpStatus.OK
+    })
+
     await page.goto(link)
+
+    const { body: invite } = await checkInvitePromise
 
     // Verify page title
     await expect(
       page.getByText(
-        t.invite.accept.title.replace(
-          '<team>{{name}}</team>',
-          process.env.VITE_APP_NAME
-        )
+        t.invite.accept.title.replace('<team>{{name}}</team>', invite.teamName)
       )
     ).toBeVisible()
 
