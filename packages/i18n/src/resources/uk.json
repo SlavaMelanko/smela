@@ -93,14 +93,14 @@
     "label": "Електронна адреса",
     "verification": {
       "error": {
-        "general": "Помилка підтвердження електронної пошти.",
+        "general": "Помилка підтвердження електронної адреси.",
         "invalidToken": "Недійсний токен."
       },
-      "loading": "Підтверджуємо електронну пошту..."
+      "loading": "Підтверджуємо електронну адресу..."
     }
   },
   "emailSenderProfile": {
-    "empty": "Профілів відправника email ще немає.",
+    "empty": "Профілів відправника листів ще немає.",
     "label": "Профілі відправника"
   },
   "error": {
@@ -465,7 +465,7 @@
   "searchBy": {
     "maps": "Шукати за назвою мапи...",
     "teams": "Шукати за ID, назвою, сайтом...",
-    "users": "Шукати за ID, ім'ям, email..."
+    "users": "Шукати за ID, ім'ям, електронною адресою..."
   },
   "security": "Безпека",
   "sidebar": {
@@ -561,7 +561,7 @@
     },
     "filters": "Фільтри",
     "members": {
-      "email": "Email",
+      "email": "$t(email.label)",
       "fullName": "$t(fullName)",
       "id": "$t(id)",
       "invitedBy": "$t(invitedBy)",
@@ -588,7 +588,7 @@
     },
     "users": {
       "createdAt": "$t(createdAt)",
-      "email": "Email",
+      "email": "$t(email.label)",
       "fullName": "$t(fullName)",
       "id": "$t(id)",
       "invitedAt": "$t(invitedAt)",
