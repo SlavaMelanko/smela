@@ -492,7 +492,7 @@
     "connected": "Steam account connected.",
     "connectedAt": "Connected at",
     "copyId": "Copy Steam ID",
-    "description": "Link Steam to see your personal stats in each match.",
+    "description": "Connect Steam to see your stats for each match.",
     "disconnect": {
       "cta": "Disconnect",
       "description": "Are you sure you want to disconnect your Steam account? You can connect it again anytime.",
@@ -531,7 +531,7 @@
     },
     "filters": "Filters",
     "members": {
-      "email": "Email",
+      "email": "$t(email.label)",
       "fullName": "$t(fullName)",
       "id": "$t(id)",
       "invitedBy": "$t(invitedBy)",
@@ -558,7 +558,7 @@
     },
     "users": {
       "createdAt": "$t(createdAt)",
-      "email": "Email",
+      "email": "$t(email.label)",
       "fullName": "$t(fullName)",
       "id": "$t(id)",
       "invitedAt": "$t(invitedAt)",
