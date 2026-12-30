@@ -1,5 +1,4 @@
 import { useLocale } from '@ui/hooks/useLocale'
-import { Clock } from 'lucide-react'
 
 import { durationMinutes } from '../match'
 
@@ -12,8 +11,7 @@ export const MatchDuration = ({ startedAt, endedAt }) => {
   }
 
   return (
-    <span className='inline-flex items-center gap-1.5 text-sm text-muted-foreground'>
-      <Clock className='size-4' />
+    <span className='self-end text-sm text-muted-foreground'>
       {t('match.duration', { count: minutes })}
     </span>
   )

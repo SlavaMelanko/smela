@@ -255,7 +255,7 @@
       "abbr": "D",
       "label": "Deaths"
     },
-    "duration": "{{count}} min",
+    "duration": "Duration: {{count}} min",
     "empty": "No matches played yet",
     "headshotPercent": {
       "abbr": "HS%",
