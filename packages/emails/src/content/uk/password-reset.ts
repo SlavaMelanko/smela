@@ -3,7 +3,7 @@ import type PasswordResetEmailContent from '../password-reset'
 export const content: PasswordResetEmailContent = {
   subject: 'Скинути пароль',
   previewText: (companyName: string) =>
-    `Скинути пароль для облікового запису ${companyName}`,
+    `Скинути пароль для акаунта ${companyName}`,
   greeting: (nickname?: string) => `Вітаю ${nickname || 'пане'},`,
   body: 'Ми отримали запит на скидання вашого пароля. Перейдіть за посиланням нижче, щоб встановити новий пароль:',
   ctaText: 'Скинути пароль',
