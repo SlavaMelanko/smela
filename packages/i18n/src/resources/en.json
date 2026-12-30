@@ -531,7 +531,7 @@
     },
     "filters": "Filters",
     "members": {
-      "email": "Email",
+      "email": "$t(email.label)",
       "fullName": "$t(fullName)",
       "id": "$t(id)",
       "invitedBy": "$t(invitedBy)",
@@ -558,7 +558,7 @@
     },
     "users": {
       "createdAt": "$t(createdAt)",
-      "email": "Email",
+      "email": "$t(email.label)",
       "fullName": "$t(fullName)",
       "id": "$t(id)",
       "invitedAt": "$t(invitedAt)",
