@@ -631,6 +631,43 @@ test.describe('Authentication: General', () => {
 
     await secondTab.close()
   })
+
+  test('session: revoked refresh token sends the user to login', async ({
+    page,
+    context,
+    t,
+    login
+  }) => {
+    await login(seededUser)
+    await page.waitForURL('/home')
+    await page.goto('/matches')
+    await expect(page.getByPlaceholder(t.searchBy.maps)).toBeVisible()
+
+    // The server rotates the refresh token, but the browser never gets the
+    // response, so it keeps the old, revoked cookie
+    const staleCookies = await context.cookies()
+    const refreshUrl = new URL(REFRESH_TOKEN_PATH, process.env.VITE_BE_BASE_URL)
+    const refreshResponse = await context.request.post(refreshUrl.href)
+
+    expect(refreshResponse.status()).toBe(HttpStatus.OK)
+    await context.addCookies(staleCookies)
+    await page.evaluate(() => window.localStorage.removeItem('access_token'))
+
+    const apiPromise = waitForApiCall(page, {
+      path: REFRESH_TOKEN_PATH,
+      status: HttpStatus.UNAUTHORIZED
+    })
+
+    // Reconnecting refetches the page data, like waking a laptop
+    await context.setOffline(true)
+    await context.setOffline(false)
+    await apiPromise
+
+    await page.waitForURL(/\/login/)
+    await expect(page.getByRole('alert')).toHaveText(
+      t.backend['refresh-token/revoked']
+    )
+  })
 })
 
 /**
