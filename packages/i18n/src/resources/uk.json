@@ -269,7 +269,7 @@
       "abbr": "D",
       "label": "Смерті"
     },
-    "duration": "{{count}} хв",
+    "duration": "Тривалість: {{count}} хв",
     "empty": "Ще не зіграно жодного матчу",
     "headshotPercent": {
       "abbr": "HS%",

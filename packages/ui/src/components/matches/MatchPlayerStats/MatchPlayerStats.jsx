@@ -1,7 +1,6 @@
 import { useLocale } from '@ui/hooks/useLocale'
 
 import { formatKda, getOwner } from '../match'
-import { MatchDuration } from './MatchDuration'
 import { StatItem } from './StatItem'
 
 // The viewer has no row in this match, or no connected Steam account
@@ -27,10 +26,7 @@ export const MatchPlayerStats = ({ match, action }) => {
           value={owner ? formatNumber(owner.damage) : NO_VALUE}
         />
       </div>
-      <div className='ml-auto flex items-center gap-4'>
-        <MatchDuration startedAt={match.startedAt} endedAt={match.endedAt} />
-        {action}
-      </div>
+      {action && <div className='ml-auto'>{action}</div>}
     </div>
   )
 }

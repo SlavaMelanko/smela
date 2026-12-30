@@ -1,3 +1,4 @@
+import { MatchDuration } from './MatchDuration'
 import { TeamScoreboard } from './TeamScoreboard'
 
 export const MatchTeamStats = ({ match }) => (
@@ -5,5 +6,6 @@ export const MatchTeamStats = ({ match }) => (
     {match.teams.map(team => (
       <TeamScoreboard key={team.side} team={team} />
     ))}
+    <MatchDuration startedAt={match.startedAt} endedAt={match.endedAt} />
   </div>
 )
