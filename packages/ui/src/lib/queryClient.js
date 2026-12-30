@@ -3,6 +3,14 @@ import { getNetworkErrorType, HttpStatus, isNetworkError } from '@ui/lib/net'
 import { withQuery } from '@ui/lib/url'
 import { captureError } from '@ui/services/errorTracker'
 
+// Retrying can't help after these errors, only a new login can
+const sessionEndedCodes = new Set([
+  'refresh-token/missing',
+  'refresh-token/invalid',
+  'refresh-token/expired',
+  'refresh-token/revoked'
+])
+
 const getRetryDelay = attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000) // max 30 seconds
 
 const redirectToNetworkErrorPage = error => {
@@ -32,10 +40,7 @@ const handleError = error => {
 
   // Don't clear the cache: the full page load drops it, and clearing refetches
   // mounted queries into a refresh loop
-  if (
-    error?.status === HttpStatus.BAD_REQUEST &&
-    error?.code === 'refresh-token/missing'
-  ) {
+  if (sessionEndedCodes.has(error?.code)) {
     redirectToLogin({ info: error.code })
 
     return
