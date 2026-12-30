@@ -70,6 +70,7 @@ export const AcceptInvitePage = () => {
       <AuthHeader>
         <AuthTitle>
           <Trans
+            t={t}
             i18nKey='invite.accept.title'
             values={{ name: teamName }}
             components={{

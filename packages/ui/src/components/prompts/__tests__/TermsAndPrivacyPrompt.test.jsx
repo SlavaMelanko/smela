@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import { renderWithProviders } from '@ui/tests'
+import i18n from 'i18next'
 
 import { TermsAndPrivacyPrompt } from '..'
 
@@ -19,6 +20,20 @@ describe('TermsAndPrivacyPrompt', () => {
     expect(
       screen.getByRole('link', { name: 'Privacy Policy' })
     ).toHaveAttribute('href', '/privacy')
+  })
+
+  it('updates the text when the language changes', async () => {
+    const { container } = renderWithProviders(<TermsAndPrivacyPrompt />)
+
+    try {
+      await act(() => i18n.changeLanguage('uk'))
+
+      expect(container.querySelector('p')).toHaveTextContent(
+        'Створюючи акаунт, ви погоджуєтесь з нашими Умовами та Політикою Конфіденційності.'
+      )
+    } finally {
+      await act(() => i18n.changeLanguage('en'))
+    }
   })
 
   it('applies default size class', () => {

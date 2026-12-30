@@ -58,6 +58,7 @@ export const EmailConfirmationPage = () => {
           <AuthTitle>{t('email.confirmation.title')}</AuthTitle>
           <AuthDescription>
             <Trans
+              t={t}
               i18nKey='email.confirmation.description'
               components={{
                 email: email ? (
