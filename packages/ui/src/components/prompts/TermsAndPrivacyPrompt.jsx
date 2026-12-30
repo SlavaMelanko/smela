@@ -10,7 +10,7 @@ export const TermsAndPrivacyPrompt = ({ size = 'sm' }) => {
   return (
     <Prompt size={size}>
       {/* One span keeps the sentence as one flex item, so the gap doesn't split it */}
-      <span>
+      <span className='text-center text-balance'>
         <Trans
           t={t}
           i18nKey='termsAndPrivacy'
